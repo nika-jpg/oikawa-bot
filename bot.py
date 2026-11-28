@@ -1,5 +1,7 @@
 import discord
+from dotenv import load_dotenv
 import os
+load_dotenv()
 from discord.ext import commands
 
 intents = discord.Intents.default()
@@ -18,4 +20,4 @@ async def hinata(ctx):
 async def kageyama(ctx):
     await ctx.send("Tobio Kageyama! O Rei da Corte! 👑")
 
-bot.run(os.getenv("secreto"))
+bot.run(os.getenv("SECRETO"))
