@@ -154,14 +154,16 @@ class BotoesPosicao(discord.ui.View):
 
         # --- A SEGUNDA MENSAGEM (Aviso para a recepção) ---
         if self.mira_tipo == "sem_mira":
-            texto_posicao = "O saque foi para uma posição aleatória!"
+            # Sorteia uma posição válida e avisa qual foi
             pos_validas = {"2v2": [1,2], "3v3": [1,2,3], "4v4": [1,2,3,4], "6v6": [1,2,3,4,5,6]}
             pos_final = random.choice(pos_validas[self.modalidade])
+            texto_posicao = f"O saque foi para a posição {pos_final}!"
         elif self.mira_tipo == "parcial" and not acertou_mira:
-            texto_posicao = "O saque foi para a região errada!"
+            # Cai na posição vizinha e avisa qual foi
             pos_final = posicao + 1 if posicao < 6 else posicao - 1
             qualidade = "ruim" 
             cor = discord.Color.dark_red()
+            texto_posicao = f"O saque foi para a posição {pos_final}!"
         else:
             texto_posicao = f"O saque foi para a posição {posicao}!"
             pos_final = posicao
@@ -183,7 +185,6 @@ class BotoesPosicao(discord.ui.View):
         embed_aviso.set_image(url=imagem_resultado)
         
         await interaction.channel.send(embed=embed_aviso)
-
 
 # --- TELA 2: BOTÕES DE MIRA ---
 class BotoesMira(discord.ui.View):
