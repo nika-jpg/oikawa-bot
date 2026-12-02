@@ -98,7 +98,6 @@ class BotoesPosicao(discord.ui.View):
         
         for pos in posicoes:
             botao = discord.ui.Button(
-                label=f"Posição {pos}", 
                 emoji=emojis[pos], 
                 style=discord.ButtonStyle.secondary,
                 custom_id=f"pos_{pos}"
