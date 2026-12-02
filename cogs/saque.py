@@ -40,33 +40,30 @@ def obter_imagem_resultado(modalidade, posicao):
 
 # --- FUNÇÃO QUE CALCULA O DADO, A QUALIDADE E A MIRA ---
 def calcular_saque(nivel, mira_tipo, posicao_escolhida=None):
-    base = 5 + nivel - 1 # Nível 1 = 5, Nível 2 = 6, etc...
+    base = 5 + nivel - 1 
     buffs = 0
     dado_puro = random.randint(1, base)
     valor_final = dado_puro + buffs
     
-    # Define o alvo baseado no tipo de mira
     if mira_tipo == "sem_mira":
         alvo = 2
     elif mira_tipo == "parcial":
         alvo = 6
-    else: # certeira
+    else:
         alvo = 7
 
-    # Lógica de acerto da mira
     if mira_tipo == "sem_mira":
         acertou_mira = True 
     elif mira_tipo == "parcial":
-        acertou_mira = random.random() <= 0.50 # 50% de chance
-    else: # certeira
+        acertou_mira = random.random() <= 0.50 
+    else:
         acertou_mira = True if valor_final >= alvo else False 
 
-    # Calcula a qualidade baseada na diferença
     diferenca = valor_final - alvo
     
     if valor_final < alvo:
         qualidade = "fora" 
-        cor = discord.Color.dark_theme() # Borda preta para isolamento
+        cor = discord.Color.dark_theme() 
     elif diferenca <= 1:
         qualidade = "ruim"
         cor = discord.Color.dark_red()
@@ -81,6 +78,27 @@ def calcular_saque(nivel, mira_tipo, posicao_escolhida=None):
         cor = discord.Color.gold()
         
     return dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira
+
+# --- FUNÇÃO PARA GERAR O TEXTO DAS POSIÇÕES DINAMICAMENTE ---
+def gerar_texto_posicoes(modalidade):
+    descricoes = {
+        1: "Fundo direito, quem estiver no saque.",
+        2: "Frente direita, área de ataque.",
+        3: "Frente central, o meio da rede onde a defesa esta montada.",
+        4: "Frente esquerda, onde pode tanto haver defesa ou ataque.",
+        5: "Fundo esquerdo, onde a recepção normalmente se posiciona.",
+        6: "Fundo central, onde pode haver qualquer coisa."
+    }
+    
+    if modalidade == "2v2": posicoes = [1, 2]
+    elif modalidade == "3v3": posicoes = [1, 2, 3]
+    elif modalidade == "4v4": posicoes = [1, 2, 3, 4]
+    else: posicoes = [1, 2, 3, 4, 5, 6]
+    
+    texto = ""
+    for pos in posicoes:
+        texto += f"꒰{pos}️⃣ ꒱ - **Posição {pos}:** {descricoes[pos]}\n"
+    return texto
 
 # --- TELA 3: BOTÕES DE POSIÇÃO ---
 class BotoesPosicao(discord.ui.View):
@@ -119,7 +137,6 @@ class BotoesPosicao(discord.ui.View):
         else:
             texto_mira = f"mirando na Posição {posicao}"
 
-        # --- LÓGICA PARA SAQUE ISOLADO (FORA) ---
         if qualidade == "fora":
             embed_isolado = discord.Embed(
                 title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!",
@@ -133,15 +150,12 @@ class BotoesPosicao(discord.ui.View):
                     f"꒰🍀꒱ - **Valor final:** {valor_final}\n\n"
                     "꒰💬꒱ - **Observação:** Ponto direto do adversario"
                 ),
-                color=discord.Color.dark_theme() # Borda preta (dark_theme)
+                color=discord.Color.dark_theme() 
             )
             embed_isolado.set_image(url="https://i.postimg.cc/tJxbJ2Dx/HYCTZ4v7r-Z3d-P-enhanced.gif")
-            
-            # Edita a mensagem original com o texto de isolamento e não manda mais nada
             await interaction.response.edit_message(embed=embed_isolado, view=None)
             return
 
-        # --- RESTO DO CÓDIGO (PARA SAQUES QUE NÃO FORAM FORA) ---
         if qualidade == "ruim":
             texto_reacao = "pelo visto você ta precisando treinar mais! Nesse caso, o líbero e o ponta podem tentar pegar mesmo que a bola não tenha caído neles!"
         elif qualidade == "normal":
@@ -169,7 +183,6 @@ class BotoesPosicao(discord.ui.View):
         
         await interaction.response.edit_message(embed=embed, view=None)
 
-        # --- A SEGUNDA MENSAGEM (Aviso para a recepção) ---
         if self.mira_tipo == "sem_mira":
             pos_validas = {"2v2": [1,2], "3v3": [1,2,3], "4v4": [1,2,3,4], "6v6": [1,2,3,4,5,6]}
             pos_final = random.choice(pos_validas[self.modalidade])
@@ -221,18 +234,16 @@ class BotoesMira(discord.ui.View):
         await self.mostrar_posicoes(interaction, "certeira")
 
     async def mostrar_posicoes(self, interaction, mira_tipo):
+        # Usa a função gerar_texto_posicoes para montar o texto adaptativo
+        texto_posicoes = gerar_texto_posicoes(self.modalidade)
+        
         embed_posicao = discord.Embed(
-            title="⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque de nível [X]!",
+            title="⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque!",
             description=(
                 f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir! Como este é um saque básico, a base do rolamento começa em 5 e sobe +1 a cada nível. Quanto mais você tenta mirar, maior a chance de enviar a bola para fora.\n\n"
                 "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                 "⭑₊˚ 📌﹕ **Mira do Saque**\n\n"
-                "꒰1️⃣ ꒱ - **Posição 1:** Fundo direito, quem estiver no saque.\n"
-                "꒰2️⃣ ꒱ - **Posição 2:** Frente direita, área de ataque.\n"
-                "꒰3️⃣ ꒱ - **Posição 3:** Frente central, o meio da rede onde a defesa esta montada.\n"
-                "꒰4️⃣ ꒱ - **Posição 4:** Frente esquerda, onde pode tanto haver defesa ou ataque.\n"
-                "꒰5️⃣ ꒱ - **Posição 5:** Fundo esquerdo, onde a recepção normalmente se posiciona.\n"
-                "꒰6️⃣ ꒱ - **Posição 6:** Fundo central, onde pode haver qualquer coisa.\n\n"
+                f"{texto_posicoes}\n"
                 "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                 "⭑₊˚ 🎲﹕ **Aviso de Tempo**\n\n"
                 "꒰💬꒱ - **Observação:** O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada e o ponto vai direto para o time adversário."
@@ -266,7 +277,7 @@ class BotoesModalidade(discord.ui.View):
 
     async def ir_para_mira(self, interaction: discord.Interaction, modalidade):
         embed_mira = discord.Embed(
-            title="⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque de nível [X]!",
+            title="⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque!",
             description=(
                 f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir! Como este é um saque básico, a base do rolamento começa em 5 e sobe +1 a cada nível. Quanto mais você tenta mirar, maior a chance de enviar a bola para fora.\n\n"
                 "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
