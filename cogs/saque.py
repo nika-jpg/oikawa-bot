@@ -66,7 +66,7 @@ def calcular_saque(nivel, mira_tipo, posicao_escolhida=None):
     
     if valor_final < alvo:
         qualidade = "fora" 
-        cor = discord.Color.dark_red()
+        cor = discord.Color.dark_theme() # Borda preta para isolamento
     elif diferenca <= 1:
         qualidade = "ruim"
         cor = discord.Color.dark_red()
@@ -120,9 +120,30 @@ class BotoesPosicao(discord.ui.View):
         else:
             texto_mira = f"mirando na Posição {posicao}"
 
+        # --- LÓGICA PARA SAQUE ISOLADO (FORA) ---
         if qualidade == "fora":
-            texto_reacao = "A bola foi para FORA! Você forçou demais a mira e acabou errando a quadra inteira."
-        elif qualidade == "ruim":
+            embed_isolado = discord.Embed(
+                title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!",
+                description=(
+                    f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi **isolada**. A bola foi para FORA! Você forçou demais a mira e acabou errando a quadra inteira.\n\n"
+                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                    "⭑₊˚ 🎲﹕ **Dados**\n\n"
+                    f"꒰🎰꒱ - **Puro:** {dado_puro}\n"
+                    f"꒰🌟꒱ - **Buffs:** {buffs}\n"
+                    f"꒰🎲꒱ - **Dado tentado:** 1d{base}+{buffs}\n"
+                    f"꒰🍀꒱ - **Valor final:** {valor_final}\n\n"
+                    "꒰💬꒱ - **Observação:** Ponto direto do adversario"
+                ),
+                color=discord.Color.dark_theme() # Borda preta (dark_theme)
+            )
+            embed_isolado.set_image(url="https://i.postimg.cc/tJxbJ2Dx/HYCTZ4v7r-Z3d-P-enhanced.gif")
+            
+            # Edita a mensagem original com o texto de isolamento e não manda mais nada
+            await interaction.response.edit_message(embed=embed_isolado, view=None)
+            return
+
+        # --- RESTO DO CÓDIGO (PARA SAQUES QUE NÃO FORAM FORA) ---
+        if qualidade == "ruim":
             texto_reacao = "pelo visto você ta precisando treinar mais! Nesse caso, o líbero e o ponta podem tentar pegar mesmo que a bola não tenha caído neles!"
         elif qualidade == "normal":
             texto_reacao = "não foi perfeito, mas deu pra colocar a bola em jogo. O líbero pode tentar pegar se a bola não cair nele."
@@ -149,17 +170,12 @@ class BotoesPosicao(discord.ui.View):
         
         await interaction.response.edit_message(embed=embed, view=None)
 
-        if qualidade == "fora":
-            return
-
         # --- A SEGUNDA MENSAGEM (Aviso para a recepção) ---
         if self.mira_tipo == "sem_mira":
-            # Sorteia uma posição válida e avisa qual foi
             pos_validas = {"2v2": [1,2], "3v3": [1,2,3], "4v4": [1,2,3,4], "6v6": [1,2,3,4,5,6]}
             pos_final = random.choice(pos_validas[self.modalidade])
             texto_posicao = f"O saque foi para a posição {pos_final}!"
         elif self.mira_tipo == "parcial" and not acertou_mira:
-            # Cai na posição vizinha e avisa qual foi
             pos_final = posicao + 1 if posicao < 6 else posicao - 1
             qualidade = "ruim" 
             cor = discord.Color.dark_red()
