@@ -28,9 +28,9 @@ class BotoesFimRec(discord.ui.View):
 
 # --- TELA 1: BOTÕES DE TÉCNICA ---
 class BotoesTecnica(discord.ui.View):
-    def __init__(self, qualidade_saque, tempo):
+    def __init__(self, valor_saque, tempo):
         super().__init__(timeout=tempo)
-        self.qualidade_saque = qualidade_saque
+        self.valor_saque = valor_saque # Agora recebemos o valor real do saque
 
     @discord.ui.button(label="Manchete", emoji="🖐️", style=discord.ButtonStyle.primary)
     async def botao_manchete(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -41,67 +41,70 @@ class BotoesTecnica(discord.ui.View):
         await self.executar_recepcao(interaction, "por_cima")
 
     async def executar_recepcao(self, interaction, tecnica):
-        # Simulação de Dados (virá do banco de dados futuramente)
+        # Simulação de Dados
         maestria_rec = 5
         maestria_rec_saque = 5
         
-        # Buffs Baseados na Técnica
+        # Buffs Baseados na Técnica (Arredondando para não ter .0 no texto)
         if tecnica == "manchete":
-            buff = (maestria_rec * 0.4) + (maestria_rec_saque * 0.6)
-        else: # por_cima
-            buff = maestria_rec_saque
+            buff = int((maestria_rec * 0.4) + (maestria_rec_saque * 0.6))
+        else: 
+            buff = int(maestria_rec_saque)
 
-        # Rolagem do Dado
-        dado_puro = random.randint(1, 10) # d10
+        dado_puro = random.randint(1, 10)
         valor_final = dado_puro + buff
         
-        # --- QUALIDADE BASEADA NO DADO PURO (NOVA ESCALA) ---
+        # Qualidade da Recepção (Baseada no Dado Puro)
         if dado_puro <= 3:
             qualidade_rec = "ruim"
+            tempo_levantamento = 5
         elif dado_puro <= 5:
             qualidade_rec = "normal"
+            tempo_levantamento = 10
         elif dado_puro <= 7:
             qualidade_rec = "boa"
-        else: # 8, 9, 10
+            tempo_levantamento = 10
+        else:
             qualidade_rec = "perfeita"
+            tempo_levantamento = 20
         
-        # Verificando se foi Ace (Comparando com o Saque)
-        valor_saque = 10 # Fixo para teste
-        
-        if valor_final < valor_saque:
+        # Lógica Correta do Ace: Se o valor final for MENOR que o saque, é Ace.
+        if valor_final < self.valor_saque:
             qualidade_final = "ace"
+            cor_embed = discord.Color.from_rgb(0, 0, 0) # Borda PRETA
         else:
             qualidade_final = qualidade_rec
+            cor_embed = discord.Color.blue()
 
-        # Selecionando a Imagem
-        imagem = IMAGENS_REC[tecnica].get(qualidade_final, IMAGENS_REC[tecnica]["normal"])
-
-        # Montando o Embed Final
-        if tecnica == "por_cima":
-            texto_tecnica = "utilizando todo seu conhecimento em recepção de saque pura"
-        else:
+        # Título Adaptativo
+        if tecnica == "manchete":
+            titulo = "⭑₊˚꒰ :hand_splayed:  ꒱﹕ Você recepcionou por manchete!"
             texto_tecnica = "utilizando uma mescla das duas técnicas (40% Recepção, 60% Recepção de Saque)"
-        
+        else:
+            titulo = "⭑₊˚꒰ :open_hands:  ꒱﹕ Você recepcionou por cima!"
+            texto_tecnica = "utilizando todo seu conhecimento em recepção de saque pura"
+
+        # Texto adaptativo para Ace
         if qualidade_final == "ace":
             texto_resultado = "A bola passou! O saque foi um **ACE** e o ponto é do adversário."
         else:
             texto_resultado = f"Sua recepção foi **{qualidade_final}**."
 
         embed = discord.Embed(
-            title=f"⭑₊˚꒰👐 ꒱﹕ Você executou uma recepção de saque!",
+            title=titulo,
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você optou por receber esse saque por **{tecnica.replace('_', ' ')}**, {texto_tecnica}. {texto_resultado}\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você optou por receber esse saque por {tecnica.replace('_', ' ')}, {texto_tecnica}. {texto_resultado}\n\n"
                 "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                 "⭑₊˚ 🎲﹕ **Dados**\n\n"
                 f"꒰🎰꒱ - **Puro:** {dado_puro}\n"
-                f"꒰🌟꒱ - **Buffs:** {buff:.1f}\n"
-                f"꒰🎲꒱ - **Dado tentado:** 1d10+{buff:.1f}\n"
-                f"꒰🍀꒱ - **Valor final:** {valor_final:.1f}\n\n"
-                "꒰💬꒱ - **Observação:** O tempo para o próximo comando (levantamento) varia de acordo com a qualidade."
+                f"꒰🌟꒱ - **Buffs:** {buff}\n"
+                f"꒰🎲꒱ - **Dado tentado:** 1d10+{buff}\n"
+                f"꒰🍀꒱ - **Valor final:** {valor_final}\n\n"
+                f"꒰💬꒱ - **Observação:** O levantador tem {tempo_levantamento}s para levantar essa bola!"
             ),
-            color=discord.Color.dark_red() if qualidade_final == "ace" else discord.Color.blue()
+            color=cor_embed
         )
-        embed.set_image(url=imagem)
+        embed.set_image(url=IMAGENS_REC[tecnica].get(qualidade_final, IMAGENS_REC[tecnica]["normal"]))
 
         await interaction.response.edit_message(embed=embed, view=None)
 
@@ -116,8 +119,9 @@ class Recepcao(commands.Cog):
 
     @commands.command(name="r-s")
     async def receber_saque(self, ctx):
-        # Simulando que o saque anterior teve uma qualidade "normal"
+        # Simulando o saque. Em breve isso virá do banco de dados.
         qualidade_saque = "normal" 
+        valor_saque = random.randint(1, 10) # Valor do saque simulado (ex: 2)
         
         if qualidade_saque == "ruim": tempo = 5
         elif qualidade_saque == "normal": tempo = 10
@@ -140,7 +144,7 @@ class Recepcao(commands.Cog):
         )
         embed.set_image(url="https://postimg.cc/mhDc7CGb")
         
-        view = BotoesTecnica(qualidade_saque, tempo)
+        view = BotoesTecnica(valor_saque, tempo)
         await ctx.send(embed=embed, view=view)
 
 async def setup(bot):
