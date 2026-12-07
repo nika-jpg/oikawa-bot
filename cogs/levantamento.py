@@ -50,21 +50,21 @@ IMAGENS_PAINEIS = {
 }
 
 COMBINACOES = {
-    "rasa_explosiva": {"nome": "Minus", "tem_apressada": False},
-    "baixa_explosiva": {"nome": "Minus", "tem_apressada": False},
-    "rasa_rapida": {"nome": "Minus", "tem_apressada": False},
-    "baixa_rapida": {"nome": "First", "tem_apressada": False},
-    "rasa_firme": {"nome": "First", "tem_apressada": False},
-    "media_explosiva": {"nome": "First", "tem_apressada": False},
-    "media_firme": {"nome": "Second", "tem_apressada": True},
-    "baixa_firme": {"nome": "Second", "tem_apressada": True},
-    "media_rapida": {"nome": "Second", "tem_apressada": True},
-    "alta_firme": {"nome": "Third", "tem_apressada": True},
-    "media_suave": {"nome": "Third", "tem_apressada": True},
-    "baixa_suave": {"nome": "Third", "tem_apressada": True},
-    "alta_rapida": {"nome": "High", "tem_apressada": False},
-    "alta_explosiva": {"nome": "High", "tem_apressada": False},
-    "alta_suave": {"nome": "High", "tem_apressada": False},
+    "rasa_explosiva": {"nome": "Minus", "tempo_total": "2s", "tem_apressada": False},
+    "baixa_explosiva": {"nome": "Minus", "tempo_total": "2s", "tem_apressada": False},
+    "rasa_rapida": {"nome": "Minus", "tempo_total": "2s", "tem_apressada": False},
+    "baixa_rapida": {"nome": "First", "tempo_total": "10s", "tem_apressada": False},
+    "rasa_firme": {"nome": "First", "tempo_total": "10s", "tem_apressada": False},
+    "media_explosiva": {"nome": "First", "tempo_total": "10s", "tem_apressada": False},
+    "media_firme": {"nome": "Second", "tempo_total": "15s", "tem_apressada": True},
+    "baixa_firme": {"nome": "Second", "tempo_total": "15s", "tem_apressada": True},
+    "media_rapida": {"nome": "Second", "tempo_total": "15s", "tem_apressada": True},
+    "alta_firme": {"nome": "Third", "tempo_total": "20s", "tem_apressada": True},
+    "media_suave": {"nome": "Third", "tempo_total": "20s", "tem_apressada": True},
+    "baixa_suave": {"nome": "Third", "tempo_total": "20s", "tem_apressada": True},
+    "alta_rapida": {"nome": "High", "tempo_total": "5s", "tem_apressada": False},
+    "alta_explosiva": {"nome": "High", "tempo_total": "5s", "tem_apressada": False},
+    "alta_suave": {"nome": "High", "tempo_total": "5s", "tem_apressada": False},
 }
 
 # --- PAINEL 1: TÉCNICA ---
@@ -165,7 +165,7 @@ class PainelForca(discord.ui.View):
 
     async def ir_para_zona(self, interaction, forca):
         chave_combo = f"{self.arco}_{forca}"
-        combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tem_apressada": True})
+        combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tempo_total": "15s", "tem_apressada": True})
         
         embed = discord.Embed(
             title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
@@ -308,26 +308,30 @@ class PainelProfundidade(discord.ui.View):
         if "meio" in self.historico_zonas: buff_bloqueio += 1
         if "fundo" in self.historico_zonas: buff_bloqueio -= 3
 
-        # --- CÁLCULO DO TIMING DE CORTE ---
+        # --- CÁLCULO DO TIMING DE CORTE (SEGREDO) ---
+        # A janela ideal é o "tempo secreto" que o jogador tem que descobrir.
+        # Adicionamos +1.0 segundo de "delay" para compensar a latência da internet e leitura.
+        atraso_humano = 1.0 
+        
         if self.combo_info["nome"] == "Minus":
-            janela = 0.4 if ritmo == "neutra" else 1.0
+            janela_secreta = 0.4 if ritmo == "neutra" else 1.0
         elif self.combo_info["nome"] == "First":
-            janela = 2.5 if ritmo == "neutra" else 6.5
+            janela_secreta = 2.5 if ritmo == "neutra" else 6.5
         elif self.combo_info["nome"] == "Second":
-            if ritmo == "apressada": janela = 2.5
-            elif ritmo == "neutra": janela = 3.5
-            else: janela = 8.0
+            if ritmo == "apressada": janela_secreta = 2.5
+            elif ritmo == "neutra": janela_secreta = 3.5
+            else: janela_secreta = 8.0
         elif self.combo_info["nome"] == "Third":
-            if ritmo == "apressada": janela = 4.0
-            elif ritmo == "neutra": janela = 5.5
-            else: janela = 11.0
+            if ritmo == "apressada": janela_secreta = 4.0
+            elif ritmo == "neutra": janela_secreta = 5.5
+            else: janela_secreta = 11.0
         elif self.combo_info["nome"] == "High":
-            janela = 1.0 if ritmo == "neutra" else 3.0
+            janela_secreta = 1.0 if ritmo == "neutra" else 3.0
 
-        # Salva o momento exato do levantamento e a janela ideal
+        # Salva o momento do levantamento com o tempo de reação ajustado
         estado.TIMING_CORTE[interaction.user.id] = {
             "timestamp": time.time(),
-            "janela_ideal": janela
+            "janela_ideal": janela_secreta + atraso_humano # Ex: 3.5s + 1.0s de delay = 4.5s
         }
 
         # --- LÓGICA DO TEXTO ADAPTATIVO ---
@@ -356,7 +360,7 @@ class PainelProfundidade(discord.ui.View):
             f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buff}\n"
             f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d10+{buff}\n"
             f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final}\n"
-            f"> ꒰ 💬 ꒱ - __``Observação:``__ O corte tem até ``{janela}s`` para cortar (``d!c``)!\n\n"
+            f"> ꒰ 💬 ꒱ - __``Observação:``__ O corte tem até ``{self.combo_info['tempo_total']}`` para cortar (``d!c``)!\n\n"
             "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
         )
 
@@ -372,8 +376,6 @@ class PainelProfundidade(discord.ui.View):
         
         await interaction.response.edit_message(embed=embed, view=None)
 
-
-# --- COMANDO PRINCIPAL ---
 class Levantamento(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
