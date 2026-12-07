@@ -67,7 +67,6 @@ COMBINACOES = {
     "alta_suave": {"nome": "High", "tempo_total": "5s", "tem_apressada": False},
 }
 
-# --- PAINEL 1: TÉCNICA ---
 class PainelTecnica(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=10.0)
@@ -103,7 +102,6 @@ class PainelTecnica(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=PainelArco(tecnica))
 
 
-# --- PAINEL 2: ARCO ---
 class PainelArco(discord.ui.View):
     def __init__(self, tecnica):
         super().__init__(timeout=10.0)
@@ -143,7 +141,6 @@ class PainelArco(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=PainelForca(self.tecnica, arco))
 
 
-# --- PAINEL 3: FORÇA ---
 class PainelForca(discord.ui.View):
     def __init__(self, tecnica, arco):
         super().__init__(timeout=10.0)
@@ -187,7 +184,6 @@ class PainelForca(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=PainelZona(self.tecnica, combo_info, historico_zonas=[]))
 
 
-# --- PAINEL 4: ZONA ---
 class PainelZona(discord.ui.View):
     def __init__(self, tecnica, combo_info, historico_zonas):
         super().__init__(timeout=10.0)
@@ -228,7 +224,6 @@ class PainelZona(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=PainelProfundidade(self.tecnica, self.combo_info, self.historico_zonas))
 
 
-# --- PAINEL 5: PROFUNDIDADE ---
 class PainelProfundidade(discord.ui.View):
     def __init__(self, tecnica, combo_info, historico_zonas):
         super().__init__(timeout=10.0)
@@ -309,8 +304,6 @@ class PainelProfundidade(discord.ui.View):
         if "fundo" in self.historico_zonas: buff_bloqueio -= 3
 
         # --- CÁLCULO DO TIMING DE CORTE (SEGREDO) ---
-        # A janela ideal é o "tempo secreto" que o jogador tem que descobrir.
-        # Adicionamos +1.0 segundo de "delay" para compensar a latência da internet e leitura.
         atraso_humano = 1.0 
         
         if self.combo_info["nome"] == "Minus":
@@ -328,10 +321,11 @@ class PainelProfundidade(discord.ui.View):
         elif self.combo_info["nome"] == "High":
             janela_secreta = 1.0 if ritmo == "neutra" else 3.0
 
-        # Salva o momento do levantamento com o tempo de reação ajustado
+        # --- SALVANDO O TIMING E A QUALIDADE ---
         estado.TIMING_CORTE[interaction.user.id] = {
             "timestamp": time.time(),
-            "janela_ideal": janela_secreta + atraso_humano # Ex: 3.5s + 1.0s de delay = 4.5s
+            "janela_ideal": janela_secreta + atraso_humano,
+            "qualidade": qualidade  # <--- AGORA SALVA A QUALIDADE AQUI
         }
 
         # --- LÓGICA DO TEXTO ADAPTATIVO ---
