@@ -2,7 +2,6 @@ import discord
 from discord.ext import commands
 import random
 import asyncio
-from database import obter_jogador
 
 # --- IMAGENS DA RECEPÇÃO ---
 IMAGENS_REC = {
@@ -30,7 +29,6 @@ class BotoesTecnica(discord.ui.View):
     def __init__(self, valor_saque, tempo):
         super().__init__(timeout=tempo)
         self.valor_saque = valor_saque
-        self.mensagem_original = None # Para o No Touch Ace
 
     @discord.ui.button(label="Manchete", emoji="🖐️", style=discord.ButtonStyle.primary)
     async def botao_manchete(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -41,19 +39,17 @@ class BotoesTecnica(discord.ui.View):
         await self.executar_recepcao(interaction, "por_cima")
 
     async def executar_recepcao(self, interaction, tecnica):
-        # --- PEGANDO DADOS DO BANCO ---
-        jogador = obter_jogador(interaction.user.id)
-        maestria_rec = jogador.get("maestria_rec", 5)
-        maestria_rec_saque = jogador.get("maestria_rec_saque", 5)
+        maestria_rec = 5
+        maestria_rec_saque = 5
         
         if tecnica == "manchete":
             buff = int((maestria_rec * 0.4) + (maestria_rec_saque * 0.6))
+            texto_tecnica = "utilizando uma mescla das duas técnicas (40% Recepção, 60% Recepção de Saque)"
             titulo = "⭑₊˚꒰ 🖐️ ꒱﹕ Você recepcionou por manchete!"
-            texto_tecnica = "utilizando uma mescla das duas técnicas"
         else: 
             buff = int(maestria_rec_saque)
-            titulo = "⭑₊˚꒰ 🙌 ꒱﹕ Você recepcionou por cima!"
             texto_tecnica = "utilizando todo seu conhecimento em recepção de saque pura"
+            titulo = "⭑₊˚꒰ 🙌 ꒱﹕ Você recepcionou por cima!"
 
         dado_puro = random.randint(1, 10)
         valor_final = dado_puro + buff
@@ -115,23 +111,8 @@ class BotoesTecnica(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=None)
 
     async def on_timeout(self):
-        # Se o tempo acabar e ninguém clicar, é No Touch Ace!
-        if self.mensagem_original:
-            embed_timeout = discord.Embed(
-                title="⭑₊˚꒰ 🎯  ꒱﹕ No touch ace!",
-                description=(
-                    "⭑₊˚𖦹﹕ㅤParece que ninguém teve tempo de reação para receber esse saque e ele passou direto marcando um ponto grátis para a equipe que sacou! ``20 Segundos`` é muito tempo para apenas apreciar a vista, vamo querer por a cabeça de volta no jogo?\n\n"
-                    "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                    "> ꒰💬꒱ - __``Observação:``__ Parece que ninguém recebeu, ponto direto do time que sacou!"
-                ),
-                color=discord.Color.from_rgb(0, 0, 0)
-            )
-            embed_timeout.set_image(url="https://i.postimg.cc/c4V0MYSk/ezgif-com-video-to-gif-converter-(5).gif")
-            try:
-                await self.mensagem_original.edit(embed=embed_timeout, view=None)
-            except:
-                pass
-
+        for child in self.children:
+            child.disabled = True
 
 class Recepcao(commands.Cog):
     def __init__(self, bot):
@@ -139,7 +120,6 @@ class Recepcao(commands.Cog):
 
     @commands.command(name="r-s")
     async def receber_saque(self, ctx):
-        # Simulando o saque para teste (o valor será guardado no futuro)
         qualidade_saque = "normal" 
         valor_saque = random.randint(1, 10) 
         
@@ -165,9 +145,7 @@ class Recepcao(commands.Cog):
         embed.set_image(url="https://postimg.cc/mhDc7CGb")
         
         view = BotoesTecnica(valor_saque, tempo)
-        # Salva a mensagem na view para o timeout poder editar
-        message = await ctx.send(embed=embed, view=view)
-        view.mensagem_original = message
+        await ctx.send(embed=embed, view=view)
 
 async def setup(bot):
     await bot.add_cog(Recepcao(bot))
