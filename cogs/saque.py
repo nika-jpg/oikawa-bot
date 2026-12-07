@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 import random
 import asyncio
-from cogs.levantamento import RALLY_ATIVO  # Importa o controle de estado
+from estado import RALLY_ATIVO
 
 # --- IMAGENS DAS QUADRAS INICIAIS ---
 IMAGENS_QUADRA = {
@@ -12,32 +12,21 @@ IMAGENS_QUADRA = {
     "6v6": "https://i.postimg.cc/523ZFm4D/Screenshot-2026-11-28-at-18-24-31.png"
 }
 
-# --- IMAGENS DO RESULTADO DO SAQUE ---
 def obter_imagem_resultado(modalidade, posicao):
     if posicao == 1:
-        if modalidade in ["2v2", "3v3", "6v6"]:
-            return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
-        else:
-            return "https://i.postimg.cc/636g043f/Screenshot-2026-11-28-at-18-19-25.png"
+        if modalidade in ["2v2", "3v3", "6v6"]: return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
+        else: return "https://i.postimg.cc/636g043f/Screenshot-2026-11-28-at-18-19-25.png"
     elif posicao == 2:
-        if modalidade in ["2v2"]:
-            return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png"
-        else:
-            return "https://i.postimg.cc/J02ft7Rs/Screenshot-2026-11-28-at-18-18-26.png"
+        if modalidade in ["2v2"]: return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png"
+        else: return "https://i.postimg.cc/J02ft7Rs/Screenshot-2026-11-28-at-18-18-26.png"
     elif posicao == 3:
-        if modalidade in ["6v6"]:
-            return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png"
-        else:
-            return "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
+        if modalidade in ["6v6"]: return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png"
+        else: return "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
     elif posicao == 4:
-        if modalidade in ["4v4"]:
-            return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png"
-        else:
-            return "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
-    elif posicao == 5:
-        return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png"
-    elif posicao == 6:
-        return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
+        if modalidade in ["4v4"]: return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png"
+        else: return "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
+    elif posicao == 5: return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png"
+    elif posicao == 6: return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
     return "https://i.postimg.cc/Xq6qczD9/a.gif"
 
 def calcular_saque(nivel, mira_tipo, posicao_escolhida=None):
@@ -98,14 +87,11 @@ class BotoesPosicao(discord.ui.View):
         super().__init__(timeout=15.0)
         self.modalidade = modalidade
         self.mira_tipo = mira_tipo
-        
         if modalidade == "2v2": posicoes = [1, 2]
         elif modalidade == "3v3": posicoes = [1, 2, 3]
         elif modalidade == "4v4": posicoes = [1, 2, 3, 4]
         else: posicoes = [1, 2, 3, 4, 5, 6]
-
         emojis = {1: "1️⃣", 2: "2️⃣", 3: "3️⃣", 4: "4️⃣", 5: "5️⃣", 6: "6️⃣"}
-        
         for pos in posicoes:
             botao = discord.ui.Button(emoji=emojis[pos], style=discord.ButtonStyle.secondary, custom_id=f"pos_{pos}")
             botao.callback = self.criar_callback(pos)
@@ -193,10 +179,9 @@ class BotoesPosicao(discord.ui.View):
         await interaction.channel.send(embed=embed_aviso)
 
         # --- TIMER DO NO TOUCH ACE ---
-        RALLY_ATIVO.clear() # Limpa qualquer rally anterior
+        RALLY_ATIVO.clear() 
         await asyncio.sleep(20)
         
-        # Se ninguém tiver ativado a recepção (RALLY_ATIVO vazio), é Ace
         if not RALLY_ATIVO:
             embed_ace = discord.Embed(
                 title="⭑₊˚꒰ 🎯  ꒱﹕ No touch ace!",
@@ -209,7 +194,6 @@ class BotoesPosicao(discord.ui.View):
             )
             embed_ace.set_image(url="https://i.postimg.cc/c4V0MYSk/ezgif-com-video-to-gif-converter-(5).gif")
             await interaction.channel.send(embed=embed_ace)
-
 
 class BotoesMira(discord.ui.View):
     def __init__(self, modalidade):

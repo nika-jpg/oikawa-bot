@@ -3,7 +3,7 @@ from discord.ext import commands
 import random
 import asyncio
 from database import obter_jogador
-from cogs.levantamento import RALLY_ATIVO  # Importa o dicionário para ativar
+from estado import RALLY_ATIVO  # Importa o cérebro
 
 # --- IMAGENS DA RECEPÇÃO ---
 IMAGENS_REC = {
@@ -53,6 +53,7 @@ class BotoesTecnica(discord.ui.View):
         dado_puro = random.randint(1, 10)
         valor_final = dado_puro + buff
         
+        # --- QUALIDADE BASEADA NO DADO PURO (CONFORME VOCÊ PEDIU) ---
         if dado_puro <= 3:
             qualidade_rec = "ruim"
             tempo_levantamento = 5
@@ -74,7 +75,7 @@ class BotoesTecnica(discord.ui.View):
             qualidade_final = "ace"
             cor = discord.Color.from_rgb(0, 0, 0)
             texto_principal = (
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola passou! O saque foi um **ACE** e o ponto é do adversário.\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola passou! O saque foi um **ACE** e o ponto é do adversário. Você optou por receber por **{tecnica.replace('_', ' ')}**, {texto_tecnica}.\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
                 f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
@@ -87,7 +88,7 @@ class BotoesTecnica(discord.ui.View):
             qualidade_final = qualidade_rec
             vantagem = valor_final - self.valor_saque
             
-            # --- ATIVA O RALLY PARA O PRÓXIMO COMANDO (d!l) ---
+            # ATIVA O RALLY PARA O PRÓXIMO COMANDO (d!l)
             RALLY_ATIVO[interaction.user.id] = True
             
             texto_principal = (
@@ -111,10 +112,6 @@ class BotoesTecnica(discord.ui.View):
 
         await interaction.response.edit_message(embed=embed, view=None)
 
-    async def on_timeout(self):
-        for child in self.children:
-            child.disabled = True
-
 
 class Recepcao(commands.Cog):
     def __init__(self, bot):
@@ -122,7 +119,7 @@ class Recepcao(commands.Cog):
 
     @commands.command(name="r-s")
     async def receber_saque(self, ctx):
-        # Simulando o saque
+        # Simulando o saque (na pratica virá do estado)
         qualidade_saque = "normal" 
         valor_saque = random.randint(1, 10) 
         
@@ -134,11 +131,11 @@ class Recepcao(commands.Cog):
         embed = discord.Embed(
             title="⭑₊˚𖦹﹕ㅤRecepção de Saque!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, a bola vem em sua direção, escolhe o tipo de técnica que você utilizará na sua recepção!\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, a bola vem em sua direção, escolhe o tipo de técnica que você utilizará na sua recepção! Os seus buffs são baseados na técnica utilizada, sendo manchete usando a de recepção normal misturada com a de saque, enquanto a recepção por cima utiliza totalmente de seus buffs em recepção de saque pura!\n\n"
                 "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                 "⭑₊˚ 📌﹕ **Botões**\n\n"
-                "꒰ 🖐️ ꒱ - **Manchete:** Mescla das duas técnicas.\n\n"
-                "꒰🙌 ꒱ - **Por cima:** Apenas recepção de saque.\n\n"
+                "꒰ 🖐️ ꒱ - **Manchete:** Leva em consideração 40% de seus buffs de recepção normal e 60% de saques. Sendo a técnica ideal para saques padrões e viagens.\n\n"
+                "꒰🙌 ꒱ - **Por cima:** A recepção por cima é a ténica mais usada contra saques flutuantes, ela leva em consideração apenas o seu atributo de recepção de saque.\n\n"
                 "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                 "⭑₊˚ 🎲﹕ **Aviso de Tempo**\n\n"
                 f"꒰💬꒱ - **Observação:** O tempo está passando. Você tem {tempo} segundos para escolher a técnica de sua recepção."
