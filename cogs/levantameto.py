@@ -2,9 +2,7 @@ import discord
 from discord.ext import commands
 import random
 from database import obter_jogador
-
-# --- CONTROLE DE ESTADO DO JOGO ---
-RALLY_ATIVO = {}  # Guarda o ID do jogador que está com a recepção ativa
+from estado import RALLY_ATIVO 
 
 # --- IMAGENS ---
 IMAGENS = {
