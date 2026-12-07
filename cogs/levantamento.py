@@ -303,7 +303,7 @@ class PainelProfundidade(discord.ui.View):
         if "meio" in self.historico_zonas: buff_bloqueio += 1
         if "fundo" in self.historico_zonas: buff_bloqueio -= 3
 
-        # --- CÁLCULO DO TIMING DE CORTE (SEGREDO) ---
+        # --- CÁLCULO E SALVAMENTO DO TIMING ---
         atraso_humano = 1.0 
         
         if self.combo_info["nome"] == "Minus":
@@ -321,11 +321,31 @@ class PainelProfundidade(discord.ui.View):
         elif self.combo_info["nome"] == "High":
             janela_secreta = 1.0 if ritmo == "neutra" else 3.0
 
-        # --- SALVANDO O TIMING E A QUALIDADE ---
+        # Mapeia o tempo total que vai aparecer na tela
+        tempos_reacao = {"Minus": "2s", "First": "10s", "Second": "15s", "Third": "20s", "High": "5s"}
+        tempo_mostrado = tempos_reacao.get(self.combo_info["nome"], "15s")
+
+        # Cálculo do Buff do Bloqueio (Qualidade + Combinação)
+        if qualidade == "ruim": buff_qual = 4
+        elif qualidade == "normal": buff_qual = 3
+        elif qualidade == "boa": buff_qual = 2
+        else: buff_qual = 0 # Perfeita
+
+        if self.combo_info["nome"] == "Third": debuff_comb = -1
+        elif self.combo_info["nome"] == "Second": debuff_comb = -2
+        elif self.combo_info["nome"] == "First": debuff_comb = -3
+        elif self.combo_info["nome"] == "High": debuff_comb = -3
+        else: debuff_comb = -4 # Minus
+
+        buff_final_bloqueio = buff_qual + debuff_comb
+
+        # Salva tudo para o corte usar
         estado.TIMING_CORTE[interaction.user.id] = {
             "timestamp": time.time(),
             "janela_ideal": janela_secreta + atraso_humano,
-            "qualidade": qualidade  # <--- AGORA SALVA A QUALIDADE AQUI
+            "qualidade": qualidade,
+            "tempo_reacao": tempo_mostrado,
+            "buff_bloqueio": buff_final_bloqueio
         }
 
         # --- LÓGICA DO TEXTO ADAPTATIVO ---
