@@ -5,7 +5,7 @@ import time
 from database import obter_jogador
 import estado
 
-# --- IMAGENS DO LEVANTAMENTO ---
+# --- IMAGENS DO LEVANTAMENTO (COMB + QUALIDADE) ---
 IMAGENS_LEV = {
     "third": {
         "ruim": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif",
@@ -39,6 +39,7 @@ IMAGENS_LEV = {
     }
 }
 
+# --- IMAGENS DOS PAINÉIS ---
 IMAGENS_PAINEIS = {
     "tecnica": "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcHFkNTl4NHYxZjJubzlvOW5nYmI1OHF4OHczaW1wbWxnejRwOHF2bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/KY2bvpCeeidj7rU9FT/giphy.gif",
     "arco": "https://i.postimg.cc/BQ5qqbDZ/ezgif-com-video-to-gif-converter-(7).gif",
@@ -235,11 +236,24 @@ class PainelProfundidade(discord.ui.View):
         self.combo_info = combo_info
         self.historico_zonas = historico_zonas
 
-    @discord.ui.button(label="Colada", emoji="🧲", style=discord.ButtonStyle.secondary)
-    async def botao_colada(self, interaction: discord.Interaction, button: discord.ui.Button):
+    async def criar_botoes(self):
+        # Limpa os botões antigos para adicionar os novos com a trava
+        self.clear_items()
+
+        # Se a zona for fundo, não mostra o botão colada
+        if "fundo" not in self.historico_zonas:
+            botao_colada = discord.ui.Button(label="Colada", emoji="🧲", style=discord.ButtonStyle.secondary)
+            botao_colada.callback = self.ir_para_ritmo_colada
+            self.add_item(botao_colada)
+
+        botao_afastada = discord.ui.Button(label="Afastada", emoji="🛡️", style=discord.ButtonStyle.secondary)
+        botao_afastada.callback = self.ir_para_ritmo_afastada
+        self.add_item(botao_afastada)
+
+    async def ir_para_ritmo_colada(self, interaction: discord.Interaction):
         await self.ir_para_ritmo(interaction, "colada")
-    @discord.ui.button(label="Afastada", emoji="🛡️", style=discord.ButtonStyle.secondary)
-    async def botao_afastada(self, interaction: discord.Interaction, button: discord.ui.Button):
+    
+    async def ir_para_ritmo_afastada(self, interaction: discord.Interaction):
         await self.ir_para_ritmo(interaction, "afastada")
 
     async def ir_para_ritmo(self, interaction, profundidade):
@@ -290,53 +304,77 @@ class PainelProfundidade(discord.ui.View):
         buff = maestria_lev
         valor_final = dado_puro + buff
         
+        # --- 1. QUALIDADE E TEXTO INICIAL ---
         if dado_puro <= 3:
             qualidade = "ruim"
             cor = discord.Color.dark_red()
-            texto_qual = "O levantamento foi **péssimo**! O seu atacante vai ter muita dificuldade para cortar esse levantamento, vamo querer treinar mais ne!"
+            texto_inicio = "o levantamento foi **péssimo**, o levantamento ruim favorece o bloqueio em **+4** por não esconder nem um pouco do que irá fazer."
+            buff_qual = 4
         elif dado_puro <= 5:
             qualidade = "normal"
             cor = discord.Color.light_grey()
-            texto_qual = "O levantamento foi **mediano**, o seu atacante pode cortar mas há muito espaço para melhora."
+            texto_inicio = "o levantamento foi **normal**, o levantamento mediano favorece o bloqueio em **+3** por deixar claro a direção do ataque."
+            buff_qual = 3
         elif dado_puro <= 7:
             qualidade = "boa"
             cor = discord.Color.green()
-            texto_qual = "O levantamento foi **ótimo**! O seu atacante vai ter uma facilidade a mais para acertar essa bola, só faltou um pouco de ajuste no levantamento!"
+            texto_inicio = "o levantamento foi **ótimo**, o levantamento bom deixa o bloqueio um pouco perdido, concedendo um buff de **+2**."
+            buff_qual = 2
         else:
             qualidade = "perfeita"
             cor = discord.Color.gold()
-            texto_qual = "O levantamento foi **impecável**! O seu atacante tem uma facilidade bizarra para acertar essa bola! Ele só precisa mirar e cortar!"
+            texto_inicio = "o levantamento foi **impecável**, a bola saiu perfeita e pegou o bloqueio de surpresa, sem nenhuma direção vinda do levantamento."
+            buff_qual = 0
 
+        # --- 2. PROFUNDIDADE (TEXTO E MATEMÁTICA) ---
+        texto_profundidade = ""
+        buff_prof = 0
+        
+        if self.profundidade == "colada":
+            if qualidade == "ruim":
+                texto_profundidade = "A bola foi colada na rede mas você não conseguiu controlar ela e a bola acaba caindo um pouco, dificultando a vida do corte em **-2**."
+                buff_prof = 2
+            elif qualidade == "normal":
+                texto_profundidade = "A bola foi colada na rede, o que é uma opção arriscada, mas como o seu controle foi mediano, o bloqueio consegue acompanhar o corte, o que resulta em um **+1** para o bloqueio."
+                buff_prof = 1
+            elif qualidade == "boa":
+                texto_profundidade = "A bola foi colada na rede, o que surpreendeu o bloqueio e deu uma vantagem para o atacante."
+                buff_prof = -1
+            else:
+                texto_profundidade = "A bola foi colada na rede de forma cirúrgica, dando uma facilidade a mais para o atacante acertar durante a passada."
+                buff_prof = -2
+        else: # afastada
+            texto_profundidade = "Você afastou a bola da rede, dando mais espaço para o atacante respirar e observar o bloqueio."
+            buff_prof = 0
+
+        # --- 3. COMBINAÇÃO (TEXTO E MATEMÁTICA) ---
         if self.combo_info["nome"] == "Second":
-            texto_combo = "O segundo tempo acelera a bola e dificulta a leitura do bloqueio, aplicando um debuff de **-2** nele."
+            texto_combo = "Além disso, o segundo tempo acelera mais a bola e dificulta a leitura do bloqueio a acompanhar o corte o que resulta em um debuff de **-2** no bloqueio."
             debuff_comb = -2
         elif self.combo_info["nome"] == "Third":
-            texto_combo = "O terceiro tempo é mais lento, permitindo que o bloqueio se prepare, aplicando um debuff de **-1** nele."
+            texto_combo = "Além disso, o terceiro tempo é mais lento, permitindo que o bloqueio se prepare, o que resulta em um debuff pequeno de **-1** no bloqueio."
             debuff_comb = -1
         elif self.combo_info["nome"] == "First":
-            texto_combo = "O primeiro tempo é rápido, mas não tanto quanto um high, aplicando um debuff de **-3**."
+            texto_combo = "Além disso, o primeiro tempo acelera mais a bola e dificulta a leitura do bloqueio a acompanhar o corte o que resulta em um debuff de **-3** no bloqueio."
             debuff_comb = -3
         elif self.combo_info["nome"] == "High":
-            texto_combo = "O high set é extremamente rápido, dificultando a leitura, aplicando um debuff de **-3**."
+            texto_combo = "Além disso, o high set é extremamente rápido, dificultando a leitura, aplicando um debuff de **-3** no bloqueio."
             debuff_comb = -3
         else:
-            texto_combo = "O minus é o levantamento mais rápido, dando um debuff de **-4** no bloqueio."
+            texto_combo = "Além disso, o minus é o levantamento mais rápido, dando um debuff de **-4** no bloqueio."
             debuff_comb = -4
 
-        if qualidade == "ruim": buff_qual = 4
-        elif qualidade == "normal": buff_qual = 3
-        elif qualidade == "boa": buff_qual = 2
-        else: buff_qual = 0
-
-        buff_final = buff_qual + debuff_comb
+        # --- 4. CÁLCULO FINAL DO BLOQUEIO ---
+        buff_final = buff_qual + buff_prof + debuff_comb
         
         if buff_final > 0:
-            texto_final_bloqueio = f"No fim, o bloqueio foi ajudado em **+{buff_final}**."
+            texto_fim = f"No fim, o bloqueio foi ajudado em **+{buff_final}** e o seu atacante vai ter que se esforçar muito para furar a muralha!"
         elif buff_final < 0:
-            texto_final_bloqueio = f"No fim, o bloqueio foi prejudicado em **{buff_final}**."
+            texto_fim = f"No fim, o bloqueio foi prejudicado em **{buff_final}** e o seu atacante tem facilidade total para acertar essa bola: é só mirar e cortar!"
         else:
-            texto_final_bloqueio = "No fim, os efeitos se anulam e o bloqueio fica neutro."
+            texto_fim = "No fim, os efeitos se anulam e o bloqueio fica neutro. O atacante tem uma chance justa!"
 
+        # --- 5. SALVA O ESTADO ---
         atraso_humano = 1.0 
         if self.combo_info["nome"] == "Minus": janela_secreta = 0.4 if ritmo == "neutra" else 1.0
         elif self.combo_info["nome"] == "First": janela_secreta = 2.5 if ritmo == "neutra" else 6.5
@@ -352,11 +390,11 @@ class PainelProfundidade(discord.ui.View):
             "buff_bloqueio": buff_final
         }
 
+        # --- 6. MONTA O EMBED FINAL ---
         embed = discord.Embed(
             title=f"⭑₊˚꒰🙌 ꒱﹕ Você levantou por {self.tecnica} em {self.combo_info['nome']}!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, {texto_qual}\n\n"
-                f"{texto_combo} Entretanto, como o levantamento foi **{qualidade}**, ele já deixa claro a direção, concedendo um buff de **+{buff_qual}** no bloqueio. {texto_final_bloqueio}\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, {texto_inicio} {texto_profundidade} {texto_combo} {texto_fim}\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
                 f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
@@ -373,6 +411,7 @@ class PainelProfundidade(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=None)
 
 
+# --- COMANDO PRINCIPAL ---
 class Levantamento(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
