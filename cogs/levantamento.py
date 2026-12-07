@@ -5,7 +5,7 @@ import time
 from database import obter_jogador
 import estado
 
-# --- IMAGENS DO LEVANTAMENTO (COMB + QUALIDADE) ---
+# --- IMAGENS DO LEVANTAMENTO ---
 IMAGENS_LEV = {
     "third": {
         "ruim": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif",
@@ -66,11 +66,168 @@ COMBINACOES = {
     "alta_suave": {"nome": "High", "tempo_total": "5s", "tem_apressada": False},
 }
 
-# (As classes PainelTecnica, Arco, Forca, Zona, Profundidade continuam iguais, vou omitir para focar no resultado final)
-# ...
-# (Cole aqui as classes PainelTecnica, PainelArco, PainelForca, PainelZona e PainelProfundidade do código anterior)
-# ...
+# --- PAINEL 1: TÉCNICA ---
+class PainelTecnica(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=10.0)
 
+    @discord.ui.button(label="Manchete", emoji="👊", style=discord.ButtonStyle.primary)
+    async def botao_manchete(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_arco(interaction, "manchete")
+    @discord.ui.button(label="Toque", emoji="🙌", style=discord.ButtonStyle.secondary)
+    async def botao_toque(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_arco(interaction, "toque")
+    @discord.ui.button(label="Com salto", emoji="🤾‍♂️", style=discord.ButtonStyle.danger)
+    async def botao_salto(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_arco(interaction, "salto")
+
+    async def ir_para_arco(self, interaction, tecnica):
+        embed = discord.Embed(
+            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua técnica já foi escolhida, mas, com qual altura de arco você pretende aplicar na bola? Você tem apenas ``10 segundos`` para definir a escolha da altura de arco!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
+                "> ꒰📉꒱ - __**Rasa:**__ Um arco quase que reto, com ganho vertical quase nulo. Normalmente utilizado para levantamentos rápidos para dificultar a vida do bloqueio.\n"
+                "> ꒰〰️꒱ - __**Baixa:**__ Uma subida curta e direta, mantendo a essência da bola rápida mesmo ganhando um pouco mais de vertical.\n"
+                "> ꒰⤴️꒱ - __**Média:**__ Um arco no meio-termo, onde a bola viaja por uma trajetória mediana e equilibrada, dando mais controle ao atacante.\n"
+                "> ꒰🌤️꒱ - __**Alta:**__ Você manda a bola totalmente para cima que ao olhar todos ficam cegos! Uma bola com uma trajetória totalmente para cima, onde para acertar precisa ter uma boa noção de seus timings.\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o arco do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
+            ),
+            color=discord.Color.blue()
+        )
+        embed.set_image(url=IMAGENS_PAINEIS["arco"])
+        await interaction.response.edit_message(embed=embed, view=PainelArco(tecnica))
+
+
+# --- PAINEL 2: ARCO ---
+class PainelArco(discord.ui.View):
+    def __init__(self, tecnica):
+        super().__init__(timeout=10.0)
+        self.tecnica = tecnica
+
+    @discord.ui.button(label="Rasa", emoji="📉", style=discord.ButtonStyle.secondary)
+    async def botao_rasa(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_forca(interaction, "rasa")
+    @discord.ui.button(label="Baixa", emoji="〰️", style=discord.ButtonStyle.primary)
+    async def botao_baixa(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_forca(interaction, "baixa")
+    @discord.ui.button(label="Média", emoji="⤴️", style=discord.ButtonStyle.primary)
+    async def botao_media(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_forca(interaction, "media")
+    @discord.ui.button(label="Alta", emoji="🌤️", style=discord.ButtonStyle.success)
+    async def botao_alta(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_forca(interaction, "alta")
+
+    async def ir_para_forca(self, interaction, arco):
+        embed = discord.Embed(
+            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, Você já consegue imaginar a trajetória da bola, mas como você irá soltar essa bola? Você tem apenas ``10 segundos`` para escolher a força do seu toque!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
+                "> ꒰🍃꒱ - __**Suave:**__ Um toque feito com carinho e cuidado; a bola sai das suas mãos suavemente, com um carinho que deixa os outros com inveja.\n"
+                "> ꒰🛡️꒱ - __**Firme:**__ Um toque firme e concreto, onde a força se encontra na dose exata e não fica maluca.\n"
+                "> ꒰💨꒱ - __**Rápida:**__ Você dá um toque rápido na bola, dando uma aceleração forte em sua saída, pressionando o bloqueio adversário.\n"
+                "> ꒰💥꒱ - __**Explosiva:**__ Você mete um louco com esse toque e solta ele com tudo! Descarregando toda a sua força na saída da bola — tome cuidado para nada sair do seu controle.\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o toque do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
+            ),
+            color=discord.Color.blue()
+        )
+        embed.set_image(url=IMAGENS_PAINEIS["forca"])
+        await interaction.response.edit_message(embed=embed, view=PainelForca(self.tecnica, arco))
+
+
+# --- PAINEL 3: FORÇA ---
+class PainelForca(discord.ui.View):
+    def __init__(self, tecnica, arco):
+        super().__init__(timeout=10.0)
+        self.tecnica = tecnica
+        self.arco = arco
+
+    @discord.ui.button(label="Suave", emoji="🍃", style=discord.ButtonStyle.secondary)
+    async def botao_suave(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_zona(interaction, "suave")
+    @discord.ui.button(label="Firme", emoji="🛡️", style=discord.ButtonStyle.primary)
+    async def botao_firme(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_zona(interaction, "firme")
+    @discord.ui.button(label="Rápida", emoji="💨", style=discord.ButtonStyle.primary)
+    async def botao_rapida(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_zona(interaction, "rapida")
+    @discord.ui.button(label="Explosiva", emoji="💥", style=discord.ButtonStyle.danger)
+    async def botao_explosiva(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_zona(interaction, "explosiva")
+
+    async def ir_para_zona(self, interaction, forca):
+        chave_combo = f"{self.arco}_{forca}"
+        combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tempo_total": "15s", "tem_apressada": True})
+        
+        embed = discord.Embed(
+            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você já definiu o toque e a saída da bola, mas para qual região da quadra ela vai voar? Você tem apenas ``10 segundos`` para escolher a zona do levantamento!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
+                "> ꒰⬅️꒱ - __**Entrada:**__ Você joga a bola na ponta esquerda da rede, esperando que o ataque de entrada irá virar essa bola com tudo.\n"
+                "> ꒰⬆️꒱ - __**Meio:**__ Você apenas solta a bola no meio da rede, lançando ela no fogo cruzado entre o bloqueio e o corte!\n"
+                "> ꒰🌀꒱ - __**Fundo:**__ Manda a bola lá de trás da linha de ataque, surpreendendo o bloqueio e talvez até mesmo os atacantes!\n"
+                "> ꒰➡️꒱ - __**Saída:**__ Joga a bola lá na ponta direita atrás de você, onde você espera que o corte resolva tudo na força bruta.\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a zona do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
+            ),
+            color=discord.Color.blue()
+        )
+        embed.set_image(url=IMAGENS_PAINEIS["zona"])
+        await interaction.response.edit_message(embed=embed, view=PainelZona(self.tecnica, combo_info, historico_zonas=[]))
+
+
+# --- PAINEL 4: ZONA ---
+class PainelZona(discord.ui.View):
+    def __init__(self, tecnica, combo_info, historico_zonas):
+        super().__init__(timeout=10.0)
+        self.tecnica = tecnica
+        self.combo_info = combo_info
+        self.historico_zonas = historico_zonas
+
+    @discord.ui.button(label="Entrada", emoji="⬅️", style=discord.ButtonStyle.secondary)
+    async def botao_entrada(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_profundidade(interaction, "entrada")
+    @discord.ui.button(label="Meio", emoji="⬆️", style=discord.ButtonStyle.primary)
+    async def botao_meio(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_profundidade(interaction, "meio")
+    @discord.ui.button(label="Fundo", emoji="🌀", style=discord.ButtonStyle.secondary)
+    async def botao_fundo(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_profundidade(interaction, "fundo")
+    @discord.ui.button(label="Saída", emoji="➡️", style=discord.ButtonStyle.primary)
+    async def botao_saida(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await self.ir_para_profundidade(interaction, "saida")
+
+    async def ir_para_profundidade(self, interaction, zona):
+        embed = discord.Embed(
+            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você já sabe onde você vai lançar a bola, mas o quão perto ou longe da rede ela vai parar? Você tem apenas ``10 segundos`` para escolher a profundidade do levantamento!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
+                "> ꒰🧲꒱ - __**Colada:**__ Você manda a bola bem colada na rede, apenas tome cuidado para não mandar colada demais e dar uma oportunidade de kill block grátis!\n"
+                "> ꒰🛡️꒱ - __**Afastada:**__ Você afasta a bola um pouco da rede para o seu atacante respirar um pouco e observar o bloqueio.\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a profundidade do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
+            ),
+            color=discord.Color.blue()
+        )
+        embed.set_image(url=IMAGENS_PAINEIS["profundidade"])
+        self.historico_zonas.append(zona)
+        await interaction.response.edit_message(embed=embed, view=PainelProfundidade(self.tecnica, self.combo_info, self.historico_zonas))
+
+
+# --- PAINEL 5: PROFUNDIDADE ---
 class PainelProfundidade(discord.ui.View):
     def __init__(self, tecnica, combo_info, historico_zonas):
         super().__init__(timeout=10.0)
@@ -133,7 +290,6 @@ class PainelProfundidade(discord.ui.View):
         buff = maestria_lev
         valor_final = dado_puro + buff
         
-        # --- DEFINE QUALIDADE E TEXTOS ---
         if dado_puro <= 3:
             qualidade = "ruim"
             cor = discord.Color.dark_red()
@@ -151,7 +307,6 @@ class PainelProfundidade(discord.ui.View):
             cor = discord.Color.gold()
             texto_qual = "O levantamento foi **impecável**! O seu atacante tem uma facilidade bizarra para acertar essa bola! Ele só precisa mirar e cortar!"
 
-        # --- TEXTO DA COMBINAÇÃO ---
         if self.combo_info["nome"] == "Second":
             texto_combo = "O segundo tempo acelera a bola e dificulta a leitura do bloqueio, aplicando um debuff de **-2** nele."
             debuff_comb = -2
@@ -164,11 +319,10 @@ class PainelProfundidade(discord.ui.View):
         elif self.combo_info["nome"] == "High":
             texto_combo = "O high set é extremamente rápido, dificultando a leitura, aplicando um debuff de **-3**."
             debuff_comb = -3
-        else: # Minus
+        else:
             texto_combo = "O minus é o levantamento mais rápido, dando um debuff de **-4** no bloqueio."
             debuff_comb = -4
 
-        # --- CÁLCULO DO BUFF DO BLOQUEIO ---
         if qualidade == "ruim": buff_qual = 4
         elif qualidade == "normal": buff_qual = 3
         elif qualidade == "boa": buff_qual = 2
@@ -176,7 +330,6 @@ class PainelProfundidade(discord.ui.View):
 
         buff_final = buff_qual + debuff_comb
         
-        texto_final_bloqueio = ""
         if buff_final > 0:
             texto_final_bloqueio = f"No fim, o bloqueio foi ajudado em **+{buff_final}**."
         elif buff_final < 0:
@@ -184,7 +337,6 @@ class PainelProfundidade(discord.ui.View):
         else:
             texto_final_bloqueio = "No fim, os efeitos se anulam e o bloqueio fica neutro."
 
-        # --- SALVA O ESTADO ---
         atraso_humano = 1.0 
         if self.combo_info["nome"] == "Minus": janela_secreta = 0.4 if ritmo == "neutra" else 1.0
         elif self.combo_info["nome"] == "First": janela_secreta = 2.5 if ritmo == "neutra" else 6.5
@@ -200,7 +352,6 @@ class PainelProfundidade(discord.ui.View):
             "buff_bloqueio": buff_final
         }
 
-        # --- MONTA O EMBED FINAL ---
         embed = discord.Embed(
             title=f"⭑₊˚꒰🙌 ꒱﹕ Você levantou por {self.tecnica} em {self.combo_info['nome']}!",
             description=(
