@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 import random
 from database import obter_jogador
-from estado import RALLY_ATIVO # Importa o cérebro
+import estado
 
 # --- IMAGENS ---
 IMAGENS = {
@@ -14,7 +14,6 @@ IMAGENS = {
     "ritmo": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"
 }
 
-# --- COMBINAÇÕES (Arco + Força) ---
 COMBINACOES = {
     "rasa_explosiva": {"nome": "Minus", "tempo_corte": "2s", "tem_apressada": False},
     "baixa_explosiva": {"nome": "Minus", "tempo_corte": "2s", "tem_apressada": False},
@@ -33,7 +32,6 @@ COMBINACOES = {
     "alta_suave": {"nome": "High", "tempo_corte": "5s", "tem_apressada": False},
 }
 
-# --- PAINEL 1: TÉCNICA ---
 class PainelTecnica(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=10.0)
@@ -68,8 +66,6 @@ class PainelTecnica(discord.ui.View):
         embed.set_image(url=IMAGENS["arco"])
         await interaction.response.edit_message(embed=embed, view=PainelArco(tecnica))
 
-
-# --- PAINEL 2: ARCO ---
 class PainelArco(discord.ui.View):
     def __init__(self, tecnica):
         super().__init__(timeout=10.0)
@@ -108,8 +104,6 @@ class PainelArco(discord.ui.View):
         embed.set_image(url=IMAGENS["forca"])
         await interaction.response.edit_message(embed=embed, view=PainelForca(self.tecnica, arco))
 
-
-# --- PAINEL 3: FORÇA ---
 class PainelForca(discord.ui.View):
     def __init__(self, tecnica, arco):
         super().__init__(timeout=10.0)
@@ -132,7 +126,6 @@ class PainelForca(discord.ui.View):
     async def ir_para_zona(self, interaction, forca):
         chave_combo = f"{self.arco}_{forca}"
         combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tempo_corte": "15s", "tem_apressada": True})
-        
         embed = discord.Embed(
             title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
             description=(
@@ -152,8 +145,6 @@ class PainelForca(discord.ui.View):
         embed.set_image(url=IMAGENS["zona"])
         await interaction.response.edit_message(embed=embed, view=PainelZona(self.tecnica, combo_info, historico_zonas=[]))
 
-
-# --- PAINEL 4: ZONA ---
 class PainelZona(discord.ui.View):
     def __init__(self, tecnica, combo_info, historico_zonas):
         super().__init__(timeout=10.0)
@@ -193,8 +184,6 @@ class PainelZona(discord.ui.View):
         self.historico_zonas.append(zona)
         await interaction.response.edit_message(embed=embed, view=PainelProfundidade(self.tecnica, self.combo_info, self.historico_zonas, profundidade=None))
 
-
-# --- PAINEL 5: PROFUNDIDADE ---
 class PainelProfundidade(discord.ui.View):
     def __init__(self, tecnica, combo_info, historico_zonas, profundidade):
         super().__init__(timeout=10.0)
@@ -230,7 +219,6 @@ class PainelProfundidade(discord.ui.View):
         embed.set_image(url=IMAGENS["ritmo"])
         
         view_ritmo = discord.ui.View(timeout=10.0)
-        
         if self.combo_info["tem_apressada"]:
             botao_apressada = discord.ui.Button(label="Apressada", emoji="⚡", style=discord.ButtonStyle.primary)
             botao_apressada.callback = self.finalizar_levantamento_wrapper("apressada")
@@ -278,14 +266,15 @@ class PainelProfundidade(discord.ui.View):
         if "meio" in self.historico_zonas: buff_bloqueio += 1
         if "fundo" in self.historico_zonas: buff_bloqueio -= 3
 
+        # TÍTULO ORIGINAL
         nome_tempo = self.combo_info["nome"]
         titulo = f"⭑₊˚꒰🙌 ꒱﹕ Você levantou por {self.tecnica} em {nome_tempo}!" 
         
+        # TEXTO ORIGINAL COM OS BUFFS
         embed = discord.Embed(
             title=titulo,
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu levantamento saiu **{qualidade}**.\n"
-                f"O ataque foi beneficiado com **{buff_bloqueio}** de buff no bloqueio adversário.\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu levantando saiu **{qualidade}**, conforme as escolhas nas opções que você tinha liberdade para escolher, o seu corte foi beneficiado em **{buff_bloqueio}**. em contra parte, ele também foi prejudicado em **0** (o que acaba neutralizando os dois!). E novamente devido as suas escolhas o bloqueio foi favorecido **0** e prejudicado em **0**, novamente se anulando.\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
                 f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
@@ -299,19 +288,17 @@ class PainelProfundidade(discord.ui.View):
         )
         await interaction.response.edit_message(embed=embed, view=None)
 
-
-# --- COMANDO PRINCIPAL ---
 class Levantamento(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
     @commands.command(name="l")
     async def levantar(self, ctx):
-        if ctx.author.id not in RALLY_ATIVO:
+        if ctx.author.id not in estado.RALLY_ATIVO:
             await ctx.send("❌ Você não pode levantar sem antes ter uma recepção ativa! Use `d!r-s` primeiro.", ephemeral=True)
             return
             
-        del RALLY_ATIVO[ctx.author.id]
+        del estado.RALLY_ATIVO[ctx.author.id]
         
         embed = discord.Embed(
             title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",

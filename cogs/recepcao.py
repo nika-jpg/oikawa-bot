@@ -1,11 +1,10 @@
 import discord
 from discord.ext import commands
 import random
-import asyncio
 from database import obter_jogador
-from estado import RALLY_ATIVO  # Importa o cérebro
+import estado # Importa o estado para cancelar o timer
 
-# --- IMAGENS DA RECEPÇÃO ---
+# --- IMAGENS ---
 IMAGENS_REC = {
     "manchete": {
         "perfeita": "https://i.postimg.cc/4y7WRSMR/hiantarec-ezgif-com-video-to-gif-converter.gif",
@@ -37,6 +36,11 @@ class BotoesTecnica(discord.ui.View):
         await self.executar_recepcao(interaction, "por_cima")
 
     async def executar_recepcao(self, interaction, tecnica):
+        # CANCELA O TIMER DO ACE
+        if estado.TIMER_SAQUE:
+            estado.TIMER_SAQUE.cancel()
+            estado.TIMER_SAQUE = None
+
         jogador = obter_jogador(interaction.user.id)
         maestria_rec = jogador.get("maestria_rec", 5)
         maestria_rec_saque = jogador.get("maestria_rec_saque", 5)
@@ -53,7 +57,6 @@ class BotoesTecnica(discord.ui.View):
         dado_puro = random.randint(1, 10)
         valor_final = dado_puro + buff
         
-        # --- QUALIDADE BASEADA NO DADO PURO (CONFORME VOCÊ PEDIU) ---
         if dado_puro <= 3:
             qualidade_rec = "ruim"
             tempo_levantamento = 5
@@ -88,9 +91,9 @@ class BotoesTecnica(discord.ui.View):
             qualidade_final = qualidade_rec
             vantagem = valor_final - self.valor_saque
             
-            # ATIVA O RALLY PARA O PRÓXIMO COMANDO (d!l)
-            RALLY_ATIVO[interaction.user.id] = True
+            estado.RALLY_ATIVO[interaction.user.id] = True
             
+            # --- TEXTO DA RECEPÇÃO EXATAMENTE COMO VOCÊ PEDIU ---
             texto_principal = (
                 f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua recepção foi **{qualidade_rec}**! A diferença da sua recepção para o saque foi de **{vantagem}**! Você optou por receber esse saque por **{tecnica.replace('_', ' ')}**, {texto_tecnica}. Com isso tudo em mente, essa recepção deu a janela de ``{tempo_levantamento} segundos`` para a próxima ação ser realizada!\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
@@ -110,8 +113,8 @@ class BotoesTecnica(discord.ui.View):
         )
         embed.set_image(url=IMAGENS_REC[tecnica].get(qualidade_final, IMAGENS_REC[tecnica]["normal"]))
 
+        # --- EDITA A MENSAGEM DO SAQUE PARA MOSTRAR O RESULTADO DA RECEPÇÃO ---
         await interaction.response.edit_message(embed=embed, view=None)
-
 
 class Recepcao(commands.Cog):
     def __init__(self, bot):
@@ -119,10 +122,8 @@ class Recepcao(commands.Cog):
 
     @commands.command(name="r-s")
     async def receber_saque(self, ctx):
-        # Simulando o saque (na pratica virá do estado)
         qualidade_saque = "normal" 
         valor_saque = random.randint(1, 10) 
-        
         if qualidade_saque == "ruim": tempo = 5
         elif qualidade_saque == "normal": tempo = 10
         elif qualidade_saque == "boa": tempo = 10
