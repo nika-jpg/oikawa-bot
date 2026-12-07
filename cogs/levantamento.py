@@ -235,11 +235,11 @@ class PainelProfundidade(discord.ui.View):
         self.tecnica = tecnica
         self.combo_info = combo_info
         self.historico_zonas = historico_zonas
+        self.criar_botoes() # <--- CHAMA A FUNÇÃO AQUI
 
-    async def criar_botoes(self):
-        # Limpa os botões antigos para adicionar os novos com a trava
+    def criar_botoes(self):
         self.clear_items()
-
+        
         # Se a zona for fundo, não mostra o botão colada
         if "fundo" not in self.historico_zonas:
             botao_colada = discord.ui.Button(label="Colada", emoji="🧲", style=discord.ButtonStyle.secondary)
@@ -340,7 +340,7 @@ class PainelProfundidade(discord.ui.View):
             elif qualidade == "boa":
                 texto_profundidade = "A bola foi colada na rede, o que surpreendeu o bloqueio e deu uma vantagem para o atacante."
                 buff_prof = -1
-            else:
+            else: # perfeita
                 texto_profundidade = "A bola foi colada na rede de forma cirúrgica, dando uma facilidade a mais para o atacante acertar durante a passada."
                 buff_prof = -2
         else: # afastada
@@ -360,7 +360,7 @@ class PainelProfundidade(discord.ui.View):
         elif self.combo_info["nome"] == "High":
             texto_combo = "Além disso, o high set é extremamente rápido, dificultando a leitura, aplicando um debuff de **-3** no bloqueio."
             debuff_comb = -3
-        else:
+        else: # Minus
             texto_combo = "Além disso, o minus é o levantamento mais rápido, dando um debuff de **-4** no bloqueio."
             debuff_comb = -4
 
