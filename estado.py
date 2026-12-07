@@ -1,4 +1,5 @@
 # estado.py
 RALLY_ATIVO = {}
 TIMER_SAQUE = None
-TIMING_CORTE = {} # Guarda o tempo que o corte demorou
+TIMING_CORTE = {}
+CORTE_ATIVO = {} # <--- ESSA LINHA ESTAVA FALTANDO
