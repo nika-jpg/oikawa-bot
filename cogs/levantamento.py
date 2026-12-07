@@ -4,8 +4,43 @@ import random
 from database import obter_jogador
 import estado
 
-# --- IMAGENS ---
-IMAGENS = {
+# --- IMAGENS BASEADAS NA COMBINAÇÃO E QUALIDADE ---
+# Onde você ainda não mandou, usei uma imagem genérica para não quebrar.
+IMAGENS_LEV = {
+    "third": {
+        "ruim": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif",
+        "normal": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif", # Usando a ruim provisoriamente
+        "boa": "https://i.postimg.cc/vZGNzPc1/YTSave-to-You-Tube-Media-Ph-BMYSOBG9E-Karasuno-vs-Aoba-Johsai-Final-Haikyu-001-1080p3-ezgif-com-vide.gif",
+        "perfeita": "https://i.postimg.cc/KzXL785W/YTSave-to-You-Tube-Media-w-OB7Bp-Gb-FT4-Oikawa-Tooru-Best-Plays-001-720p1-ezgif-com-video-to-gif-con.gif"
+    },
+    "second": {
+        "ruim": "https://i.postimg.cc/L870pmxF/ezgif-com-video-to-gif-converter-(13).gif",
+        "normal": "https://i.postimg.cc/SsbTnD0P/ezgif-com-video-to-gif-converter-(12).gif",
+        "boa": "https://i.postimg.cc/W47j89mF/ezgif-com-video-to-gif-converter-(14).gif",
+        "perfeita": "https://i.postimg.cc/mZ9462Sx/ezgif-com-video-to-gif-converter-(15).gif"
+    },
+    "first": {
+        "ruim": "https://i.postimg.cc/hP3HSksL/ezgif-com-video-to-gif-converter-(16).gif",
+        "normal": "https://i.postimg.cc/hP3HSksL/ezgif-com-video-to-gif-converter-(16).gif", # Usando a ruim provisoriamente
+        "boa": "https://i.postimg.cc/hGDNDKmH/YTSave-to-You-Tube-Media-40G-AYF0d6o-The-Ultimate-SHOWDOWN-Karasuno-vs-Nekoma-highlights-haikyuu-ani.gif",
+        "perfeita": "https://i.postimg.cc/pTQjqBmc/YTSave-to-You-Tube-Media-Ph-BMYSOBG9E-Karasuno-vs-Aoba-Johsai-Final-Haikyu-001-1080p2-ezgif-com-gif.gif"
+    },
+    "high": {
+        "ruim": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
+        "normal": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
+        "boa": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
+        "perfeita": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"
+    },
+    "minus": {
+        "ruim": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
+        "normal": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
+        "boa": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
+        "perfeita": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"
+    }
+}
+
+# --- IMAGENS DOS PAINÉIS (Mantidas as originais) ---
+IMAGENS_PAINEIS = {
     "tecnica": "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcHFkNTl4NHYxZjJubzlvOW5nYmI1OHF4OHczaW1wbWxnejRwOHF2bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/KY2bvpCeeidj7rU9FT/giphy.gif",
     "arco": "https://i.postimg.cc/BQ5qqbDZ/ezgif-com-video-to-gif-converter-(7).gif",
     "forca": "https://i.postimg.cc/g2QGYT4d/ezgif-com-video-to-gif-converter-(8).gif",
@@ -32,6 +67,7 @@ COMBINACOES = {
     "alta_suave": {"nome": "High", "tempo_corte": "5s", "tem_apressada": False},
 }
 
+# --- PAINEL 1: TÉCNICA ---
 class PainelTecnica(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=10.0)
@@ -63,9 +99,11 @@ class PainelTecnica(discord.ui.View):
             ),
             color=discord.Color.blue()
         )
-        embed.set_image(url=IMAGENS["arco"])
+        embed.set_image(url=IMAGENS_PAINEIS["arco"])
         await interaction.response.edit_message(embed=embed, view=PainelArco(tecnica))
 
+
+# --- PAINEL 2: ARCO ---
 class PainelArco(discord.ui.View):
     def __init__(self, tecnica):
         super().__init__(timeout=10.0)
@@ -101,9 +139,11 @@ class PainelArco(discord.ui.View):
             ),
             color=discord.Color.blue()
         )
-        embed.set_image(url=IMAGENS["forca"])
+        embed.set_image(url=IMAGENS_PAINEIS["forca"])
         await interaction.response.edit_message(embed=embed, view=PainelForca(self.tecnica, arco))
 
+
+# --- PAINEL 3: FORÇA ---
 class PainelForca(discord.ui.View):
     def __init__(self, tecnica, arco):
         super().__init__(timeout=10.0)
@@ -126,6 +166,7 @@ class PainelForca(discord.ui.View):
     async def ir_para_zona(self, interaction, forca):
         chave_combo = f"{self.arco}_{forca}"
         combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tempo_corte": "15s", "tem_apressada": True})
+        
         embed = discord.Embed(
             title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
             description=(
@@ -142,9 +183,11 @@ class PainelForca(discord.ui.View):
             ),
             color=discord.Color.blue()
         )
-        embed.set_image(url=IMAGENS["zona"])
+        embed.set_image(url=IMAGENS_PAINEIS["zona"])
         await interaction.response.edit_message(embed=embed, view=PainelZona(self.tecnica, combo_info, historico_zonas=[]))
 
+
+# --- PAINEL 4: ZONA ---
 class PainelZona(discord.ui.View):
     def __init__(self, tecnica, combo_info, historico_zonas):
         super().__init__(timeout=10.0)
@@ -180,10 +223,12 @@ class PainelZona(discord.ui.View):
             ),
             color=discord.Color.blue()
         )
-        embed.set_image(url=IMAGENS["profundidade"])
+        embed.set_image(url=IMAGENS_PAINEIS["profundidade"])
         self.historico_zonas.append(zona)
         await interaction.response.edit_message(embed=embed, view=PainelProfundidade(self.tecnica, self.combo_info, self.historico_zonas, profundidade=None))
 
+
+# --- PAINEL 5: PROFUNDIDADE ---
 class PainelProfundidade(discord.ui.View):
     def __init__(self, tecnica, combo_info, historico_zonas, profundidade):
         super().__init__(timeout=10.0)
@@ -216,7 +261,7 @@ class PainelProfundidade(discord.ui.View):
             ),
             color=discord.Color.blue()
         )
-        embed.set_image(url=IMAGENS["ritmo"])
+        embed.set_image(url=IMAGENS_PAINEIS["ritmo"])
         
         view_ritmo = discord.ui.View(timeout=10.0)
         if self.combo_info["tem_apressada"]:
@@ -267,29 +312,24 @@ class PainelProfundidade(discord.ui.View):
         if "fundo" in self.historico_zonas: buff_bloqueio -= 3
 
         # --- LÓGICA DO TEXTO ADAPTATIVO ---
-        # Base do texto
         texto_principal = (
             f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu levantando saiu **{qualidade}**, conforme as escolhas nas opções que você tinha liberdade para escolher"
         )
         
-        # Adiciona a parte do corte
         if buff_bloqueio > 0:
             texto_principal += f", o seu corte foi beneficiado em **{buff_bloqueio}**."
         elif buff_bloqueio < 0:
             texto_principal += f", o seu corte foi prejudicado em **{abs(buff_bloqueio)}**."
         
-        # Adiciona a parte do bloqueio (se houver)
         if buff_bloqueio != 0:
             if buff_bloqueio > 0:
                 texto_principal += f" Em contrapartida, o bloqueio foi favorecido em **{buff_bloqueio}**."
             else:
                 texto_principal += f" Em contrapartida, o bloqueio foi prejudicado em **{abs(buff_bloqueio)}**."
         
-        # Se não houve nenhuma alteração, a frase termina aqui.
         if buff_bloqueio == 0:
             texto_principal += "."
             
-        # Adiciona quebra de linha e dados
         texto_principal += (
             "\n\n``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
             "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
@@ -301,11 +341,17 @@ class PainelProfundidade(discord.ui.View):
             "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
         )
 
+        # PEGANDO A IMAGEM CORRETA BASEADA NA COMBINAÇÃO E QUALIDADE
+        tipo_combo = self.combo_info["nome"].lower()
+        imagem_final = IMAGENS_LEV.get(tipo_combo, {}).get(qualidade, "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif")
+
         embed = discord.Embed(
             title=f"⭑₊˚꒰🙌 ꒱﹕ Você levantou por {self.tecnica} em {self.combo_info['nome']}!",
             description=texto_principal,
             color=cor
         )
+        embed.set_image(url=imagem_final)
+        
         await interaction.response.edit_message(embed=embed, view=None)
 
 class Levantamento(commands.Cog):
@@ -335,7 +381,7 @@ class Levantamento(commands.Cog):
             ),
             color=discord.Color.blue()
         )
-        embed.set_image(url=IMAGENS["tecnica"])
+        embed.set_image(url=IMAGENS_PAINEIS["tecnica"])
         await ctx.send(embed=embed, view=PainelTecnica())
 
 async def setup(bot):
