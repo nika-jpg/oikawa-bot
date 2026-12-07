@@ -1,6 +1,7 @@
 import discord
 from discord.ext import commands
 import random
+from database import obter_jogador
 
 # --- IMAGENS DO LEVANTAMENTO ---
 IMAGENS = {
@@ -14,25 +15,25 @@ IMAGENS = {
 
 # --- DICIONÁRIO DE COMBINAÇÕES ---
 COMBINACOES = {
-    "rasa_explosiva": {"nome": "Minus", "janela": "0.4s", "tem_apressada": False},
-    "baixa_explosiva": {"nome": "Minus", "janela": "0.4s", "tem_apressada": False},
-    "rasa_rapida": {"nome": "Minus", "janela": "0.4s", "tem_apressada": False},
+    "rasa_explosiva": {"nome": "Minus", "tempo_corte": "2s", "tem_apressada": False},
+    "baixa_explosiva": {"nome": "Minus", "tempo_corte": "2s", "tem_apressada": False},
+    "rasa_rapida": {"nome": "Minus", "tempo_corte": "2s", "tem_apressada": False},
     
-    "baixa_rapida": {"nome": "First", "janela": "2-3s", "tem_apressada": False},
-    "rasa_firme": {"nome": "First", "janela": "2-3s", "tem_apressada": False},
-    "media_explosiva": {"nome": "First", "janela": "2-3s", "tem_apressada": False},
+    "baixa_rapida": {"nome": "First", "tempo_corte": "10s", "tem_apressada": False},
+    "rasa_firme": {"nome": "First", "tempo_corte": "10s", "tem_apressada": False},
+    "media_explosiva": {"nome": "First", "tempo_corte": "10s", "tem_apressada": False},
     
-    "media_firme": {"nome": "Second", "janela": "3-4s", "tem_apressada": True},
-    "baixa_firme": {"nome": "Second", "janela": "3-4s", "tem_apressada": True},
-    "media_rapida": {"nome": "Second", "janela": "3-4s", "tem_apressada": True},
+    "media_firme": {"nome": "Second", "tempo_corte": "15s", "tem_apressada": True},
+    "baixa_firme": {"nome": "Second", "tempo_corte": "15s", "tem_apressada": True},
+    "media_rapida": {"nome": "Second", "tempo_corte": "15s", "tem_apressada": True},
     
-    "alta_firme": {"nome": "Third", "janela": "5-6s", "tem_apressada": True},
-    "media_suave": {"nome": "Third", "janela": "5-6s", "tem_apressada": True},
-    "baixa_suave": {"nome": "Third", "janela": "5-6s", "tem_apressada": True},
+    "alta_firme": {"nome": "Third", "tempo_corte": "20s", "tem_apressada": True},
+    "media_suave": {"nome": "Third", "tempo_corte": "20s", "tem_apressada": True},
+    "baixa_suave": {"nome": "Third", "tempo_corte": "20s", "tem_apressada": True},
     
-    "alta_rapida": {"nome": "High", "janela": "1s", "tem_apressada": False},
-    "alta_explosiva": {"nome": "High", "janela": "1s", "tem_apressada": False},
-    "alta_suave": {"nome": "High", "janela": "1s", "tem_apressada": False},
+    "alta_rapida": {"nome": "High", "tempo_corte": "5s", "tem_apressada": False},
+    "alta_explosiva": {"nome": "High", "tempo_corte": "5s", "tem_apressada": False},
+    "alta_suave": {"nome": "High", "tempo_corte": "5s", "tem_apressada": False},
 }
 
 # --- PAINEL 1: TÉCNICA ---
@@ -43,9 +44,11 @@ class PainelTecnica(discord.ui.View):
     @discord.ui.button(label="Manchete", emoji="👊", style=discord.ButtonStyle.primary)
     async def botao_manchete(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.ir_para_arco(interaction, "manchete")
+
     @discord.ui.button(label="Toque", emoji="🙌", style=discord.ButtonStyle.secondary)
     async def botao_toque(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.ir_para_arco(interaction, "toque")
+
     @discord.ui.button(label="Com salto", emoji="🤾‍♂️", style=discord.ButtonStyle.danger)
     async def botao_salto(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.ir_para_arco(interaction, "salto")
@@ -54,16 +57,16 @@ class PainelTecnica(discord.ui.View):
         embed = discord.Embed(
             title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua técnica já foi escolhida, mas, com qual altura de arco você pretende aplicar na bola? Você tem apenas ``10 segundos`` para definir!\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua técnica já foi escolhida, mas, com qual altura de arco você pretende aplicar na bola? Você tem apenas ``10 segundos`` para definir a escolha da altura de arco!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
-                "> ꒰📉꒱ - __**Rasa:**__ Um arco quase que reto.\n"
-                "> ꒰〰️꒱ - __**Baixa:**__ Uma subida curta e direta.\n"
-                "> ꒰⤴️꒱ - __**Média:**__ Um arco no meio-termo.\n"
-                "> ꒰🌤️꒱ - __**Alta:**__ Uma bola com trajetória para cima.\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
+                "> ꒰📉꒱ - __**Rasa:**__ Um arco quase que reto, com ganho vertical quase nulo. Normalmente utilizado para levantamentos rápidos para dificultar a vida do bloqueio.\n"
+                "> ꒰〰️꒱ - __**Baixa:**__ Uma subida curta e direta, mantendo a essência da bola rápida mesmo ganhando um pouco mais de vertical.\n"
+                "> ꒰⤴️꒱ - __**Média:**__ Um arco no meio-termo, onde a bola viaja por uma trajetória mediana e equilibrada, dando mais controle ao atacante.\n"
+                "> ꒰🌤️꒱ - __**Alta:**__ Você manda a bola totalmente para cima que ao olhar todos ficam cegos! Uma bola com uma trajetória totalmente para cima, onde para acertar precisa ter uma boa noção de seus timings.\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ Escolha o arco em até ``10 segundos``, senão o ponto vai pro adversário!"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o arco do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
             ),
             color=discord.Color.blue()
         )
@@ -94,16 +97,16 @@ class PainelArco(discord.ui.View):
         embed = discord.Embed(
             title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, como você irá soltar essa bola? Escolha a força do toque!\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 📌﹕ **Botões**\n\n"
-                "> ꒰🍃꒱ - __**Suave:**__ Um toque com carinho e cuidado.\n"
-                "> ꒰🛡️꒱ - __**Firme:**__ Um toque firme e concreto.\n"
-                "> ꒰💨꒱ - __**Rápida:**__ Toque rápido, acelerando a saída.\n"
-                "> ꒰💥꒱ - __**Explosiva:**__ Solta a bola com tudo!\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ **Aviso de Tempo**\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ Escolha a força em até ``10 segundos``!"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, Você já consegue imaginar a trajetória da bola, mas como você irá soltar essa bola? Você tem apenas ``10 segundos`` para escolher a força do seu toque!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
+                "> ꒰🍃꒱ - __**Suave:**__ Um toque feito com carinho e cuidado; a bola sai das suas mãos suavemente, com um carinho que deixa os outros com inveja.\n"
+                "> ꒰🛡️꒱ - __**Firme:**__ Um toque firme e concreto, onde a força se encontra na dose exata e não fica maluca.\n"
+                "> ꒰💨꒱ - __**Rápida:**__ Você dá um toque rápido na bola, dando uma aceleração forte em sua saída, pressionando o bloqueio adversário.\n"
+                "> ꒰💥꒱ - __**Explosiva:**__ Você mete um louco com esse toque e solta ele com tudo! Descarregando toda a sua força na saída da bola — tome cuidado para nada sair do seu controle.\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o toque do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
             ),
             color=discord.Color.blue()
         )
@@ -133,21 +136,21 @@ class PainelForca(discord.ui.View):
 
     async def ir_para_zona(self, interaction, forca):
         chave_combo = f"{self.arco}_{forca}"
-        combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "janela": "3-4s", "tem_apressada": True})
+        combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tempo_corte": "15s", "tem_apressada": True})
         
         embed = discord.Embed(
             title=f"⭑₊˚꒰🙌 ꒱﹕ Você combou um levantamento {combo_info['nome']}!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, para qual região da quadra ela vai voar? Escolha a zona!\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 📌﹕ **Botões**\n\n"
-                "> ꒰⬅️꒱ - __**Entrada:**__ Ponta esquerda da rede.\n"
-                "> ꒰⬆️꒱ - __**Meio:**__ No meio da rede, fogo cruzado.\n"
-                "> ꒰🌀꒱ - __**Fundo:**__ Lá de trás da linha de ataque.\n"
-                "> ꒰➡️꒱ - __**Saída:**__ Ponta direita, força bruta.\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ **Aviso de Tempo**\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ Escolha a zona em até ``10 segundos``!"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você já definiu o toque e a saída da bola, mas para qual região da quadra ela vai voar? Você tem apenas ``10 segundos`` para escolher a zona do levantamento!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
+                "> ꒰⬅️꒱ - __**Entrada:**__ Você joga a bola na ponta esquerda da rede, esperando que o ataque de entrada irá virar essa bola com tudo.\n"
+                "> ꒰⬆️꒱ - __**Meio:**__ Você apenas solta a bola no meio da rede, lançando ela no fogo cruzado entre o bloqueio e o corte!\n"
+                "> ꒰🌀꒱ - __**Fundo:**__ Manda a bola lá de trás da linha de ataque, surpreendendo o bloqueio e talvez até mesmo os atacantes!\n"
+                "> ꒰➡️꒱ - __**Saída:**__ Joga a bola lá na ponta direita atrás de você, onde você espera que o corte resolva tudo na força bruta.\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a zona do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
             ),
             color=discord.Color.blue()
         )
@@ -180,14 +183,14 @@ class PainelZona(discord.ui.View):
         embed = discord.Embed(
             title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, o quão perto ou longe da rede ela vai parar? Escolha a profundidade!\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 📌﹕ **Botões**\n\n"
-                "> ꒰🧲꒱ - __**Colada:**__ Bola bem colada na rede, cuidado com o kill block!\n"
-                "> ꒰🛡️꒱ - __**Afastada:**__ Afasta a bola um pouco da rede para respirar.\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ **Aviso de Tempo**\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ Escolha a profundidade em até ``10 segundos``!"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você já sabe onde você vai lançar a bola, mas o quão perto ou longe da rede ela vai parar? Você tem apenas ``10 segundos`` para escolher a profundidade do levantamento!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
+                "> ꒰🧲꒱ - __**Colada:**__ Você manda a bola bem colada na rede, apenas tome cuidado para não mandar colada demais e dar uma oportunidade de kill block grátis!\n"
+                "> ꒰🛡️꒱ - __**Afastada:**__ Você afasta a bola um pouco da rede para o seu atacante respirar um pouco e observar o bloqueio.\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a profundidade do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
             ),
             color=discord.Color.blue()
         )
@@ -217,52 +220,51 @@ class PainelProfundidade(discord.ui.View):
         embed = discord.Embed(
             title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, qual ritmo de entrada você vai ditar para o ataque?\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 📌﹕ **Botões**\n\n"
-                "> ꒰⚡꒱ - __**Apressada:**__ Acelera o ritmo padrão da jogada.\n"
-                "> ꒰⚖️꒱ - __**Neutra:**__ Mantém o ritmo padrão da jogada.\n"
-                "> ꒰🐢꒱ - __**Atrasada:**__ Segura o tempo e estica a espera.\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ **Aviso de Tempo**\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ Escolha o ritmo em até ``10 segundos``!"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, o levantamento está quase no ponto — qual ritmo de entrada você vai ditar para o ataque? Você tem apenas ``10 segundos`` para escolher o ritmo!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
+                "> ꒰⚡꒱ - __**Apressada:**__ Você acelera o ritmo padrão da jogada, lembrando que levantamentos já rápidos não conseguem ser mais acelerados!\n"
+                "> ꒰⚖️꒱ - __**Neutra:**__ Você mantém o ritmo padrão da jogada, usando exatamente a janela base definida pelo levantamento.\n"
+                "> ꒰🐢꒱ - __**Atrasada:**__ Você segura o tempo e estica a espera até a janela lenta, dando mais tempo para seu atacante observar o bloqueio, pensar na vida e escolher o que vai fazer!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o ritmo do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
             ),
             color=discord.Color.blue()
         )
         embed.set_image(url=IMAGENS["ritmo"])
         
-        # Criação dinâmica da View de Ritmo para esconder o botão "Apressada" se necessário
         view_ritmo = discord.ui.View(timeout=10.0)
         
-        # Adiciona o botão "Apressada" apenas se a combinação permitir
         if self.combo_info["tem_apressada"]:
             botao_apressada = discord.ui.Button(label="Apressada", emoji="⚡", style=discord.ButtonStyle.primary)
-            botao_apressada.callback = self.finalizar_levantamento_wrapper(interaction, "apressada")
+            botao_apressada.callback = self.finalizar_levantamento_wrapper("apressada")
             view_ritmo.add_item(botao_apressada)
 
         botao_neutra = discord.ui.Button(label="Neutra", emoji="⚖️", style=discord.ButtonStyle.secondary)
-        botao_neutra.callback = self.finalizar_levantamento_wrapper(interaction, "neutra")
+        botao_neutra.callback = self.finalizar_levantamento_wrapper("neutra")
         view_ritmo.add_item(botao_neutra)
 
         botao_atrasada = discord.ui.Button(label="Atrasada", emoji="🐢", style=discord.ButtonStyle.secondary)
-        botao_atrasada.callback = self.finalizar_levantamento_wrapper(interaction, "atrasada")
+        botao_atrasada.callback = self.finalizar_levantamento_wrapper("atrasada")
         view_ritmo.add_item(botao_atrasada)
 
         await interaction.response.edit_message(embed=embed, view=view_ritmo)
 
-    # Função interna para criar o callback de cada botão de ritmo
-    def finalizar_levantamento_wrapper(self, interaction_original, ritmo):
+    def finalizar_levantamento_wrapper(self, ritmo):
         async def callback(interaction: discord.Interaction):
             await self.calcular_resultado_final(interaction, ritmo)
         return callback
 
     async def calcular_resultado_final(self, interaction, ritmo):
-        # Simulação de dados
+        # Pegando dados do banco
+        jogador = obter_jogador(interaction.user.id)
+        maestria_lev = jogador.get("maestria_levantamento", 5)
+        
         dado_puro = random.randint(1, 10)
-        buff = 0 
+        buff = maestria_lev
         valor_final = dado_puro + buff
         
-        # Qualidade e Janela de Tempo Base
         if dado_puro <= 3:
             qualidade = "ruim"
             cor = discord.Color.dark_red()
@@ -276,16 +278,9 @@ class PainelProfundidade(discord.ui.View):
             qualidade = "perfeita"
             cor = discord.Color.gold()
 
-        # Ajuste da janela de tempo baseado na combinação
-        janela_base = self.combo_info["janela"]
-        if ritmo == "apressada" and self.combo_info["tem_apressada"]:
-            janela_final = "2-3s" # Simplificação
-        elif ritmo == "atrasada":
-            janela_final = "10-12s" # Simplificação
-        else:
-            janela_final = janela_base
-
-        # Cálculo de buffs de zona (simplificado para o exemplo)
+        tempo_corte = self.combo_info["tempo_corte"]
+        
+        # Cálculo de buffs de zona
         buff_bloqueio = 0
         if "meio" in self.historico_zonas: buff_bloqueio += 1
         if "fundo" in self.historico_zonas: buff_bloqueio -= 3
@@ -295,14 +290,14 @@ class PainelProfundidade(discord.ui.View):
             description=(
                 f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu levantamento saiu **{qualidade}**.\n"
                 f"O ataque foi beneficiado com **{buff_bloqueio}** de buff no bloqueio adversário.\n"
-                f"Devido à combinação **{self.combo_info['nome']}**, o corte tem até ``{janela_final}`` para cortar.\n\n"
+                f"Devido à combinação **{self.combo_info['nome']}**, o corte tem até ``{tempo_corte}`` para cortar.\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
                 f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
                 f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buff}\n"
                 f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d10+{buff}\n"
                 f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final}\n"
-                f"> ꒰ 💬 ꒱ - __``Observação:``__ O corte tem até ``{janela_final}`` para cortar (``d!c``)!\n\n"
+                f"> ꒰ 💬 ꒱ - __``Observação:``__ O corte tem até ``{tempo_corte}`` para cortar (``d!c``)!\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
             ),
             color=cor
@@ -320,15 +315,15 @@ class Levantamento(commands.Cog):
         embed = discord.Embed(
             title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, O tempo passa enquanto a bola vem em sua direção, qual técnica você utilizará para levantar?\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 📌﹕ **Botões**\n\n"
-                "> ꒰ 👊  ꒱ - __**Manchete:**__ Busca os extremos de tempo, precisão inferior.\n"
-                "> ꒰🙌 ꒱ - __**Toque:**__ Postura padrão, mais seguro.\n"
-                "> ꒰🤾‍♂️ ꒱ - __**Com salto:**__ Recomendado para bolas longas ou arriscadas.\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ **Aviso de Tempo**\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ Escolha a técnica em até ``10 segundos``!"
+                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, O tempo passa enquanto a bola vem em sua direção, qual técnica você utilizará para levantar? Você tem apenas ``10 segundos`` para fazer essa escolha!\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
+                "> ꒰ 👊  ꒱ - __**Manchete:**__ Com seus braços unidos, essa postura busca os extremos de tempo, podendo ser muito baixa ou muito alta; os levantamentos usados por essa técnica são executados com precisão inferior.\n"
+                "> ꒰🙌 ꒱ - __**Toque:**__ A postura padrão, onde você apenas levanta os seus braços na direção da bola e redireciona ela para o atacante; em geral, é a técnica mais segura.\n"
+                "> ꒰🤾‍♂️ ꒱ - __**Com salto:**__ Seus braços levantados mais uma vez, mas dessa vez você se impulsiona do chão para levantar essa bola. Esta técnica é a mais recomendada para bolas longas onde você precisa pular para alcançá-las ou quando precisa arriscar mais seus levantamentos.\n\n"
+                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a técnica de levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
             ),
             color=discord.Color.blue()
         )
