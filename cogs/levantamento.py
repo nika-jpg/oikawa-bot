@@ -1,15 +1,15 @@
 import discord
 from discord.ext import commands
 import random
+import time
 from database import obter_jogador
 import estado
 
-# --- IMAGENS BASEADAS NA COMBINAÇÃO E QUALIDADE ---
-# Onde você ainda não mandou, usei uma imagem genérica para não quebrar.
+# --- IMAGENS DO LEVANTAMENTO (COMB + QUALIDADE) ---
 IMAGENS_LEV = {
     "third": {
         "ruim": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif",
-        "normal": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif", # Usando a ruim provisoriamente
+        "normal": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif", 
         "boa": "https://i.postimg.cc/vZGNzPc1/YTSave-to-You-Tube-Media-Ph-BMYSOBG9E-Karasuno-vs-Aoba-Johsai-Final-Haikyu-001-1080p3-ezgif-com-vide.gif",
         "perfeita": "https://i.postimg.cc/KzXL785W/YTSave-to-You-Tube-Media-w-OB7Bp-Gb-FT4-Oikawa-Tooru-Best-Plays-001-720p1-ezgif-com-video-to-gif-con.gif"
     },
@@ -21,7 +21,7 @@ IMAGENS_LEV = {
     },
     "first": {
         "ruim": "https://i.postimg.cc/hP3HSksL/ezgif-com-video-to-gif-converter-(16).gif",
-        "normal": "https://i.postimg.cc/hP3HSksL/ezgif-com-video-to-gif-converter-(16).gif", # Usando a ruim provisoriamente
+        "normal": "https://i.postimg.cc/hP3HSksL/ezgif-com-video-to-gif-converter-(16).gif",
         "boa": "https://i.postimg.cc/hGDNDKmH/YTSave-to-You-Tube-Media-40G-AYF0d6o-The-Ultimate-SHOWDOWN-Karasuno-vs-Nekoma-highlights-haikyuu-ani.gif",
         "perfeita": "https://i.postimg.cc/pTQjqBmc/YTSave-to-You-Tube-Media-Ph-BMYSOBG9E-Karasuno-vs-Aoba-Johsai-Final-Haikyu-001-1080p2-ezgif-com-gif.gif"
     },
@@ -39,7 +39,7 @@ IMAGENS_LEV = {
     }
 }
 
-# --- IMAGENS DOS PAINÉIS (Mantidas as originais) ---
+# --- IMAGENS DOS PAINÉIS ---
 IMAGENS_PAINEIS = {
     "tecnica": "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcHFkNTl4NHYxZjJubzlvOW5nYmI1OHF4OHczaW1wbWxnejRwOHF2bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/KY2bvpCeeidj7rU9FT/giphy.gif",
     "arco": "https://i.postimg.cc/BQ5qqbDZ/ezgif-com-video-to-gif-converter-(7).gif",
@@ -50,21 +50,21 @@ IMAGENS_PAINEIS = {
 }
 
 COMBINACOES = {
-    "rasa_explosiva": {"nome": "Minus", "tempo_corte": "2s", "tem_apressada": False},
-    "baixa_explosiva": {"nome": "Minus", "tempo_corte": "2s", "tem_apressada": False},
-    "rasa_rapida": {"nome": "Minus", "tempo_corte": "2s", "tem_apressada": False},
-    "baixa_rapida": {"nome": "First", "tempo_corte": "10s", "tem_apressada": False},
-    "rasa_firme": {"nome": "First", "tempo_corte": "10s", "tem_apressada": False},
-    "media_explosiva": {"nome": "First", "tempo_corte": "10s", "tem_apressada": False},
-    "media_firme": {"nome": "Second", "tempo_corte": "15s", "tem_apressada": True},
-    "baixa_firme": {"nome": "Second", "tempo_corte": "15s", "tem_apressada": True},
-    "media_rapida": {"nome": "Second", "tempo_corte": "15s", "tem_apressada": True},
-    "alta_firme": {"nome": "Third", "tempo_corte": "20s", "tem_apressada": True},
-    "media_suave": {"nome": "Third", "tempo_corte": "20s", "tem_apressada": True},
-    "baixa_suave": {"nome": "Third", "tempo_corte": "20s", "tem_apressada": True},
-    "alta_rapida": {"nome": "High", "tempo_corte": "5s", "tem_apressada": False},
-    "alta_explosiva": {"nome": "High", "tempo_corte": "5s", "tem_apressada": False},
-    "alta_suave": {"nome": "High", "tempo_corte": "5s", "tem_apressada": False},
+    "rasa_explosiva": {"nome": "Minus", "tem_apressada": False},
+    "baixa_explosiva": {"nome": "Minus", "tem_apressada": False},
+    "rasa_rapida": {"nome": "Minus", "tem_apressada": False},
+    "baixa_rapida": {"nome": "First", "tem_apressada": False},
+    "rasa_firme": {"nome": "First", "tem_apressada": False},
+    "media_explosiva": {"nome": "First", "tem_apressada": False},
+    "media_firme": {"nome": "Second", "tem_apressada": True},
+    "baixa_firme": {"nome": "Second", "tem_apressada": True},
+    "media_rapida": {"nome": "Second", "tem_apressada": True},
+    "alta_firme": {"nome": "Third", "tem_apressada": True},
+    "media_suave": {"nome": "Third", "tem_apressada": True},
+    "baixa_suave": {"nome": "Third", "tem_apressada": True},
+    "alta_rapida": {"nome": "High", "tem_apressada": False},
+    "alta_explosiva": {"nome": "High", "tem_apressada": False},
+    "alta_suave": {"nome": "High", "tem_apressada": False},
 }
 
 # --- PAINEL 1: TÉCNICA ---
@@ -165,7 +165,7 @@ class PainelForca(discord.ui.View):
 
     async def ir_para_zona(self, interaction, forca):
         chave_combo = f"{self.arco}_{forca}"
-        combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tempo_corte": "15s", "tem_apressada": True})
+        combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tem_apressada": True})
         
         embed = discord.Embed(
             title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
@@ -225,17 +225,16 @@ class PainelZona(discord.ui.View):
         )
         embed.set_image(url=IMAGENS_PAINEIS["profundidade"])
         self.historico_zonas.append(zona)
-        await interaction.response.edit_message(embed=embed, view=PainelProfundidade(self.tecnica, self.combo_info, self.historico_zonas, profundidade=None))
+        await interaction.response.edit_message(embed=embed, view=PainelProfundidade(self.tecnica, self.combo_info, self.historico_zonas))
 
 
 # --- PAINEL 5: PROFUNDIDADE ---
 class PainelProfundidade(discord.ui.View):
-    def __init__(self, tecnica, combo_info, historico_zonas, profundidade):
+    def __init__(self, tecnica, combo_info, historico_zonas):
         super().__init__(timeout=10.0)
         self.tecnica = tecnica
         self.combo_info = combo_info
         self.historico_zonas = historico_zonas
-        self.profundidade = profundidade
 
     @discord.ui.button(label="Colada", emoji="🧲", style=discord.ButtonStyle.secondary)
     async def botao_colada(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -305,11 +304,31 @@ class PainelProfundidade(discord.ui.View):
             qualidade = "perfeita"
             cor = discord.Color.gold()
 
-        tempo_corte = self.combo_info["tempo_corte"]
-        
         buff_bloqueio = 0
         if "meio" in self.historico_zonas: buff_bloqueio += 1
         if "fundo" in self.historico_zonas: buff_bloqueio -= 3
+
+        # --- CÁLCULO DO TIMING DE CORTE ---
+        if self.combo_info["nome"] == "Minus":
+            janela = 0.4 if ritmo == "neutra" else 1.0
+        elif self.combo_info["nome"] == "First":
+            janela = 2.5 if ritmo == "neutra" else 6.5
+        elif self.combo_info["nome"] == "Second":
+            if ritmo == "apressada": janela = 2.5
+            elif ritmo == "neutra": janela = 3.5
+            else: janela = 8.0
+        elif self.combo_info["nome"] == "Third":
+            if ritmo == "apressada": janela = 4.0
+            elif ritmo == "neutra": janela = 5.5
+            else: janela = 11.0
+        elif self.combo_info["nome"] == "High":
+            janela = 1.0 if ritmo == "neutra" else 3.0
+
+        # Salva o momento exato do levantamento e a janela ideal
+        estado.TIMING_CORTE[interaction.user.id] = {
+            "timestamp": time.time(),
+            "janela_ideal": janela
+        }
 
         # --- LÓGICA DO TEXTO ADAPTATIVO ---
         texto_principal = (
@@ -337,11 +356,10 @@ class PainelProfundidade(discord.ui.View):
             f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buff}\n"
             f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d10+{buff}\n"
             f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final}\n"
-            f"> ꒰ 💬 ꒱ - __``Observação:``__ O corte tem até ``{tempo_corte}`` para cortar (``d!c``)!\n\n"
+            f"> ꒰ 💬 ꒱ - __``Observação:``__ O corte tem até ``{janela}s`` para cortar (``d!c``)!\n\n"
             "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
         )
 
-        # PEGANDO A IMAGEM CORRETA BASEADA NA COMBINAÇÃO E QUALIDADE
         tipo_combo = self.combo_info["nome"].lower()
         imagem_final = IMAGENS_LEV.get(tipo_combo, {}).get(qualidade, "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif")
 
@@ -354,6 +372,8 @@ class PainelProfundidade(discord.ui.View):
         
         await interaction.response.edit_message(embed=embed, view=None)
 
+
+# --- COMANDO PRINCIPAL ---
 class Levantamento(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
