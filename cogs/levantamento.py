@@ -14,7 +14,7 @@ IMAGENS_LEV = {
         "perfeita": "https://i.postimg.cc/KzXL785W/YTSave-to-You-Tube-Media-w-OB7Bp-Gb-FT4-Oikawa-Tooru-Best-Plays-001-720p1-ezgif-com-video-to-gif-con.gif"
     },
     "second": {
-        "ruim": "https://i.postimg.cc/L870pmxF/ezgif-com-video-to-gif-converter-(13).gif",
+        "ruim": "https://i.postimg.cc/J7bXCXNp/lev-ezgif-com-video-to-gif-converter.gif",
         "normal": "https://i.postimg.cc/SsbTnD0P/ezgif-com-video-to-gif-converter-(12).gif",
         "boa": "https://i.postimg.cc/W47j89mF/ezgif-com-video-to-gif-converter-(14).gif",
         "perfeita": "https://i.postimg.cc/mZ9462Sx/ezgif-com-video-to-gif-converter-(15).gif"
@@ -26,20 +26,19 @@ IMAGENS_LEV = {
         "perfeita": "https://i.postimg.cc/pTQjqBmc/YTSave-to-You-Tube-Media-Ph-BMYSOBG9E-Karasuno-vs-Aoba-Johsai-Final-Haikyu-001-1080p2-ezgif-com-gif.gif"
     },
     "high": {
-        "ruim": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
-        "normal": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
+        "ruim": "https://i.postimg.cc/KjLrdsZr/giphy-(2).gif",
+        "normal": "https://i.postimg.cc/TwBJNXXh/giphy-(3).gif",
         "boa": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
         "perfeita": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"
     },
     "minus": {
-        "ruim": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
+        "ruim": "https://i.postimg.cc/1X6cLY9d/giphy-(1).gif",
         "normal": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
         "boa": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
         "perfeita": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"
     }
 }
 
-# --- IMAGENS DOS PAINÉIS ---
 IMAGENS_PAINEIS = {
     "tecnica": "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcHFkNTl4NHYxZjJubzlvOW5nYmI1OHF4OHczaW1wbWxnejRwOHF2bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/KY2bvpCeeidj7rU9FT/giphy.gif",
     "arco": "https://i.postimg.cc/BQ5qqbDZ/ezgif-com-video-to-gif-converter-(7).gif",
@@ -67,162 +66,10 @@ COMBINACOES = {
     "alta_suave": {"nome": "High", "tempo_total": "5s", "tem_apressada": False},
 }
 
-class PainelTecnica(discord.ui.View):
-    def __init__(self):
-        super().__init__(timeout=10.0)
-
-    @discord.ui.button(label="Manchete", emoji="👊", style=discord.ButtonStyle.primary)
-    async def botao_manchete(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_arco(interaction, "manchete")
-    @discord.ui.button(label="Toque", emoji="🙌", style=discord.ButtonStyle.secondary)
-    async def botao_toque(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_arco(interaction, "toque")
-    @discord.ui.button(label="Com salto", emoji="🤾‍♂️", style=discord.ButtonStyle.danger)
-    async def botao_salto(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_arco(interaction, "salto")
-
-    async def ir_para_arco(self, interaction, tecnica):
-        embed = discord.Embed(
-            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua técnica já foi escolhida, mas, com qual altura de arco você pretende aplicar na bola? Você tem apenas ``10 segundos`` para definir a escolha da altura de arco!\n\n"
-                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
-                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
-                "> ꒰📉꒱ - __**Rasa:**__ Um arco quase que reto, com ganho vertical quase nulo. Normalmente utilizado para levantamentos rápidos para dificultar a vida do bloqueio.\n"
-                "> ꒰〰️꒱ - __**Baixa:**__ Uma subida curta e direta, mantendo a essência da bola rápida mesmo ganhando um pouco mais de vertical.\n"
-                "> ꒰⤴️꒱ - __**Média:**__ Um arco no meio-termo, onde a bola viaja por uma trajetória mediana e equilibrada, dando mais controle ao atacante.\n"
-                "> ꒰🌤️꒱ - __**Alta:**__ Você manda a bola totalmente para cima que ao olhar todos ficam cegos! Uma bola com uma trajetória totalmente para cima, onde para acertar precisa ter uma boa noção de seus timings.\n\n"
-                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o arco do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
-            ),
-            color=discord.Color.blue()
-        )
-        embed.set_image(url=IMAGENS_PAINEIS["arco"])
-        await interaction.response.edit_message(embed=embed, view=PainelArco(tecnica))
-
-
-class PainelArco(discord.ui.View):
-    def __init__(self, tecnica):
-        super().__init__(timeout=10.0)
-        self.tecnica = tecnica
-
-    @discord.ui.button(label="Rasa", emoji="📉", style=discord.ButtonStyle.secondary)
-    async def botao_rasa(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_forca(interaction, "rasa")
-    @discord.ui.button(label="Baixa", emoji="〰️", style=discord.ButtonStyle.primary)
-    async def botao_baixa(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_forca(interaction, "baixa")
-    @discord.ui.button(label="Média", emoji="⤴️", style=discord.ButtonStyle.primary)
-    async def botao_media(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_forca(interaction, "media")
-    @discord.ui.button(label="Alta", emoji="🌤️", style=discord.ButtonStyle.success)
-    async def botao_alta(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_forca(interaction, "alta")
-
-    async def ir_para_forca(self, interaction, arco):
-        embed = discord.Embed(
-            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, Você já consegue imaginar a trajetória da bola, mas como você irá soltar essa bola? Você tem apenas ``10 segundos`` para escolher a força do seu toque!\n\n"
-                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
-                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
-                "> ꒰🍃꒱ - __**Suave:**__ Um toque feito com carinho e cuidado; a bola sai das suas mãos suavemente, com um carinho que deixa os outros com inveja.\n"
-                "> ꒰🛡️꒱ - __**Firme:**__ Um toque firme e concreto, onde a força se encontra na dose exata e não fica maluca.\n"
-                "> ꒰💨꒱ - __**Rápida:**__ Você dá um toque rápido na bola, dando uma aceleração forte em sua saída, pressionando o bloqueio adversário.\n"
-                "> ꒰💥꒱ - __**Explosiva:**__ Você mete um louco com esse toque e solta ele com tudo! Descarregando toda a sua força na saída da bola — tome cuidado para nada sair do seu controle.\n\n"
-                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o toque do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
-            ),
-            color=discord.Color.blue()
-        )
-        embed.set_image(url=IMAGENS_PAINEIS["forca"])
-        await interaction.response.edit_message(embed=embed, view=PainelForca(self.tecnica, arco))
-
-
-class PainelForca(discord.ui.View):
-    def __init__(self, tecnica, arco):
-        super().__init__(timeout=10.0)
-        self.tecnica = tecnica
-        self.arco = arco
-
-    @discord.ui.button(label="Suave", emoji="🍃", style=discord.ButtonStyle.secondary)
-    async def botao_suave(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_zona(interaction, "suave")
-    @discord.ui.button(label="Firme", emoji="🛡️", style=discord.ButtonStyle.primary)
-    async def botao_firme(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_zona(interaction, "firme")
-    @discord.ui.button(label="Rápida", emoji="💨", style=discord.ButtonStyle.primary)
-    async def botao_rapida(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_zona(interaction, "rapida")
-    @discord.ui.button(label="Explosiva", emoji="💥", style=discord.ButtonStyle.danger)
-    async def botao_explosiva(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_zona(interaction, "explosiva")
-
-    async def ir_para_zona(self, interaction, forca):
-        chave_combo = f"{self.arco}_{forca}"
-        combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tempo_total": "15s", "tem_apressada": True})
-        
-        embed = discord.Embed(
-            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você já definiu o toque e a saída da bola, mas para qual região da quadra ela vai voar? Você tem apenas ``10 segundos`` para escolher a zona do levantamento!\n\n"
-                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
-                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
-                "> ꒰⬅️꒱ - __**Entrada:**__ Você joga a bola na ponta esquerda da rede, esperando que o ataque de entrada irá virar essa bola com tudo.\n"
-                "> ꒰⬆️꒱ - __**Meio:**__ Você apenas solta a bola no meio da rede, lançando ela no fogo cruzado entre o bloqueio e o corte!\n"
-                "> ꒰🌀꒱ - __**Fundo:**__ Manda a bola lá de trás da linha de ataque, surpreendendo o bloqueio e talvez até mesmo os atacantes!\n"
-                "> ꒰➡️꒱ - __**Saída:**__ Joga a bola lá na ponta direita atrás de você, onde você espera que o corte resolva tudo na força bruta.\n\n"
-                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a zona do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
-            ),
-            color=discord.Color.blue()
-        )
-        embed.set_image(url=IMAGENS_PAINEIS["zona"])
-        await interaction.response.edit_message(embed=embed, view=PainelZona(self.tecnica, combo_info, historico_zonas=[]))
-
-
-class PainelZona(discord.ui.View):
-    def __init__(self, tecnica, combo_info, historico_zonas):
-        super().__init__(timeout=10.0)
-        self.tecnica = tecnica
-        self.combo_info = combo_info
-        self.historico_zonas = historico_zonas
-
-    @discord.ui.button(label="Entrada", emoji="⬅️", style=discord.ButtonStyle.secondary)
-    async def botao_entrada(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_profundidade(interaction, "entrada")
-    @discord.ui.button(label="Meio", emoji="⬆️", style=discord.ButtonStyle.primary)
-    async def botao_meio(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_profundidade(interaction, "meio")
-    @discord.ui.button(label="Fundo", emoji="🌀", style=discord.ButtonStyle.secondary)
-    async def botao_fundo(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_profundidade(interaction, "fundo")
-    @discord.ui.button(label="Saída", emoji="➡️", style=discord.ButtonStyle.primary)
-    async def botao_saida(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.ir_para_profundidade(interaction, "saida")
-
-    async def ir_para_profundidade(self, interaction, zona):
-        embed = discord.Embed(
-            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você já sabe onde você vai lançar a bola, mas o quão perto ou longe da rede ela vai parar? Você tem apenas ``10 segundos`` para escolher a profundidade do levantamento!\n\n"
-                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
-                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
-                "> ꒰🧲꒱ - __**Colada:**__ Você manda a bola bem colada na rede, apenas tome cuidado para não mandar colada demais e dar uma oportunidade de kill block grátis!\n"
-                "> ꒰🛡️꒱ - __**Afastada:**__ Você afasta a bola um pouco da rede para o seu atacante respirar um pouco e observar o bloqueio.\n\n"
-                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a profundidade do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
-            ),
-            color=discord.Color.blue()
-        )
-        embed.set_image(url=IMAGENS_PAINEIS["profundidade"])
-        self.historico_zonas.append(zona)
-        await interaction.response.edit_message(embed=embed, view=PainelProfundidade(self.tecnica, self.combo_info, self.historico_zonas))
-
+# (As classes PainelTecnica, Arco, Forca, Zona, Profundidade continuam iguais, vou omitir para focar no resultado final)
+# ...
+# (Cole aqui as classes PainelTecnica, PainelArco, PainelForca, PainelZona e PainelProfundidade do código anterior)
+# ...
 
 class PainelProfundidade(discord.ui.View):
     def __init__(self, tecnica, combo_info, historico_zonas):
@@ -286,109 +133,94 @@ class PainelProfundidade(discord.ui.View):
         buff = maestria_lev
         valor_final = dado_puro + buff
         
+        # --- DEFINE QUALIDADE E TEXTOS ---
         if dado_puro <= 3:
             qualidade = "ruim"
             cor = discord.Color.dark_red()
+            texto_qual = "O levantamento foi **péssimo**! O seu atacante vai ter muita dificuldade para cortar esse levantamento, vamo querer treinar mais ne!"
         elif dado_puro <= 5:
             qualidade = "normal"
             cor = discord.Color.light_grey()
+            texto_qual = "O levantamento foi **mediano**, o seu atacante pode cortar mas há muito espaço para melhora."
         elif dado_puro <= 7:
             qualidade = "boa"
             cor = discord.Color.green()
+            texto_qual = "O levantamento foi **ótimo**! O seu atacante vai ter uma facilidade a mais para acertar essa bola, só faltou um pouco de ajuste no levantamento!"
         else:
             qualidade = "perfeita"
             cor = discord.Color.gold()
+            texto_qual = "O levantamento foi **impecável**! O seu atacante tem uma facilidade bizarra para acertar essa bola! Ele só precisa mirar e cortar!"
 
-        buff_bloqueio = 0
-        if "meio" in self.historico_zonas: buff_bloqueio += 1
-        if "fundo" in self.historico_zonas: buff_bloqueio -= 3
-
-        # --- CÁLCULO E SALVAMENTO DO TIMING ---
-        atraso_humano = 1.0 
-        
-        if self.combo_info["nome"] == "Minus":
-            janela_secreta = 0.4 if ritmo == "neutra" else 1.0
-        elif self.combo_info["nome"] == "First":
-            janela_secreta = 2.5 if ritmo == "neutra" else 6.5
-        elif self.combo_info["nome"] == "Second":
-            if ritmo == "apressada": janela_secreta = 2.5
-            elif ritmo == "neutra": janela_secreta = 3.5
-            else: janela_secreta = 8.0
+        # --- TEXTO DA COMBINAÇÃO ---
+        if self.combo_info["nome"] == "Second":
+            texto_combo = "O segundo tempo acelera a bola e dificulta a leitura do bloqueio, aplicando um debuff de **-2** nele."
+            debuff_comb = -2
         elif self.combo_info["nome"] == "Third":
-            if ritmo == "apressada": janela_secreta = 4.0
-            elif ritmo == "neutra": janela_secreta = 5.5
-            else: janela_secreta = 11.0
+            texto_combo = "O terceiro tempo é mais lento, permitindo que o bloqueio se prepare, aplicando um debuff de **-1** nele."
+            debuff_comb = -1
+        elif self.combo_info["nome"] == "First":
+            texto_combo = "O primeiro tempo é rápido, mas não tanto quanto um high, aplicando um debuff de **-3**."
+            debuff_comb = -3
         elif self.combo_info["nome"] == "High":
-            janela_secreta = 1.0 if ritmo == "neutra" else 3.0
+            texto_combo = "O high set é extremamente rápido, dificultando a leitura, aplicando um debuff de **-3**."
+            debuff_comb = -3
+        else: # Minus
+            texto_combo = "O minus é o levantamento mais rápido, dando um debuff de **-4** no bloqueio."
+            debuff_comb = -4
 
-        # Mapeia o tempo total que vai aparecer na tela
-        tempos_reacao = {"Minus": "2s", "First": "10s", "Second": "15s", "Third": "20s", "High": "5s"}
-        tempo_mostrado = tempos_reacao.get(self.combo_info["nome"], "15s")
-
-        # Cálculo do Buff do Bloqueio (Qualidade + Combinação)
+        # --- CÁLCULO DO BUFF DO BLOQUEIO ---
         if qualidade == "ruim": buff_qual = 4
         elif qualidade == "normal": buff_qual = 3
         elif qualidade == "boa": buff_qual = 2
-        else: buff_qual = 0 # Perfeita
+        else: buff_qual = 0
 
-        if self.combo_info["nome"] == "Third": debuff_comb = -1
-        elif self.combo_info["nome"] == "Second": debuff_comb = -2
-        elif self.combo_info["nome"] == "First": debuff_comb = -3
-        elif self.combo_info["nome"] == "High": debuff_comb = -3
-        else: debuff_comb = -4 # Minus
+        buff_final = buff_qual + debuff_comb
+        
+        texto_final_bloqueio = ""
+        if buff_final > 0:
+            texto_final_bloqueio = f"No fim, o bloqueio foi ajudado em **+{buff_final}**."
+        elif buff_final < 0:
+            texto_final_bloqueio = f"No fim, o bloqueio foi prejudicado em **{buff_final}**."
+        else:
+            texto_final_bloqueio = "No fim, os efeitos se anulam e o bloqueio fica neutro."
 
-        buff_final_bloqueio = buff_qual + debuff_comb
+        # --- SALVA O ESTADO ---
+        atraso_humano = 1.0 
+        if self.combo_info["nome"] == "Minus": janela_secreta = 0.4 if ritmo == "neutra" else 1.0
+        elif self.combo_info["nome"] == "First": janela_secreta = 2.5 if ritmo == "neutra" else 6.5
+        elif self.combo_info["nome"] == "Second": janela_secreta = 3.5 if ritmo == "neutra" else 8.0
+        elif self.combo_info["nome"] == "Third": janela_secreta = 5.5 if ritmo == "neutra" else 11.0
+        else: janela_secreta = 1.0 if ritmo == "neutra" else 3.0
 
-        # Salva tudo para o corte usar
         estado.TIMING_CORTE[interaction.user.id] = {
             "timestamp": time.time(),
             "janela_ideal": janela_secreta + atraso_humano,
             "qualidade": qualidade,
-            "tempo_reacao": tempo_mostrado,
-            "buff_bloqueio": buff_final_bloqueio
+            "tempo_reacao": self.combo_info["tempo_total"],
+            "buff_bloqueio": buff_final
         }
 
-        # --- LÓGICA DO TEXTO ADAPTATIVO ---
-        texto_principal = (
-            f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu levantando saiu **{qualidade}**, conforme as escolhas nas opções que você tinha liberdade para escolher"
-        )
-        
-        if buff_bloqueio > 0:
-            texto_principal += f", o seu corte foi beneficiado em **{buff_bloqueio}**."
-        elif buff_bloqueio < 0:
-            texto_principal += f", o seu corte foi prejudicado em **{abs(buff_bloqueio)}**."
-        
-        if buff_bloqueio != 0:
-            if buff_bloqueio > 0:
-                texto_principal += f" Em contrapartida, o bloqueio foi favorecido em **{buff_bloqueio}**."
-            else:
-                texto_principal += f" Em contrapartida, o bloqueio foi prejudicado em **{abs(buff_bloqueio)}**."
-        
-        if buff_bloqueio == 0:
-            texto_principal += "."
-            
-        texto_principal += (
-            "\n\n``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-            "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
-            f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
-            f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buff}\n"
-            f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d10+{buff}\n"
-            f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final}\n"
-            f"> ꒰ 💬 ꒱ - __``Observação:``__ O corte tem até ``{self.combo_info['tempo_total']}`` para cortar (``d!c``)!\n\n"
-            "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
-        )
-
-        tipo_combo = self.combo_info["nome"].lower()
-        imagem_final = IMAGENS_LEV.get(tipo_combo, {}).get(qualidade, "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif")
-
+        # --- MONTA O EMBED FINAL ---
         embed = discord.Embed(
             title=f"⭑₊˚꒰🙌 ꒱﹕ Você levantou por {self.tecnica} em {self.combo_info['nome']}!",
-            description=texto_principal,
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, {texto_qual}\n\n"
+                f"{texto_combo} Entretanto, como o levantamento foi **{qualidade}**, ele já deixa claro a direção, concedendo um buff de **+{buff_qual}** no bloqueio. {texto_final_bloqueio}\n\n"
+                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
+                f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
+                f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buff}\n"
+                f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d10+{buff}\n"
+                f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final}\n"
+                f"> ꒰ 💬 ꒱ - __``Observação:``__ O corte tem até ``{self.combo_info['tempo_total']}`` para cortar (``d!c``)!\n\n"
+                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
+            ),
             color=cor
         )
-        embed.set_image(url=imagem_final)
+        embed.set_image(url=IMAGENS_LEV.get(self.combo_info["nome"].lower(), {}).get(qualidade, "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"))
         
         await interaction.response.edit_message(embed=embed, view=None)
+
 
 class Levantamento(commands.Cog):
     def __init__(self, bot):

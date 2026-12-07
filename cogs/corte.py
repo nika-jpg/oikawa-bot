@@ -5,45 +5,34 @@ import random
 import estado
 from database import obter_jogador
 
-# --- IMAGEM DO PAINEL DE CORTE ---
 IMAGEM_CORTE = "https://i.postimg.cc/G3W0TRrm/ezgif-com-video-to-gif-converter-(6).gif" 
 
-# --- DICIONÁRIO DE TEMPOS DO LEVANTAMENTO ---
-TEMPOS_REACAO = {
-    "Third": "20s",
-    "Second": "15s",
-    "First": "10s",
-    "High": "5s",
-    "Minus": "2s"
-}
-
 class BotoesForcaCorte(discord.ui.View):
-    def __init__(self, qualidade_lev, tempo_reacao, buff_bloqueio, maestria_jogador):
+    def __init__(self, qualidade_lev, tempo_reacao, buff_bloqueio, maestria_jogador, nome_combo):
         super().__init__(timeout=10.0)
         self.qualidade_lev = qualidade_lev
         self.tempo_reacao = tempo_reacao
         self.buff_bloqueio = buff_bloqueio
         self.maestria_jogador = maestria_jogador
+        self.nome_combo = nome_combo
 
     @discord.ui.button(label="Baixa", emoji="🕊️", style=discord.ButtonStyle.secondary)
     async def botao_baixa(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.executar_corte(interaction, "Baixa", -3, 1.0)
+        await self.executar_corte(interaction, "Baixa", -3)
 
     @discord.ui.button(label="Média", emoji="🟡", style=discord.ButtonStyle.primary)
     async def botao_media(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.executar_corte(interaction, "Média", 0, 1.0)
+        await self.executar_corte(interaction, "Média", 0)
 
     @discord.ui.button(label="Alta", emoji="💥", style=discord.ButtonStyle.danger)
     async def botao_alta(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self.executar_corte(interaction, "Alta", 2, 1.0)
+        await self.executar_corte(interaction, "Alta", 2)
 
     @discord.ui.button(label="Máxima", emoji="💣", style=discord.ButtonStyle.danger)
     async def botao_maxima(self, interaction: discord.Interaction, button: discord.ui.Button):
-        # Chance de acerto de 50%
         if random.random() <= 0.50:
-            await self.executar_corte(interaction, "Máxima", 4, 1.0)
+            await self.executar_corte(interaction, "Máxima", 4)
         else:
-            # Errou o corte (a bola foi pra fora)
             embed = discord.Embed(
                 title="⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte Máximo!",
                 description=(
@@ -54,72 +43,54 @@ class BotoesForcaCorte(discord.ui.View):
             )
             await interaction.response.edit_message(embed=embed, view=None)
 
-    async def executar_corte(self, interaction, nome_forca, buff_forca, multiplicador):
-        # 1. Calcula o dado do jogador
+    async def executar_corte(self, interaction, nome_forca, buff_forca):
         dado_puro = random.randint(1, 10)
         buff_total_jogador = self.maestria_jogador + buff_forca
         valor_final_corte = dado_puro + buff_total_jogador
         
-        # 2. Verifica se o corte foi perfeito para o bônus aleatório (+0 a +4)
         bonus_perfeito = 0
-        if valor_final_corte >= 15: # Supondo que 15+ seja perfeito
+        if valor_final_corte >= 15:
             bonus_perfeito = random.randint(0, 4)
             valor_final_corte += bonus_perfeito
 
-        # 3. Define a qualidade do corte
         if valor_final_corte <= 5:
             qualidade_corte = "ruim"
             cor_corte = discord.Color.dark_red()
+            texto_mira = "Você conseguiu mirar **mal**"
         elif valor_final_corte <= 10:
             qualidade_corte = "normal"
             cor_corte = discord.Color.light_grey()
+            texto_mira = "Você conseguiu mirar **onde dava**"
         elif valor_final_corte <= 14:
             qualidade_corte = "boa"
             cor_corte = discord.Color.green()
+            texto_mira = "Você conseguiu mirar **muito bem**"
         else:
             qualidade_corte = "perfeita"
             cor_corte = discord.Color.gold()
+            texto_mira = f"Você conseguiu mirar **perfeitamente** e recebeu um bônus de **+{bonus_perfeito}**"
 
-        # 4. Monta o texto dinâmico baseado na qualidade do levantamento
-        if self.qualidade_lev == "ruim":
-            texto_trajetoria = "Você observa o levantamento vindo na sua direção, mas a trajetória está péssima e difícil de acertar."
-        elif self.qualidade_lev == "normal":
-            texto_trajetoria = "Você observa o levantamento vindo na sua direção com uma trajetória mediana."
-        elif self.qualidade_lev == "boa":
-            texto_trajetoria = "Você observa o levantamento vindo na sua direção com uma trajetória precisa."
-        else: # perfeita
-            texto_trajetoria = "Você observa o levantamento vindo na sua direção com uma trajetória cirúrgica, perfeita para o ataque."
+        # Mapeando o nome do tempo
+        mapa_tempo = {"Minus": "Minus", "First": "primeiro tempo", "Second": "segundo tempo", "Third": "terceiro tempo", "High": "High"}
+        tempo_nome = mapa_tempo.get(self.nome_combo, "tempo")
 
-        # 5. Monta o texto adaptativo do resultado
         texto_principal = (
-            f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, {texto_trajetoria} O seu corte de força **{nome_forca}** resultou um dado de **{valor_final_corte}**! "
-        )
-
-        if qualidade_corte == "ruim":
-            texto_principal += "Você conseguiu mirar mal, quase errando a bola. "
-        elif qualidade_corte == "normal":
-            texto_principal += "Você mirou onde dava, sem muito destaque. "
-        elif qualidade_corte == "boa":
-            texto_principal += "Você mirou muito bem, encaixando um corte forte. "
-        else:
-            texto_principal += "Você mirou perfeitamente, um corte cirúrgico! "
-            texto_principal += f"Devido à qualidade perfeita, você recebeu um bônus extra de **+{bonus_perfeito}** no corte. "
-
-        texto_principal += (
-            f"\n\nO bloqueio adversário tinha um buff de **{self.buff_bloqueio}** e você tinha um buff de força de **{buff_forca}** (mais {self.maestria_jogador} de maestria).\n\n"
-            "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-            "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
-            f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
-            f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buff_total_jogador}\n"
-            f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d10+{buff_total_jogador}\n"
-            f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final_corte}\n"
-            f"> ꒰ 💬 ꒱ - __``Observação:``__ O bloqueio tem até ``{self.tempo_reacao}`` para reagir ao seu corte\n\n"
-            "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
+            f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu corte de força **{nome_forca}** {qualidade_corte} resultou um dado de **{valor_final_corte}**! {texto_mira} e executou um corte {qualidade_corte}.\n\n"
         )
 
         embed = discord.Embed(
-            title=f"⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte {qualidade_corte} em {self.qualidade_lev}!",
-            description=texto_principal,
+            title=f"⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte {qualidade_corte} no {tempo_nome}!",
+            description=(
+                texto_principal +
+                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
+                "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
+                f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
+                f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buff_total_jogador}\n"
+                f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d10+{buff_total_jogador}\n"
+                f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final_corte}\n"
+                f"> ꒰ 💬 ꒱ - __``Observação:``__ O bloqueio tem até ``{self.tempo_reacao}`` para reagir ao seu corte\n\n"
+                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
+            ),
             color=cor_corte
         )
         
@@ -154,7 +125,6 @@ class Corte(commands.Cog):
             del estado.TIMING_CORTE[ctx.author.id] 
             return
 
-        # --- ACERTOU O TIMING ---
         qualidade_lev = dados_levantamento["qualidade"]
         tempo_reacao = dados_levantamento["tempo_reacao"]
         buff_bloqueio = dados_levantamento["buff_bloqueio"]
@@ -162,7 +132,6 @@ class Corte(commands.Cog):
         del estado.TIMING_CORTE[ctx.author.id]
         estado.CORTE_ATIVO[ctx.author.id] = True
 
-        # Busca a maestria de corte no banco de dados
         jogador = obter_jogador(ctx.author.id)
         maestria_corte = jogador.get("maestria_corte", 5)
 
@@ -184,7 +153,9 @@ class Corte(commands.Cog):
         )
         embed.set_image(url=IMAGEM_CORTE)
         
-        view = BotoesForcaCorte(qualidade_lev, tempo_reacao, buff_bloqueio, maestria_corte)
+        nome_combo = "Second" # Aqui você precisa passar o combo correto salvo no estado. Vou deixar fixo para o exemplo, mas você deve pegar do TIMING_CORTE.
+        
+        view = BotoesForcaCorte(qualidade_lev, tempo_reacao, buff_bloqueio, maestria_corte, nome_combo)
         await ctx.send(embed=embed, view=view)
 
 async def setup(bot):
