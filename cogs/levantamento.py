@@ -266,24 +266,44 @@ class PainelProfundidade(discord.ui.View):
         if "meio" in self.historico_zonas: buff_bloqueio += 1
         if "fundo" in self.historico_zonas: buff_bloqueio -= 3
 
-        # TÍTULO ORIGINAL
-        nome_tempo = self.combo_info["nome"]
-        titulo = f"⭑₊˚꒰🙌 ꒱﹕ Você levantou por {self.tecnica} em {nome_tempo}!" 
+        # --- LÓGICA DO TEXTO ADAPTATIVO ---
+        # Base do texto
+        texto_principal = (
+            f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu levantando saiu **{qualidade}**, conforme as escolhas nas opções que você tinha liberdade para escolher"
+        )
         
-        # TEXTO ORIGINAL COM OS BUFFS
+        # Adiciona a parte do corte
+        if buff_bloqueio > 0:
+            texto_principal += f", o seu corte foi beneficiado em **{buff_bloqueio}**."
+        elif buff_bloqueio < 0:
+            texto_principal += f", o seu corte foi prejudicado em **{abs(buff_bloqueio)}**."
+        
+        # Adiciona a parte do bloqueio (se houver)
+        if buff_bloqueio != 0:
+            if buff_bloqueio > 0:
+                texto_principal += f" Em contrapartida, o bloqueio foi favorecido em **{buff_bloqueio}**."
+            else:
+                texto_principal += f" Em contrapartida, o bloqueio foi prejudicado em **{abs(buff_bloqueio)}**."
+        
+        # Se não houve nenhuma alteração, a frase termina aqui.
+        if buff_bloqueio == 0:
+            texto_principal += "."
+            
+        # Adiciona quebra de linha e dados
+        texto_principal += (
+            "\n\n``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
+            "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
+            f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
+            f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buff}\n"
+            f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d10+{buff}\n"
+            f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final}\n"
+            f"> ꒰ 💬 ꒱ - __``Observação:``__ O corte tem até ``{tempo_corte}`` para cortar (``d!c``)!\n\n"
+            "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
+        )
+
         embed = discord.Embed(
-            title=titulo,
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu levantando saiu **{qualidade}**, conforme as escolhas nas opções que você tinha liberdade para escolher, o seu corte foi beneficiado em **{buff_bloqueio}**. em contra parte, ele também foi prejudicado em **0** (o que acaba neutralizando os dois!). E novamente devido as suas escolhas o bloqueio foi favorecido **0** e prejudicado em **0**, novamente se anulando.\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
-                f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
-                f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buff}\n"
-                f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d10+{buff}\n"
-                f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final}\n"
-                f"> ꒰ 💬 ꒱ - __``Observação:``__ O corte tem até ``{tempo_corte}`` para cortar (``d!c``)!\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
-            ),
+            title=f"⭑₊˚꒰🙌 ꒱﹕ Você levantou por {self.tecnica} em {self.combo_info['nome']}!",
+            description=texto_principal,
             color=cor
         )
         await interaction.response.edit_message(embed=embed, view=None)
