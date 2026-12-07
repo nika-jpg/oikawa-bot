@@ -2,6 +2,8 @@ import discord
 from discord.ext import commands
 import random
 import asyncio
+from database import obter_jogador
+from cogs.levantamento import RALLY_ATIVO  # Importa o dicionário para ativar
 
 # --- IMAGENS DA RECEPÇÃO ---
 IMAGENS_REC = {
@@ -21,10 +23,6 @@ IMAGENS_REC = {
     }
 }
 
-class BotoesFimRec(discord.ui.View):
-    def __init__(self):
-        super().__init__(timeout=None)
-
 class BotoesTecnica(discord.ui.View):
     def __init__(self, valor_saque, tempo):
         super().__init__(timeout=tempo)
@@ -39,22 +37,22 @@ class BotoesTecnica(discord.ui.View):
         await self.executar_recepcao(interaction, "por_cima")
 
     async def executar_recepcao(self, interaction, tecnica):
-        maestria_rec = 5
-        maestria_rec_saque = 5
+        jogador = obter_jogador(interaction.user.id)
+        maestria_rec = jogador.get("maestria_rec", 5)
+        maestria_rec_saque = jogador.get("maestria_rec_saque", 5)
         
         if tecnica == "manchete":
             buff = int((maestria_rec * 0.4) + (maestria_rec_saque * 0.6))
-            texto_tecnica = "utilizando uma mescla das duas técnicas (40% Recepção, 60% Recepção de Saque)"
             titulo = "⭑₊˚꒰ 🖐️ ꒱﹕ Você recepcionou por manchete!"
+            texto_tecnica = "utilizando uma mescla das duas técnicas"
         else: 
             buff = int(maestria_rec_saque)
-            texto_tecnica = "utilizando todo seu conhecimento em recepção de saque pura"
             titulo = "⭑₊˚꒰ 🙌 ꒱﹕ Você recepcionou por cima!"
+            texto_tecnica = "utilizando todo seu conhecimento em recepção de saque pura"
 
         dado_puro = random.randint(1, 10)
         valor_final = dado_puro + buff
         
-        # Qualidade e Cores
         if dado_puro <= 3:
             qualidade_rec = "ruim"
             tempo_levantamento = 5
@@ -72,12 +70,11 @@ class BotoesTecnica(discord.ui.View):
             tempo_levantamento = 20
             cor = discord.Color.gold()
         
-        # Lógica do Ace
         if valor_final < self.valor_saque:
             qualidade_final = "ace"
-            cor = discord.Color.from_rgb(0, 0, 0) # Preto
+            cor = discord.Color.from_rgb(0, 0, 0)
             texto_principal = (
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola passou! O saque foi um **ACE** e o ponto é do adversário. Você optou por receber por **{tecnica.replace('_', ' ')}**, {texto_tecnica}.\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola passou! O saque foi um **ACE** e o ponto é do adversário.\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
                 f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
@@ -89,6 +86,10 @@ class BotoesTecnica(discord.ui.View):
         else:
             qualidade_final = qualidade_rec
             vantagem = valor_final - self.valor_saque
+            
+            # --- ATIVA O RALLY PARA O PRÓXIMO COMANDO (d!l) ---
+            RALLY_ATIVO[interaction.user.id] = True
+            
             texto_principal = (
                 f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua recepção foi **{qualidade_rec}**! A diferença da sua recepção para o saque foi de **{vantagem}**! Você optou por receber esse saque por **{tecnica.replace('_', ' ')}**, {texto_tecnica}. Com isso tudo em mente, essa recepção deu a janela de ``{tempo_levantamento} segundos`` para a próxima ação ser realizada!\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
@@ -114,12 +115,14 @@ class BotoesTecnica(discord.ui.View):
         for child in self.children:
             child.disabled = True
 
+
 class Recepcao(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
     @commands.command(name="r-s")
     async def receber_saque(self, ctx):
+        # Simulando o saque
         qualidade_saque = "normal" 
         valor_saque = random.randint(1, 10) 
         
@@ -131,16 +134,16 @@ class Recepcao(commands.Cog):
         embed = discord.Embed(
             title="⭑₊˚𖦹﹕ㅤRecepção de Saque!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, a bola vem em sua direção, escolhe o tipo de técnica que você utilizará na sua recepção! Os seus buffs são baseados na técnica utilizada, sendo manchete usando a de recepção normal misturada com a de saque, enquanto a recepção por cima utiliza totalmente de seus buffs em recepção de saque pura!\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, a bola vem em sua direção, escolhe o tipo de técnica que você utilizará na sua recepção!\n\n"
                 "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                 "⭑₊˚ 📌﹕ **Botões**\n\n"
-                "꒰ 🖐️ ꒱ - **Manchete:** Leva em consideração 40% de seus buffs de recepção normal e 60% de saques. Sendo a técnica ideal para saques padrões e viagens.\n\n"
-                "꒰🙌 ꒱ - **Por cima:** A recepção por cima é a ténica mais usada contra saques flutuantes, ela leva em consideração apenas o seu atributo de recepção de saque.\n\n"
+                "꒰ 🖐️ ꒱ - **Manchete:** Mescla das duas técnicas.\n\n"
+                "꒰🙌 ꒱ - **Por cima:** Apenas recepção de saque.\n\n"
                 "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                 "⭑₊˚ 🎲﹕ **Aviso de Tempo**\n\n"
                 f"꒰💬꒱ - **Observação:** O tempo está passando. Você tem {tempo} segundos para escolher a técnica de sua recepção."
             ),
-            color=discord.Color.from_rgb(255, 219, 88) # Amarelo Mostarda
+            color=discord.Color.from_rgb(255, 219, 88)
         )
         embed.set_image(url="https://postimg.cc/mhDc7CGb")
         
