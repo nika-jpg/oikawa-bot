@@ -83,9 +83,9 @@ class PainelTecnica(discord.ui.View):
 
     async def ir_para_arco(self, interaction, tecnica):
         embed = discord.Embed(
-            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
+            title="**__⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!__**",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua técnica já foi escolhida, mas, com qual altura de arco você pretende aplicar na bola? Você tem apenas ``10 segundos`` para definir a escolha da altura de arco!\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, A sua técnica já foi escolhida, mas, com qual altura de arco você pretende aplicar na bola? Você tem apenas ``10 segundos`` para definir a escolha da altura de arco!_*\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
                 "> ꒰📉꒱ - __**Rasa:**__ Um arco quase que reto, com ganho vertical quase nulo. Normalmente utilizado para levantamentos rápidos para dificultar a vida do bloqueio.\n"
@@ -123,9 +123,9 @@ class PainelArco(discord.ui.View):
 
     async def ir_para_forca(self, interaction, arco):
         embed = discord.Embed(
-            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
+            title="**__⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!__**",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, Você já consegue imaginar a trajetória da bola, mas como você irá soltar essa bola? Você tem apenas ``10 segundos`` para escolher a força do seu toque!\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, Você já consegue imaginar a trajetória da bola, mas como você irá soltar essa bola? Você tem apenas ``10 segundos`` para escolher a força do seu toque!_*\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
                 "> ꒰🍃꒱ - __**Suave:**__ Um toque feito com carinho e cuidado; a bola sai das suas mãos suavemente, com um carinho que deixa os outros com inveja.\n"
@@ -167,9 +167,9 @@ class PainelForca(discord.ui.View):
         combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tempo_total": "15s", "tem_apressada": True})
         
         embed = discord.Embed(
-            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
+            title="**__⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!__**",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você já definiu o toque e a saída da bola, mas para qual região da quadra ela vai voar? Você tem apenas ``10 segundos`` para escolher a zona do levantamento!\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, você já definiu o toque e a saída da bola, mas para qual região da quadra ela vai voar? Você tem apenas ``10 segundos`` para escolher a zona do levantamento!_*\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
                 "> ꒰⬅️꒱ - __**Entrada:**__ Você joga a bola na ponta esquerda da rede, esperando que o ataque de entrada irá virar essa bola com tudo.\n"
@@ -209,9 +209,9 @@ class PainelZona(discord.ui.View):
 
     async def ir_para_profundidade(self, interaction, zona):
         embed = discord.Embed(
-            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
+            title="**__⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!__**",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você já sabe onde você vai lançar a bola, mas o quão perto ou longe da rede ela vai parar? Você tem apenas ``10 segundos`` para escolher a profundidade do levantamento!\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, você já sabe onde você vai lançar a bola, mas o quão perto ou longe da rede ela vai parar? Você tem apenas ``10 segundos`` para escolher a profundidade do levantamento!_*\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
                 "> ꒰🧲꒱ - __**Colada:**__ Você manda a bola bem colada na rede, apenas tome cuidado para não mandar colada demais e dar uma oportunidade de kill block grátis!\n"
@@ -255,9 +255,9 @@ class PainelProfundidade(discord.ui.View):
     async def ir_para_ritmo(self, interaction, profundidade):
         self.profundidade = profundidade
         embed = discord.Embed(
-            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
+            title="**__⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!__**",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, o levantamento está quase no ponto — qual ritmo de entrada você vai ditar para o ataque? Você tem apenas ``10 segundos`` para escolher o ritmo!\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, o levantamento está quase no ponto — qual ritmo de entrada você vai ditar para o ataque? Você tem apenas ``10 segundos`` para escolher o ritmo!_*\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
                 "> ꒰⚡꒱ - __**Apressada:**__ Você acelera o ritmo padrão da jogada, lembrando que levantamentos já rápidos não conseguem ser mais acelerados!\n"
@@ -359,7 +359,6 @@ class PainelProfundidade(discord.ui.View):
             texto_combo = "Além disso, o minus é o levantamento mais rápido, dando um debuff de -4 no bloqueio."
             debuff_comb = -4
 
-        # --- 4. CÁLCULO FINAL ---
         buff_final = buff_qual + buff_prof + debuff_comb
         
         if buff_final > 0:
@@ -369,7 +368,6 @@ class PainelProfundidade(discord.ui.View):
         else:
             texto_fim = "No fim, os efeitos se anulam e o bloqueio fica neutro. O atacante tem uma chance justa!"
 
-        # --- 5. SALVA O ESTADO ---
         atraso_humano = 1.0 
         if self.combo_info["nome"] == "Minus": janela_secreta = 0.4 if ritmo == "neutra" else 1.0
         elif self.combo_info["nome"] == "First": janela_secreta = 2.5 if ritmo == "neutra" else 6.5
@@ -385,11 +383,10 @@ class PainelProfundidade(discord.ui.View):
             "buff_bloqueio": buff_final
         }
 
-        # --- 6. MONTA O EMBED FINAL ---
         embed = discord.Embed(
-            title=f"⭑₊˚꒰🙌 ꒱﹕ Você levantou por {self.tecnica} em {self.combo_info['nome']}!",
+            title=f"**__⭑₊˚꒰🙌 ꒱﹕ Você levantou por {self.tecnica} em {self.combo_info['nome']}!__**",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, {texto_inicio} {texto_profundidade} {texto_combo} {texto_fim}\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, {texto_inicio} {texto_profundidade} {texto_combo} {texto_fim}_*\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
                 f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
@@ -420,9 +417,9 @@ class Levantamento(commands.Cog):
         del estado.RALLY_ATIVO[ctx.author.id]
         
         embed = discord.Embed(
-            title="⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!",
+            title="**__⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!__**",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, O tempo passa enquanto a bola vem em sua direção, qual técnica você utilizará para levantar? Você tem apenas ``10 segundos`` para fazer essa escolha!\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{ctx.author.mention}, O tempo passa enquanto a bola vem em sua direção, qual técnica você utilizará para levantar? Você tem apenas ``10 segundos`` para fazer essa escolha!_*\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
                 "> ꒰ 👊  ꒱ - __**Manchete:**__ Com seus braços unidos, essa postura busca os extremos de tempo, podendo ser muito baixa ou muito alta; os levantamentos usados por essa técnica são executados com precisão inferior.\n"

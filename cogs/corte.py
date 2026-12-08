@@ -5,7 +5,7 @@ import random
 import estado
 from database import obter_jogador
 
-IMAGEM_CORTE = "https://i.postimg.cc/G3W0TRrm/ezgif-com-video-to-gif-converter-(6).gif"
+IMAGEM_CORTE = "https://i.postimg.cc/G3W0TRrm/ezgif-com-video-to-gif-converter-(6).gif" 
 
 class BotoesForcaCorte(discord.ui.View):
     def __init__(self, qualidade_lev, tempo_reacao, buff_bloqueio, maestria_jogador, nome_combo):
@@ -34,8 +34,11 @@ class BotoesForcaCorte(discord.ui.View):
             await self.executar_corte(interaction, "Máxima", 4)
         else:
             embed = discord.Embed(
-                title="⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte Máximo!",
-                description=f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você tentou cravar a bola no chão com a força máxima, mas **ERROU**! A bola foi para fora e o ponto é do adversário.",
+                title="**__⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte Máximo!__**",
+                description=(
+                    f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, você tentou cravar a bola no chão com a força máxima, mas ERROU! A bola foi para fora e o ponto é do adversário._*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
+                ),
                 color=discord.Color.dark_red()
             )
             await interaction.response.edit_message(embed=embed, view=None)
@@ -67,21 +70,20 @@ class BotoesForcaCorte(discord.ui.View):
             cor_corte = discord.Color.gold()
             texto_mira = f"Seu corte foi executado de forma impecável e você recebeu um bônus de +{bonus_perfeito} por isso!"
 
-        # --- TEXTO DO BÔNUS/PENALIDADE DO CORTE ---
-        if buff_forca > 0:
+        if buff_forca > 0: 
             texto_bonus = f"Você recebeu um bônus de +{buff_forca} pela força {nome_forca}."
-        elif buff_forca < 0:
+        elif buff_forca < 0: 
             texto_bonus = f"Você foi penalizado em {buff_forca} pela força {nome_forca}."
-        else:
+        else: 
             texto_bonus = "Você não recebeu bônus, mas pelo menos também não foi penalizado."
 
         mapa_tempo = {"Minus": "Minus", "First": "primeiro tempo", "Second": "segundo tempo", "Third": "terceiro tempo", "High": "High"}
         tempo_nome = mapa_tempo.get(self.nome_combo, "tempo")
 
         embed = discord.Embed(
-            title=f"⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte {qualidade_corte} no {tempo_nome}!",
+            title=f"**__⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte {qualidade_corte} no {tempo_nome}!__**",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu corte de força {nome_forca} resultou um dado de ``{valor_final_corte}``! {texto_mira} {texto_bonus} O levantamento também não era o ideal para sua estatura, então você não recebe nenhum bônus adicional!\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, O seu corte de força {nome_forca} resultou um dado de ``{valor_final_corte}``! {texto_mira} {texto_bonus} O levantamento também não era o ideal para sua estatura, então você não recebe nenhum bônus adicional!_*\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
                 f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
@@ -93,7 +95,6 @@ class BotoesForcaCorte(discord.ui.View):
             ),
             color=cor_corte
         )
-        
         await interaction.response.edit_message(embed=embed, view=None)
 
 
@@ -136,15 +137,15 @@ class Corte(commands.Cog):
         maestria_corte = jogador.get("maestria_corte", 5)
 
         embed = discord.Embed(
-            title="⭑₊˚꒰✂️ ꒱﹕ Você prepara um corte de nível [X]!",
+            title="**__⭑₊˚꒰✂️ ꒱﹕ Você prepara um corte de nível [X]!__**",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, Você observa o levantamento vindo na sua direção com uma trajetória {qualidade_lev} — com quanta força você pretende acertar essa bola? Você tem apenas ``10 segundos`` para escolher!\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{ctx.author.mention}, Você observa o levantamento vindo na sua direção com uma trajetória {qualidade_lev} — com quanta força você pretende acertar essa bola? Você tem apenas ``10 segundos`` para escolher!_*\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
-                "> ꒰🕊️ ꒱ - __**Baixa:**__ Você contém sua força, conferindo um debuff de -3.\n"
-                "> ꒰🟡 ꒱ - __**Média:**__ Equilíbrio perfeito, difícil errar.\n"
-                "> ꒰💥 ꒱ - __**Alta:**__ Acerta com força sem exagerar, +2 de buff.\n"
-                "> ꒰💣 ꒱ - __**Máxima:**__ Cravar a bola no chão! 50% de chance de acertar, +4 de buff.\n\n"
+                "> ꒰🕊️ ꒱ - __**Baixa:**__ Você contém sua força ao máximo, dando quase que apenas um pequeno toque na bola; essa força confere um debuff natural de -3 no seu corte.\n"
+                "> ꒰🟡 ꒱ - __**Média:**__ A força média é o equilíbrio perfeito entre força e controle, sendo difícil errar com essa força.\n"
+                "> ꒰💥 ꒱ - __**Alta:**__ A bola vem na sua direção e você pretende acertar ela com força, mas sem exagerar para não perder o controle de onde ela vai, conferindo um buff de +2 no corte.\n"
+                "> ꒰💣 ꒱ - __**Máxima:**__ Você pretende cravar a bola no chão com tudo! Essa força tem apenas 50% de chance de acertar, mas confere um buff natural de +4 no seu corte.\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
                 "> ꒰💬꒱ - __``Observação:``__ Se você não escolher a força do seu corte em até ``10 segundos``, será adicionado um ponto para o time adversário!"
