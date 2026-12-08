@@ -5,7 +5,7 @@ import time
 from database import obter_jogador
 import estado
 
-# --- IMAGENS DO LEVANTAMENTO (COMB + QUALIDADE) ---
+# --- IMAGENS DO LEVANTAMENTO ---
 IMAGENS_LEV = {
     "third": {
         "ruim": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif",
@@ -39,7 +39,6 @@ IMAGENS_LEV = {
     }
 }
 
-# --- IMAGENS DOS PAINÉIS ---
 IMAGENS_PAINEIS = {
     "tecnica": "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcHFkNTl4NHYxZjJubzlvOW5nYmI1OHF4OHczaW1wbWxnejRwOHF2bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/KY2bvpCeeidj7rU9FT/giphy.gif",
     "arco": "https://i.postimg.cc/BQ5qqbDZ/ezgif-com-video-to-gif-converter-(7).gif",
@@ -235,17 +234,14 @@ class PainelProfundidade(discord.ui.View):
         self.tecnica = tecnica
         self.combo_info = combo_info
         self.historico_zonas = historico_zonas
-        self.criar_botoes() # <--- CHAMA A FUNÇÃO AQUI
+        self.criar_botoes()
 
     def criar_botoes(self):
         self.clear_items()
-        
-        # Se a zona for fundo, não mostra o botão colada
         if "fundo" not in self.historico_zonas:
             botao_colada = discord.ui.Button(label="Colada", emoji="🧲", style=discord.ButtonStyle.secondary)
             botao_colada.callback = self.ir_para_ritmo_colada
             self.add_item(botao_colada)
-
         botao_afastada = discord.ui.Button(label="Afastada", emoji="🛡️", style=discord.ButtonStyle.secondary)
         botao_afastada.callback = self.ir_para_ritmo_afastada
         self.add_item(botao_afastada)
@@ -308,69 +304,68 @@ class PainelProfundidade(discord.ui.View):
         if dado_puro <= 3:
             qualidade = "ruim"
             cor = discord.Color.dark_red()
-            texto_inicio = "o levantamento foi **péssimo**, o levantamento ruim favorece o bloqueio em **+4** por não esconder nem um pouco do que irá fazer."
+            texto_inicio = "o levantamento foi péssimo, o levantamento ruim favorece o bloqueio em +4 por não esconder nem um pouco do que irá fazer."
             buff_qual = 4
         elif dado_puro <= 5:
             qualidade = "normal"
             cor = discord.Color.light_grey()
-            texto_inicio = "o levantamento foi **normal**, o levantamento mediano favorece o bloqueio em **+3** por deixar claro a direção do ataque."
+            texto_inicio = "o levantamento foi normal, o levantamento mediano favorece o bloqueio em +3 por deixar claro a direção do ataque."
             buff_qual = 3
         elif dado_puro <= 7:
             qualidade = "boa"
             cor = discord.Color.green()
-            texto_inicio = "o levantamento foi **ótimo**, o levantamento bom deixa o bloqueio um pouco perdido, concedendo um buff de **+2**."
+            texto_inicio = "o levantamento foi ótimo, o levantamento bom deixa o bloqueio um pouco perdido, concedendo um buff de +2."
             buff_qual = 2
         else:
             qualidade = "perfeita"
             cor = discord.Color.gold()
-            texto_inicio = "o levantamento foi **impecável**, a bola saiu perfeita e pegou o bloqueio de surpresa, sem nenhuma direção vinda do levantamento."
+            texto_inicio = "o levantamento foi impecável, a bola saiu perfeita e pegou o bloqueio de surpresa, sem nenhuma direção vinda do levantamento."
             buff_qual = 0
 
-        # --- 2. PROFUNDIDADE (TEXTO E MATEMÁTICA) ---
+        # --- 2. PROFUNDIDADE ---
         texto_profundidade = ""
         buff_prof = 0
-        
         if self.profundidade == "colada":
             if qualidade == "ruim":
-                texto_profundidade = "A bola foi colada na rede mas você não conseguiu controlar ela e a bola acaba caindo um pouco, dificultando a vida do corte em **-2**."
+                texto_profundidade = "Você colou a bola na rede, mas não conseguiu controlar ela e a bola acaba caindo um pouco, dificultando a vida do corte em -2."
                 buff_prof = 2
             elif qualidade == "normal":
-                texto_profundidade = "A bola foi colada na rede, o que é uma opção arriscada, mas como o seu controle foi mediano, o bloqueio consegue acompanhar o corte, o que resulta em um **+1** para o bloqueio."
+                texto_profundidade = "Você colou a bola na rede, o que é uma opção arriscada, mas como o seu controle foi mediano, o bloqueio consegue acompanhar o corte, o que resulta em um +1 para o bloqueio."
                 buff_prof = 1
             elif qualidade == "boa":
-                texto_profundidade = "A bola foi colada na rede, o que surpreendeu o bloqueio e deu uma vantagem para o atacante."
+                texto_profundidade = "Você colou a bola na rede, o que surpreendeu o bloqueio e deu uma vantagem para o atacante."
                 buff_prof = -1
-            else: # perfeita
-                texto_profundidade = "A bola foi colada na rede de forma cirúrgica, dando uma facilidade a mais para o atacante acertar durante a passada."
+            else:
+                texto_profundidade = "Você colou a bola na rede de forma cirúrgica, dando uma facilidade a mais para o atacante acertar durante a passada."
                 buff_prof = -2
-        else: # afastada
+        else:
             texto_profundidade = "Você afastou a bola da rede, dando mais espaço para o atacante respirar e observar o bloqueio."
             buff_prof = 0
 
-        # --- 3. COMBINAÇÃO (TEXTO E MATEMÁTICA) ---
+        # --- 3. COMBINAÇÃO ---
         if self.combo_info["nome"] == "Second":
-            texto_combo = "Além disso, o segundo tempo acelera mais a bola e dificulta a leitura do bloqueio a acompanhar o corte o que resulta em um debuff de **-2** no bloqueio."
+            texto_combo = "Além disso, o segundo tempo acelera mais a bola e dificulta a leitura do bloqueio a acompanhar o corte o que resulta em um debuff de -2 no bloqueio."
             debuff_comb = -2
         elif self.combo_info["nome"] == "Third":
-            texto_combo = "Além disso, o terceiro tempo é mais lento, permitindo que o bloqueio se prepare, o que resulta em um debuff pequeno de **-1** no bloqueio."
+            texto_combo = "Além disso, o terceiro tempo é mais lento, permitindo que o bloqueio se prepare, o que resulta em um debuff pequeno de -1 no bloqueio."
             debuff_comb = -1
         elif self.combo_info["nome"] == "First":
-            texto_combo = "Além disso, o primeiro tempo acelera mais a bola e dificulta a leitura do bloqueio a acompanhar o corte o que resulta em um debuff de **-3** no bloqueio."
+            texto_combo = "Além disso, o primeiro tempo acelera mais a bola e dificulta a leitura do bloqueio a acompanhar o corte o que resulta em um debuff de -3 no bloqueio."
             debuff_comb = -3
         elif self.combo_info["nome"] == "High":
-            texto_combo = "Além disso, o high set é extremamente rápido, dificultando a leitura, aplicando um debuff de **-3** no bloqueio."
+            texto_combo = "Além disso, o high set é extremamente rápido, dificultando a leitura, aplicando um debuff de -3 no bloqueio."
             debuff_comb = -3
-        else: # Minus
-            texto_combo = "Além disso, o minus é o levantamento mais rápido, dando um debuff de **-4** no bloqueio."
+        else:
+            texto_combo = "Além disso, o minus é o levantamento mais rápido, dando um debuff de -4 no bloqueio."
             debuff_comb = -4
 
-        # --- 4. CÁLCULO FINAL DO BLOQUEIO ---
+        # --- 4. CÁLCULO FINAL ---
         buff_final = buff_qual + buff_prof + debuff_comb
         
         if buff_final > 0:
-            texto_fim = f"No fim, o bloqueio foi ajudado em **+{buff_final}** e o seu atacante vai ter que se esforçar muito para furar a muralha!"
+            texto_fim = f"No fim, o bloqueio foi ajudado em +{buff_final} e o seu atacante vai ter que se esforçar muito para furar a muralha!"
         elif buff_final < 0:
-            texto_fim = f"No fim, o bloqueio foi prejudicado em **{buff_final}** e o seu atacante tem facilidade total para acertar essa bola: é só mirar e cortar!"
+            texto_fim = f"No fim, o bloqueio foi prejudicado em {buff_final} e o seu atacante tem facilidade total para acertar essa bola: é só mirar e cortar!"
         else:
             texto_fim = "No fim, os efeitos se anulam e o bloqueio fica neutro. O atacante tem uma chance justa!"
 

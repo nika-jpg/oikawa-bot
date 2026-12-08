@@ -5,7 +5,7 @@ import random
 import estado
 from database import obter_jogador
 
-IMAGEM_CORTE = "https://i.postimg.cc/G3W0TRrm/ezgif-com-video-to-gif-converter-(6).gif" 
+IMAGEM_CORTE = "https://i.postimg.cc/G3W0TRrm/ezgif-com-video-to-gif-converter-(6).gif"
 
 class BotoesForcaCorte(discord.ui.View):
     def __init__(self, qualidade_lev, tempo_reacao, buff_bloqueio, maestria_jogador, nome_combo):
@@ -35,10 +35,7 @@ class BotoesForcaCorte(discord.ui.View):
         else:
             embed = discord.Embed(
                 title="⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte Máximo!",
-                description=(
-                    f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você tentou cravar a bola no chão com a força máxima, mas **ERROU**! A bola foi para fora e o ponto é do adversário.\n\n"
-                    "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
-                ),
+                description=f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você tentou cravar a bola no chão com a força máxima, mas **ERROU**! A bola foi para fora e o ponto é do adversário.",
                 color=discord.Color.dark_red()
             )
             await interaction.response.edit_message(embed=embed, view=None)
@@ -56,32 +53,35 @@ class BotoesForcaCorte(discord.ui.View):
         if valor_final_corte <= 5:
             qualidade_corte = "ruim"
             cor_corte = discord.Color.dark_red()
-            texto_mira = "Você conseguiu mirar **mal**"
+            texto_mira = "Seu corte foi executado de maneira ruim, você quase não acertou a bola."
         elif valor_final_corte <= 10:
             qualidade_corte = "normal"
             cor_corte = discord.Color.light_grey()
-            texto_mira = "Você conseguiu mirar **onde dava**"
+            texto_mira = "Seu corte foi executado de maneira mediana, onde ainda tem muito espaço para melhorar."
         elif valor_final_corte <= 14:
             qualidade_corte = "boa"
             cor_corte = discord.Color.green()
-            texto_mira = "Você conseguiu mirar **muito bem**"
+            texto_mira = "Seu corte foi executado de maneira boa, encaixando uma bela pancada na bola."
         else:
             qualidade_corte = "perfeita"
             cor_corte = discord.Color.gold()
-            texto_mira = f"Você conseguiu mirar **perfeitamente** e recebeu um bônus de **+{bonus_perfeito}**"
+            texto_mira = f"Seu corte foi executado de forma impecável e você recebeu um bônus de +{bonus_perfeito} por isso!"
 
-        # Mapeando o nome do tempo
+        # --- TEXTO DO BÔNUS/PENALIDADE DO CORTE ---
+        if buff_forca > 0:
+            texto_bonus = f"Você recebeu um bônus de +{buff_forca} pela força {nome_forca}."
+        elif buff_forca < 0:
+            texto_bonus = f"Você foi penalizado em {buff_forca} pela força {nome_forca}."
+        else:
+            texto_bonus = "Você não recebeu bônus, mas pelo menos também não foi penalizado."
+
         mapa_tempo = {"Minus": "Minus", "First": "primeiro tempo", "Second": "segundo tempo", "Third": "terceiro tempo", "High": "High"}
         tempo_nome = mapa_tempo.get(self.nome_combo, "tempo")
-
-        texto_principal = (
-            f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu corte de força **{nome_forca}** {qualidade_corte} resultou um dado de **{valor_final_corte}**! {texto_mira} e executou um corte {qualidade_corte}.\n\n"
-        )
 
         embed = discord.Embed(
             title=f"⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte {qualidade_corte} no {tempo_nome}!",
             description=(
-                texto_principal +
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu corte de força {nome_forca} resultou um dado de ``{valor_final_corte}``! {texto_mira} {texto_bonus} O levantamento também não era o ideal para sua estatura, então você não recebe nenhum bônus adicional!\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
                 f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
@@ -138,7 +138,7 @@ class Corte(commands.Cog):
         embed = discord.Embed(
             title="⭑₊˚꒰✂️ ꒱﹕ Você prepara um corte de nível [X]!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, Você observa o levantamento vindo na sua direção com uma trajetória **{qualidade_lev}** — com quanta força você pretende acertar essa bola? Você tem apenas ``10 segundos`` para escolher!\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, Você observa o levantamento vindo na sua direção com uma trajetória {qualidade_lev} — com quanta força você pretende acertar essa bola? Você tem apenas ``10 segundos`` para escolher!\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
                 "> ꒰🕊️ ꒱ - __**Baixa:**__ Você contém sua força, conferindo um debuff de -3.\n"
@@ -153,7 +153,7 @@ class Corte(commands.Cog):
         )
         embed.set_image(url=IMAGEM_CORTE)
         
-        nome_combo = "Second" # Aqui você precisa passar o combo correto salvo no estado. Vou deixar fixo para o exemplo, mas você deve pegar do TIMING_CORTE.
+        nome_combo = "Second" # Aqui você precisa passar o combo correto salvo no estado.
         
         view = BotoesForcaCorte(qualidade_lev, tempo_reacao, buff_bloqueio, maestria_corte, nome_combo)
         await ctx.send(embed=embed, view=view)
