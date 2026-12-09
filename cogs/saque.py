@@ -3,6 +3,7 @@ from discord.ext import commands
 import random
 import asyncio
 import estado
+from database import obter_jogador
 
 IMAGENS_QUADRA = {
     "2v2": "https://i.postimg.cc/HWrdDFYV/Screenshot-2026-11-28-at-18-22-17.png",
@@ -11,78 +12,132 @@ IMAGENS_QUADRA = {
     "6v6": "https://i.postimg.cc/523ZFm4D/Screenshot-2026-11-28-at-18-24-31.png"
 }
 
+
 def obter_imagem_resultado(modalidade, posicao):
     if posicao == 1:
-        if modalidade in ["2v2", "3v3", "6v6"]: return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
-        else: return "https://i.postimg.cc/636g043f/Screenshot-2026-11-28-at-18-19-25.png"
+        if modalidade in ["2v2", "3v3", "6v6"]:
+            return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
+        else:
+            return "https://i.postimg.cc/636g043f/Screenshot-2026-11-28-at-18-19-25.png"
     elif posicao == 2:
-        if modalidade in ["2v2"]: return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png"
-        else: return "https://i.postimg.cc/J02ft7Rs/Screenshot-2026-11-28-at-18-18-26.png"
+        if modalidade in ["2v2"]:
+            return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png"
+        else:
+            return "https://i.postimg.cc/J02ft7Rs/Screenshot-2026-11-28-at-18-18-26.png"
     elif posicao == 3:
-        if modalidade in ["6v6"]: return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png"
-        else: return "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
+        if modalidade in ["6v6"]:
+            return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png"
+        else:
+            return "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
     elif posicao == 4:
-        if modalidade in ["4v4"]: return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png"
-        else: return "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
-    elif posicao == 5: return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png"
-    elif posicao == 6: return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
+        if modalidade in ["4v4"]:
+            return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png"
+        else:
+            return "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
+    elif posicao == 5:
+        return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png"
+    elif posicao == 6:
+        return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
     return "https://i.postimg.cc/Xq6qczD9/a.gif"
 
-def calcular_saque(nivel, mira_tipo, posicao_escolhida=None):
+
+def calcular_saque(nivel, mira_tipo, maestria_saque=0, posicao_escolhida=None):
     base = 5 + nivel - 1
-    buffs = 0
+    buffs = maestria_saque
     dado_puro = random.randint(1, base)
     valor_final = dado_puro + buffs
-    if mira_tipo == "sem_mira": alvo = 2
-    elif mira_tipo == "parcial": alvo = 6
-    else: alvo = 7
-    if mira_tipo == "sem_mira": acertou_mira = True
-    elif mira_tipo == "parcial": acertou_mira = random.random() <= 0.50
-    else: acertou_mira = True if valor_final >= alvo else False
+
+    if mira_tipo == "sem_mira":
+        alvo = 2
+    elif mira_tipo == "parcial":
+        alvo = 6
+    else:
+        alvo = 7
+
+    if mira_tipo == "sem_mira":
+        acertou_mira = True
+    elif mira_tipo == "parcial":
+        acertou_mira = random.random() <= 0.50
+    else:
+        acertou_mira = True if valor_final >= alvo else False
+
     diferenca = valor_final - alvo
-    if valor_final < alvo: qualidade = "fora"; cor = discord.Color.dark_theme()
-    elif diferenca <= 1: qualidade = "ruim"; cor = discord.Color.dark_red()
-    elif diferenca <= 4: qualidade = "normal"; cor = discord.Color.light_grey()
-    elif diferenca <= 8: qualidade = "boa"; cor = discord.Color.green()
-    else: qualidade = "perfeito"; cor = discord.Color.gold()
+    if valor_final < alvo:
+        qualidade = "fora"; cor = discord.Color.dark_theme()
+    elif diferenca <= 1:
+        qualidade = "ruim"; cor = discord.Color.dark_red()
+    elif diferenca <= 4:
+        qualidade = "normal"; cor = discord.Color.light_grey()
+    elif diferenca <= 8:
+        qualidade = "boa"; cor = discord.Color.green()
+    else:
+        qualidade = "perfeito"; cor = discord.Color.gold()
+
     return dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira
 
+
 def gerar_texto_posicoes(modalidade):
-    descricoes = {1: "Fundo direito, quem estiver no saque.", 2: "Frente direita, área de ataque.", 3: "Frente central, o meio da rede onde a defesa esta montada.", 4: "Frente esquerda, onde pode tanto haver defesa ou ataque.", 5: "Fundo esquerdo, onde a recepção normalmente se posiciona.", 6: "Fundo central, onde pode haver qualquer coisa."}
-    if modalidade == "2v2": posicoes = [1, 2]
-    elif modalidade == "3v3": posicoes = [1, 2, 3]
-    elif modalidade == "4v4": posicoes = [1, 2, 3, 4]
-    else: posicoes = [1, 2, 3, 4, 5, 6]
+    descricoes = {
+        1: "Fundo direito, quem estiver no saque.",
+        2: "Frente direita, área de ataque.",
+        3: "Frente central, o meio da rede onde a defesa esta montada.",
+        4: "Frente esquerda, onde pode tanto haver defesa ou ataque.",
+        5: "Fundo esquerdo, onde a recepção normalmente se posiciona.",
+        6: "Fundo central, onde pode haver qualquer coisa."
+    }
+    if modalidade == "2v2":
+        posicoes = [1, 2]
+    elif modalidade == "3v3":
+        posicoes = [1, 2, 3]
+    elif modalidade == "4v4":
+        posicoes = [1, 2, 3, 4]
+    else:
+        posicoes = [1, 2, 3, 4, 5, 6]
     texto = ""
     for pos in posicoes:
         texto += f"꒰{pos}️⃣ ꒱ - Posição {pos}: {descricoes[pos]}\n"
     return texto
 
-async def timer_ace(interaction, modalidade):
+
+async def timer_ace(channel, match, saque_token):
     await asyncio.sleep(20)
-    if not estado.RALLY_ATIVO:
-        embed_ace = discord.Embed(
-            title="⭑₊˚꒰ 🎯 ꒱﹕ No touch ace!",
-            description=(
-                "⭑₊˚𖦹﹕ㅤParece que ninguém teve tempo de reação para receber esse saque e ele passou direto marcando um ponto grátis para a equipe que sacou! ``20 Segundos`` é muito tempo para apenas apreciar a vista, vamo querer por a cabeça de volta no jogo?\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "꒰💬꒱ - Observação: Parece que ninguém recebeu, ponto direto do time que sacou!"
-            ),
-            color=discord.Color.from_rgb(0, 0, 0)
-        )
-        embed_ace.set_image(url="https://i.postimg.cc/c4V0MYSk/ezgif-com-video-to-gif-converter-(5).gif")
-        await interaction.channel.send(embed=embed_ace)
+    # só dispara se o saque ainda for o mesmo e ninguém recebeu
+    if match.get("saque_token") != saque_token:
+        return
+    if match["rally"] or match["chance_ball_receber"]:
+        return
+    embed_ace = discord.Embed(
+        title="⭑₊˚꒰ 🎯 ꒱﹕ No touch ace!",
+        description=(
+            "⭑₊˚𖦹﹕ㅤParece que ninguém teve tempo de reação para receber esse saque e ele passou direto marcando um ponto grátis para a equipe que sacou! ``20 Segundos`` é muito tempo para apenas apreciar a vista, vamo querer por a cabeça de volta no jogo?\n\n"
+            "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+            "꒰💬꒱ - Observação: Parece que ninguém recebeu, ponto direto do time que sacou!"
+        ),
+        color=discord.Color.from_rgb(0, 0, 0)
+    )
+    embed_ace.set_image(url="https://i.postimg.cc/c4V0MYSk/ezgif-com-video-to-gif-converter-(5).gif")
+    try:
+        await channel.send(embed=embed_ace)
+    except Exception:
+        pass
+
 
 class BotoesPosicao(discord.ui.View):
-    def __init__(self, modalidade, mira_tipo):
+    def __init__(self, modalidade, mira_tipo, nivel, maestria_saque):
         super().__init__(timeout=15.0)
         self.modalidade = modalidade
         self.mira_tipo = mira_tipo
+        self.nivel = nivel
+        self.maestria_saque = maestria_saque
         self.mensagem_original = None
-        if modalidade == "2v2": posicoes = [1, 2]
-        elif modalidade == "3v3": posicoes = [1, 2, 3]
-        elif modalidade == "4v4": posicoes = [1, 2, 3, 4]
-        else: posicoes = [1, 2, 3, 4, 5, 6]
+        if modalidade == "2v2":
+            posicoes = [1, 2]
+        elif modalidade == "3v3":
+            posicoes = [1, 2, 3]
+        elif modalidade == "4v4":
+            posicoes = [1, 2, 3, 4]
+        else:
+            posicoes = [1, 2, 3, 4, 5, 6]
         emojis = {1: "1️⃣", 2: "2️⃣", 3: "3️⃣", 4: "4️⃣", 5: "5️⃣", 6: "6️⃣"}
         for pos in posicoes:
             botao = discord.ui.Button(emoji=emojis[pos], style=discord.ButtonStyle.secondary, custom_id=f"pos_{pos}")
@@ -95,10 +150,16 @@ class BotoesPosicao(discord.ui.View):
         return callback
 
     async def executar_saque(self, interaction, posicao):
-        nivel = 1
-        dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira = calcular_saque(nivel, self.mira_tipo, posicao)
-        if self.mira_tipo == "sem_mira": texto_mira = "sem mirar em um alvo específico"
-        else: texto_mira = f"mirando na Posição {posicao}"
+        match = estado.get_match(interaction.channel.id)
+        nivel = self.nivel
+        dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira = calcular_saque(
+            nivel, self.mira_tipo, self.maestria_saque, posicao
+        )
+
+        if self.mira_tipo == "sem_mira":
+            texto_mira = "sem mirar em um alvo específico"
+        else:
+            texto_mira = f"mirando na Posição {posicao}"
 
         if qualidade == "fora":
             embed_isolado = discord.Embed(
@@ -119,10 +180,14 @@ class BotoesPosicao(discord.ui.View):
             await interaction.response.edit_message(embed=embed_isolado, view=None)
             return
 
-        if qualidade == "ruim": texto_reacao = "pelo visto você ta precisando treinar mais! Nesse caso, o líbero e o ponta podem tentar pegar mesmo que a bola não tenha caído neles!"
-        elif qualidade == "normal": texto_reacao = "não foi perfeito, mas deu pra colocar a bola em jogo. O líbero pode tentar pegar se a bola não cair nele."
-        elif qualidade == "boa": texto_reacao = "Um saque forte! A recepção vai ter que se esforçar para não deixar cair."
-        else: texto_reacao = "UM SAQUE PERFEITO! A bola desce como um foguete, a recepção vai penar pra pegar isso!"
+        if qualidade == "ruim":
+            texto_reacao = "pelo visto você ta precisando treinar mais! Nesse caso, o líbero e o ponta podem tentar pegar mesmo que a bola não tenha caído neles!"
+        elif qualidade == "normal":
+            texto_reacao = "não foi perfeito, mas deu pra colocar a bola em jogo. O líbero pode tentar pegar se a bola não cair nele."
+        elif qualidade == "boa":
+            texto_reacao = "Um saque forte! A recepção vai ter que se esforçar para não deixar cair."
+        else:
+            texto_reacao = "UM SAQUE PERFEITO! A bola desce como um foguete, a recepção vai penar pra pegar isso!"
 
         embed = discord.Embed(
             title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!",
@@ -142,7 +207,7 @@ class BotoesPosicao(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=None)
 
         if self.mira_tipo == "sem_mira":
-            pos_validas = {"2v2": [1,2], "3v3": [1,2,3], "4v4": [1,2,3,4], "6v6": [1,2,3,4,5,6]}
+            pos_validas = {"2v2": [1, 2], "3v3": [1, 2, 3], "4v4": [1, 2, 3, 4], "6v6": [1, 2, 3, 4, 5, 6]}
             pos_final = random.choice(pos_validas[self.modalidade])
             texto_posicao = f"O saque foi para a posição {pos_final}!"
         elif self.mira_tipo == "parcial" and not acertou_mira:
@@ -168,9 +233,25 @@ class BotoesPosicao(discord.ui.View):
         )
         embed_aviso.set_image(url=imagem_resultado)
         await interaction.channel.send(embed=embed_aviso)
-        
-        estado.RALLY_ATIVO.clear()
-        estado.TIMER_SAQUE = asyncio.create_task(timer_ace(interaction, self.modalidade))
+
+        # Salva o saque real no estado da partida
+        match["rally"] = False
+        match["chance_ball_receber"] = False
+        match["saque_atual"] = {
+            "valor": valor_final,
+            "qualidade": qualidade,
+            "posicao": pos_final,
+            "modalidade": self.modalidade,
+            "autor": interaction.user.id,
+        }
+        token = f"{interaction.user.id}-{asyncio.get_event_loop().time()}"
+        match["saque_token"] = token
+
+        if match.get("timer_saque"):
+            match["timer_saque"].cancel()
+        match["timer_saque"] = asyncio.create_task(
+            timer_ace(interaction.channel, match, token)
+        )
 
     async def on_timeout(self):
         if self.mensagem_original:
@@ -182,17 +263,24 @@ class BotoesPosicao(discord.ui.View):
                 ),
                 color=discord.Color.from_rgb(0, 0, 0)
             )
-            await self.mensagem_original.edit(embed=embed_timeout, view=None)
+            try:
+                await self.mensagem_original.edit(embed=embed_timeout, view=None)
+            except Exception:
+                pass
+
 
 class BotoesMira(discord.ui.View):
-    def __init__(self, modalidade):
+    def __init__(self, modalidade, nivel, maestria_saque):
         super().__init__(timeout=15.0)
         self.modalidade = modalidade
+        self.nivel = nivel
+        self.maestria_saque = maestria_saque
         self.mensagem_original = None
 
     @discord.ui.button(label="Sem mira", emoji="❌", style=discord.ButtonStyle.secondary)
     async def botao_sem_mira(self, interaction: discord.Interaction, button: discord.ui.Button):
-        view_pos = BotoesPosicao(self.modalidade, "sem_mira")
+        view_pos = BotoesPosicao(self.modalidade, "sem_mira", self.nivel, self.maestria_saque)
+        view_pos.mensagem_original = interaction.message
         await view_pos.executar_saque(interaction, None)
 
     @discord.ui.button(label="Mira Parcial", emoji="🟡", style=discord.ButtonStyle.primary)
@@ -219,7 +307,7 @@ class BotoesMira(discord.ui.View):
             color=discord.Color.blue()
         )
         embed_posicao.set_image(url=IMAGENS_QUADRA[self.modalidade])
-        view_pos = BotoesPosicao(self.modalidade, mira_tipo)
+        view_pos = BotoesPosicao(self.modalidade, mira_tipo, self.nivel, self.maestria_saque)
         view_pos.mensagem_original = interaction.message
         await interaction.response.edit_message(embed=embed_posicao, view=view_pos)
 
@@ -233,22 +321,31 @@ class BotoesMira(discord.ui.View):
                 ),
                 color=discord.Color.from_rgb(0, 0, 0)
             )
-            await self.mensagem_original.edit(embed=embed_timeout, view=None)
+            try:
+                await self.mensagem_original.edit(embed=embed_timeout, view=None)
+            except Exception:
+                pass
+
 
 class BotoesModalidade(discord.ui.View):
-    def __init__(self):
+    def __init__(self, nivel, maestria_saque):
         super().__init__(timeout=10.0)
+        self.nivel = nivel
+        self.maestria_saque = maestria_saque
         self.mensagem_original = None
 
     @discord.ui.button(label="2v2", emoji="2️⃣", style=discord.ButtonStyle.primary)
     async def botao_2v2(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.ir_para_mira(interaction, "2v2")
+
     @discord.ui.button(label="3v3", emoji="3️⃣", style=discord.ButtonStyle.primary)
     async def botao_3v3(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.ir_para_mira(interaction, "3v3")
+
     @discord.ui.button(label="4v4", emoji="4️⃣", style=discord.ButtonStyle.primary)
     async def botao_4v4(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.ir_para_mira(interaction, "4v4")
+
     @discord.ui.button(label="6v6", emoji="6️⃣", style=discord.ButtonStyle.primary)
     async def botao_6v6(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.ir_para_mira(interaction, "6v6")
@@ -270,7 +367,7 @@ class BotoesModalidade(discord.ui.View):
             color=discord.Color.blue()
         )
         embed_mira.set_image(url=IMAGENS_QUADRA[modalidade])
-        view_mira = BotoesMira(modalidade)
+        view_mira = BotoesMira(modalidade, self.nivel, self.maestria_saque)
         view_mira.mensagem_original = interaction.message
         await interaction.response.edit_message(embed=embed_mira, view=view_mira)
 
@@ -284,11 +381,17 @@ class BotoesModalidade(discord.ui.View):
                 ),
                 color=discord.Color.from_rgb(0, 0, 0)
             )
-            await self.mensagem_original.edit(embed=embed_timeout, view=None)
+            try:
+                await self.mensagem_original.edit(embed=embed_timeout, view=None)
+            except Exception:
+                pass
+
 
 class BotoesSaque(discord.ui.View):
-    def __init__(self):
+    def __init__(self, nivel, maestria_saque):
         super().__init__(timeout=10.0)
+        self.nivel = nivel
+        self.maestria_saque = maestria_saque
         self.mensagem_original = None
 
     @discord.ui.button(label="Simples", emoji="🥴", style=discord.ButtonStyle.primary)
@@ -310,7 +413,7 @@ class BotoesSaque(discord.ui.View):
             color=discord.Color.blue()
         )
         embed_modalidade.set_image(url="https://i.postimg.cc/GhPfZjyx/sugawara.jpg")
-        view_mod = BotoesModalidade()
+        view_mod = BotoesModalidade(self.nivel, self.maestria_saque)
         view_mod.mensagem_original = interaction.message
         await interaction.response.edit_message(embed=embed_modalidade, view=view_mod)
 
@@ -328,7 +431,11 @@ class BotoesSaque(discord.ui.View):
                 ),
                 color=discord.Color.from_rgb(0, 0, 0)
             )
-            await self.mensagem_original.edit(embed=embed_timeout, view=None)
+            try:
+                await self.mensagem_original.edit(embed=embed_timeout, view=None)
+            except Exception:
+                pass
+
 
 class Saque(commands.Cog):
     def __init__(self, bot):
@@ -336,9 +443,14 @@ class Saque(commands.Cog):
 
     @commands.command(name="s", aliases=["saque", "serve"])
     async def saque(self, ctx):
-        if estado.RALLY_ATIVO:
-            await ctx.send("❌ Já existe um rally em andamento!", ephemeral=True)
+        match = estado.get_match(ctx.channel.id)
+        if match["rally"]:
+            await ctx.send("❌ Já existe um rally em andamento!", delete_after=5)
             return
+
+        jogador = obter_jogador(ctx.author.id)
+        nivel = jogador.get("maestria_saque_nivel", 1)
+        maestria_saque = jogador.get("maestria_saque", 0)
 
         embed = discord.Embed(
             title="⭑₊˚꒰🏹꒱﹕ Você se prepara para sacar.",
@@ -355,9 +467,10 @@ class Saque(commands.Cog):
             color=discord.Color.blue()
         )
         embed.set_image(url="https://i.postimg.cc/2j49Z6yX/hajime-(1).gif")
-        view = BotoesSaque()
+        view = BotoesSaque(nivel, maestria_saque)
         message = await ctx.send(embed=embed, view=view)
         view.mensagem_original = message
+
 
 async def setup(bot):
     await bot.add_cog(Saque(bot))

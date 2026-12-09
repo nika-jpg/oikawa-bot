@@ -1,7 +1,6 @@
 import discord
 from discord.ext import commands
 
-# --- DADOS FALSOS ---
 DADOS_JOGADORES = {
     757274867040124950: {
         "ficha": {
@@ -14,12 +13,10 @@ DADOS_JOGADORES = {
             "precisao": 0, "impulsao": 100, "folego": 0, "leitura": 0
         },
         "maestrias": {
-            # Lógica: Nível 0 é o começo. Nível 1 pede 1000, Nível 2 pede 2000, Nível 3 pede 3000.
-            # O campo "exp" é o progresso DENTRO do nível atual.
             "corte": {"nivel": 0, "exp": 0, "max": 1000},
             "saque": {"nivel": 2, "exp": 0, "max": 2000},
             "bloqueio": {"nivel": 0, "exp": 0, "max": 1000},
-            "rec": {"nivel": 1, "exp": 500, "max": 1000}, 
+            "rec": {"nivel": 1, "exp": 500, "max": 1000},
             "rec_saque": {"nivel": 0, "exp": 0, "max": 1000},
             "levantamento": {"nivel": 0, "exp": 0, "max": 1000}
         },
@@ -30,15 +27,17 @@ DADOS_JOGADORES = {
     }
 }
 
-# Função para desenhar a barra de progresso
+
 def criar_barra(exp_atual, exp_max, cor_emoji):
-    if exp_atual > exp_max: exp_atual = exp_max
+    if exp_atual > exp_max:
+        exp_atual = exp_max
     total_blocos = 10
-    # Se o exp máximo for 0, evita divisão por zero (mas não deve acontecer)
-    if exp_max == 0: return "⬛" * 10
+    if exp_max == 0:
+        return "⬛" * 10
     preenchidos = int((exp_atual / exp_max) * total_blocos)
     vazios = total_blocos - preenchidos
     return f"{cor_emoji * preenchidos}" + "⬛" * vazios
+
 
 def obter_texto_botoes():
     return (
@@ -126,19 +125,16 @@ class MenuPerfil(discord.ui.View):
 
         elif pagina == "exp":
             m = dados["maestrias"]
-            
-            # Cálculo do EXP Total Corrigido
-            # Soma o EXP base dos níveis anteriores (Nível 1 vale 1000, Nível 2 vale 2000, etc)
-            # Mais o EXP atual dentro do nível.
+
             exp_total_geral = 0
             for fund, d in m.items():
-                # Ex: Se está no Nível 2, ele já passou pelo Nível 1 (1000 exp)
-                for nv_anterior in range(1, d["nivel"] + 1):
+                # Só soma níveis JÁ COMPLETOS (sem o nível atual)
+                for nv_anterior in range(1, d["nivel"]):
                     exp_total_geral += (nv_anterior * 1000)
                 exp_total_geral += d["exp"]
 
             embed = discord.Embed(
-                title=f"୨୧꒰📃 ꒱﹕Atributos de {user.display_name} ୨୧",
+                title=f"୨୧꒰📃 ꒱﹕Maestrias de {user.display_name} ୨୧",
                 description=(
                     f"⭑₊˚𖦹﹕Aqui estão todos as maestrias dos fundamentos do personagem de {user.mention} \n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
@@ -178,6 +174,22 @@ class MenuPerfil(discord.ui.View):
                 ),
                 color=discord.Color.blue()
             )
+
+        elif pagina == "inventario":
+            embed = discord.Embed(
+                title=f"⭑₊˚꒰🎒꒱﹕Inventário de {user.display_name} ୨୧",
+                description=(
+                    f"⭑₊˚𖦹﹕Aqui ficam seus rolls e dinheiro, {user.mention}.\n"
+                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                    "⭑₊˚ 🎒 ﹕ **Inventário**\n\n"
+                    "꒰ 🪙 ꒱ - **Dinheiro:** Em breve.\n"
+                    "꒰ 🎲 ꒱ - **Rolls:** Em breve.\n\n"
+                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                    f"{obter_texto_botoes()}\n\n"
+                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
+                ),
+                color=discord.Color.blue()
+            )
         return embed
 
     def atualizar_botoes(self, pagina):
@@ -187,21 +199,26 @@ class MenuPerfil(discord.ui.View):
         b_home = discord.ui.Button(emoji="🏠", style=discord.ButtonStyle.success if pagina == "home" else discord.ButtonStyle.secondary, disabled=(pagina == "home"))
         b_ficha = discord.ui.Button(emoji="📄", style=discord.ButtonStyle.success if pagina == "ficha" else discord.ButtonStyle.secondary, disabled=(pagina == "ficha"))
         b_stats = discord.ui.Button(emoji="📊", style=discord.ButtonStyle.success if pagina == "stats" else discord.ButtonStyle.secondary, disabled=(pagina == "stats"))
-        b_inv = discord.ui.Button(emoji="🎒", style=discord.ButtonStyle.secondary)
-        
+        b_inv = discord.ui.Button(emoji="🎒", style=discord.ButtonStyle.success if pagina == "inventario" else discord.ButtonStyle.secondary, disabled=(pagina == "inventario"))
+
         b_home.callback = self.ir_para_home
         b_ficha.callback = self.ir_para_ficha
         b_stats.callback = self.ir_para_stats
-        
-        self.add_item(b_home); self.add_item(b_ficha); self.add_item(b_stats); self.add_item(b_inv)
+        b_inv.callback = self.ir_para_inventario
+
+        self.add_item(b_home)
+        self.add_item(b_ficha)
+        self.add_item(b_stats)
+        self.add_item(b_inv)
 
         if pagina == "stats":
             b_exp = discord.ui.Button(label="EXP", emoji="🌟", style=discord.ButtonStyle.primary)
-            b_dist = discord.ui.Button(emoji="📦", style=discord.ButtonStyle.secondary)
+            b_dist = discord.ui.Button(label="Distribuir", emoji="📦", style=discord.ButtonStyle.secondary)
             b_exp.callback = self.ir_para_exp
             b_dist.callback = self.ir_para_distribuir
-            self.add_item(b_exp); self.add_item(b_dist)
-        
+            self.add_item(b_exp)
+            self.add_item(b_dist)
+
         elif pagina in ["exp", "distribuir"]:
             b_voltar = discord.ui.Button(emoji="🔙", style=discord.ButtonStyle.danger)
             b_voltar.callback = self.ir_para_stats
@@ -227,6 +244,10 @@ class MenuPerfil(discord.ui.View):
         self.atualizar_botoes("distribuir")
         await interaction.response.edit_message(embed=self.obter_embed("distribuir", interaction.user), view=self)
 
+    async def ir_para_inventario(self, interaction: discord.Interaction):
+        self.atualizar_botoes("inventario")
+        await interaction.response.edit_message(embed=self.obter_embed("inventario", interaction.user), view=self)
+
 
 class Perfil(commands.Cog):
     def __init__(self, bot):
@@ -237,6 +258,7 @@ class Perfil(commands.Cog):
         view = MenuPerfil(ctx.author.id)
         view.atualizar_botoes("home")
         await ctx.send(embed=view.obter_embed("home", ctx.author), view=view)
+
 
 async def setup(bot):
     await bot.add_cog(Perfil(bot))
