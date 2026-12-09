@@ -3,8 +3,8 @@ from discord.ext import commands
 from database import obter_jogador
 
 def criar_barra(exp_atual, exp_max, cor_emoji):
-    if exp_atual > exp_max: exp_atual = exp_max
     if exp_max == 0: return "⬛" * 10
+    if exp_atual > exp_max: exp_atual = exp_max
     preenchidos = int((exp_atual / exp_max) * 10)
     vazios = 10 - preenchidos
     return f"{cor_emoji * preenchidos}" + "⬛" * vazios
@@ -27,26 +27,6 @@ class MenuPerfil(discord.ui.View):
     def obter_embed(self, pagina, user):
         jogador = obter_jogador(self.user_id)
         
-        # Valores padrão (caso o JSON não tenha os campos de ficha/atributos ainda)
-        nome_rp = "Desconhecido"
-        genero = "Desconhecido"
-        idade = "Desconhecida"
-        pref = "Desconhecida"
-        altura = "Desconhecida"
-        escola = "Desconhecida"
-        posicao = "Desconhecida"
-        estilo = "Desconhecido"
-        mao = "Desconhecida"
-        
-        forca = 0
-        velocidade = 0
-        tecnica = 0
-        precisao = 0
-        impulsao = 0
-        folego = 0
-        leitura = 0
-        pontos_distribuir = 0
-
         if pagina == "home":
             embed = discord.Embed(
                 title=f"⭑₊˚꒰✍️꒱﹕Perfil de {user.display_name} ୨୧",
@@ -67,15 +47,15 @@ class MenuPerfil(discord.ui.View):
                     f"⭑₊˚𖦹﹕ㅤInformações do personagem de {user.mention} \n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     "⭑₊˚ 📰   ﹕ **Informações**\n\n"
-                    f"**꒰ 🖋️ ꒱ -** __``Nome:``__ *{nome_rp}*\n"
-                    f"**꒰ ✍️ ꒱ -** __``Gênero:``__ *{genero}*\n"
-                    f"**꒰ 🎂 ꒱ -** __``Idade:``__ *{idade}*\n"
-                    f"**꒰ 💖 ꒱ -** __``Preferência:``__ *{pref}*\n"
-                    f"**꒰ 📏 ꒱ -** __``Altura:``__ *{altura}*\n"
-                    f"**꒰ 🏫 ꒱ -** __``Escola:``__ *{escola}*\n"
-                    f"**꒰ 📍 ꒱ -** __``Posição:``__ *{posicao}*\n"
-                    f"**꒰ 🌟 ꒱ -** __``Estilo:``__ *{estilo}*\n"
-                    f"**꒰ ✋ ꒱ -** __``Mão:``__ *{mao}*\n\n"
+                    "**꒰ 🖋️ ꒱ -** __``Nome:``__ *Nika.*\n"
+                    "**꒰ ✍️ ꒱ -** __``Gênero:``__ *Masculino.*\n"
+                    "**꒰ 🎂 ꒱ -** __``Idade:``__ *16 anos.*\n"
+                    "**꒰ 💖 ꒱ -** __``Preferência:``__ *Feminino.*\n"
+                    "**꒰ 📏 ꒱ -** __``Altura:``__ *1.98 metros.*\n"
+                    "**꒰ 🏫 ꒱ -** __``Escola:``__ *Date Tech.*\n"
+                    "**꒰ 📍 ꒱ -** __``Posição:``__ *Central.*\n"
+                    "**꒰ 🌟 ꒱ -** __``Estilo:``__ *Muralha de ferro.*\n"
+                    "**꒰ ✋ ꒱ -** __``Mão:``__ *Esquerda.*\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     f"{obter_texto_botoes()}\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
@@ -90,14 +70,14 @@ class MenuPerfil(discord.ui.View):
                     f"⭑₊˚𖦹﹕ㅤAqui estão todos os atributos do personagem de {user.mention} \n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     "⭑₊˚ 📊 ﹕ **Atributos**\n\n"
-                    f"**꒰ 💪 ꒱ -** __``Força:``__ *{forca}/100*\n"
-                    f"**꒰ 🏃‍♀️ ꒱ -** __``Velocidade:``__ *{velocidade}/100*\n"
-                    f"**꒰ 🧠 ꒱ -** __``Técnica:``__ *{tecnica}/100*\n"
-                    f"**꒰ 🎯 ꒱ -** __``Precisão:``__ *{precisao}/100*\n"
-                    f"**꒰ 🚀 ꒱ -** __``Impulsão:``__ *{impulsao}/100*\n"
-                    f"**꒰ 💨 ꒱ -** __``Fôlego:``__ *{folego}/100*\n"
-                    f"**꒰ 👁️ ꒱ -** __``Leitura:``__ *{leitura}/100*\n\n"
-                    f"> **꒰ ⭐ ꒱ -** __``Pontos p/ Distribuir:``__ *{pontos_distribuir}*\n\n"
+                    "**꒰ 💪 ꒱ -** __``Força:``__ *0/100*\n"
+                    "**꒰ 🏃‍♀️ ꒱ -** __``Velocidade:``__ *0/100*\n"
+                    "**꒰ 🧠 ꒱ -** __``Técnica:``__ *0/100*\n"
+                    "**꒰ 🎯 ꒱ -** __``Precisão:``__ *0/100*\n"
+                    "**꒰ 🚀 ꒱ -** __``Impulsão:``__ *0/100*\n"
+                    "**꒰ 💨 ꒱ -** __``Fôlego:``__ *0/100*\n"
+                    "**꒰ 👁️ ꒱ -** __``Leitura:``__ *0/100*\n\n"
+                    f"> **꒰ ⭐ ꒱ -** __``Pontos p/ Distribuir:``__ *0*\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     f"{obter_texto_botoes()}\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
@@ -107,36 +87,52 @@ class MenuPerfil(discord.ui.View):
             embed.set_image(url="https://i.postimg.cc/DySRLhHF/16498692a6598b014d5829178d68c0c6-(1).jpg")
 
         elif pagina == "exp":
-            # Puxa as maestrias direto do database.json
-            m_corte = jogador.get("maestria_corte", 0)
-            m_saque = jogador.get("maestria_saque", 0)
-            m_bloqueio = jogador.get("maestria_bloqueio", 0)
-            m_rec = jogador.get("maestria_rec", 5)
-            m_rec_saque = jogador.get("maestria_rec_saque", 5)
-            m_lev = jogador.get("maestria_levantamento", 0)
+            exp_total_geral = 0
             
-            # Cálculo do EXP Total simulado
-            exp_total = (m_corte*1000) + (m_saque*1000) + (m_bloqueio*1000) + (m_rec*1000) + (m_rec_saque*1000) + (m_lev*1000)
-
+            def pegar_dado(chave):
+                d = jogador.get(chave, {"nivel": 0, "exp": 0})
+                return d["nivel"], d["exp"]
+                
+            n_corte, e_corte = pegar_dado("maestria_corte")
+            n_saque, e_saque = pegar_dado("maestria_saque")
+            n_bloq, e_bloq = pegar_dado("maestria_bloqueio")
+            n_rec, e_rec = pegar_dado("maestria_rec")
+            n_recs, e_recs = pegar_dado("maestria_rec_saque")
+            n_lev, e_lev = pegar_dado("maestria_levantamento")
+            
+            # Soma o EXP base dos níveis anteriores
+            for n in range(n_corte): exp_total_geral += (n+1)*1000
+            for n in range(n_saque): exp_total_geral += (n+1)*1000
+            for n in range(n_bloq): exp_total_geral += (n+1)*1000
+            for n in range(n_rec): exp_total_geral += (n+1)*1000
+            for n in range(n_recs): exp_total_geral += (n+1)*1000
+            for n in range(n_lev): exp_total_geral += (n+1)*1000
+            
+            exp_total_geral += e_corte + e_saque + e_bloq + e_rec + e_recs + e_lev
+            
+            # Max EXP para o nível atual
+            def exp_max_nivel(nivel):
+                return 1000 + (nivel * 1000)
+                
             embed = discord.Embed(
                 title=f"୨୧꒰📃 ꒱﹕Maestrias de {user.display_name} ୨୧",
                 description=(
                     f"⭑₊˚𖦹﹕ㅤAqui estão todas as maestrias dos fundamentos do personagem de {user.mention} \n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     "⭑₊˚ 📊 ﹕ **Maestrias**\n\n"
-                    f"> **꒰ ✂️ ꒱ -** __``Corte:``__ *Nível {m_corte}*\n"
-                    f"> ⭑₊˚ ୨୧ *{m_corte*1000}/{m_corte*1000}* {criar_barra(1, 1, '🟥')}\n\n"
-                    f"> **꒰ 🏹 ꒱ -** __``Saque:``__ *Nível {m_saque}*\n"
-                    f"> ⭑₊˚ ୨୧ *{m_saque*1000}/{m_saque*1000}* {criar_barra(1, 1, '🟫')}\n\n"
-                    f"> **꒰ 🛡️ ꒱ -** __``Bloqueio:``__ *Nível {m_bloqueio}*\n"
-                    f"> ⭑₊˚ ୨୧ *{m_bloqueio*1000}/{m_bloqueio*1000}* {criar_barra(1, 1, '🟦')}\n\n"
-                    f"> **꒰ 👊 ꒱ -** __``Recepção:``__ *Nível {m_rec}*\n"
-                    f"> ⭑₊˚ ୨୧ *{m_rec*1000}/{m_rec*1000}* {criar_barra(1, 1, '🟨')}\n\n"
-                    f"> **꒰ 🧤 ꒱ -** __``Rec. Saque:``__ *Nível {m_rec_saque}*\n"
-                    f"> ⭑₊˚ ୨୧ *{m_rec_saque*1000}/{m_rec_saque*1000}* {criar_barra(1, 1, '🟪')}\n\n"
-                    f"> **꒰ 👐 ꒱ -** __``Levantamento:``__ *Nível {m_lev}*\n"
-                    f"> ⭑₊˚ ୨୧ *{m_lev*1000}/{m_lev*1000}* {criar_barra(1, 1, '🟩')}\n\n"
-                    f"> **꒰ 📊 ꒱ -** __``EXP Total:``__ *{exp_total}*\n\n"
+                    f"> **꒰ ✂️ ꒱ -** __``Corte:``__ *Nível {n_corte}*\n"
+                    f"> ⭑₊˚ ୨୧ *{e_corte}/{exp_max_nivel(n_corte)}* {criar_barra(e_corte, exp_max_nivel(n_corte), '🟥')}\n\n"
+                    f"> **꒰ 🏹 ꒱ -** __``Saque:``__ *Nível {n_saque}*\n"
+                    f"> ⭑₊˚ ୨୧ *{e_saque}/{exp_max_nivel(n_saque)}* {criar_barra(e_saque, exp_max_nivel(n_saque), '🟫')}\n\n"
+                    f"> **꒰ 🛡️ ꒱ -** __``Bloqueio:``__ *Nível {n_bloq}*\n"
+                    f"> ⭑₊˚ ୨୧ *{e_bloq}/{exp_max_nivel(n_bloq)}* {criar_barra(e_bloq, exp_max_nivel(n_bloq), '🟦')}\n\n"
+                    f"> **꒰ 👊 ꒱ -** __``Recepção:``__ *Nível {n_rec}*\n"
+                    f"> ⭑₊˚ ୨୧ *{e_rec}/{exp_max_nivel(n_rec)}* {criar_barra(e_rec, exp_max_nivel(n_rec), '🟨')}\n\n"
+                    f"> **꒰ 🧤 ꒱ -** __``Rec. Saque:``__ *Nível {n_recs}*\n"
+                    f"> ⭑₊˚ ୨୧ *{e_recs}/{exp_max_nivel(n_recs)}* {criar_barra(e_recs, exp_max_nivel(n_recs), '🟪')}\n\n"
+                    f"> **꒰ 👐 ꒱ -** __``Levantamento:``__ *Nível {n_lev}*\n"
+                    f"> ⭑₊˚ ୨୧ *{e_lev}/{exp_max_nivel(n_lev)}* {criar_barra(e_lev, exp_max_nivel(n_lev), '🟩')}\n\n"
+                    f"> **꒰ 📊 ꒱ -** __``EXP Total:``__ *{exp_total_geral}*\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     f"{obter_texto_botoes()}\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"

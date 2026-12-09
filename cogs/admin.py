@@ -27,13 +27,12 @@ class Admin(commands.Cog):
             await ctx.send("❌ Fundamento inválido. Escolha: saque, corte, bloqueio, rec, rec_saque ou levantamento.", delete_after=10)
             return
         
-        atualizar_jogador(ctx.author.id, FUNDAMENTOS_VALIDOS[fundamento], nivel)
+        atualizar_jogador(ctx.author.id, FUNDAMENTOS_VALIDOS[fundamento], nivel, exp=0)
         
-        # Lógica corrigida para calcular o dado exato
         if fundamento == "saque":
-            dado_base = 10 + (nivel // 2) # Nvl 10 -> d15
+            dado_base = 10 + (nivel // 2)
         else:
-            dado_base = 10 + (nivel * 3)  # Nvl 10 -> d40
+            dado_base = 10 + (nivel * 3)
         
         embed = discord.Embed(
             title="⭑₊˚꒰ 🛠️ ꒱﹕ Maestria Atualizada!",
