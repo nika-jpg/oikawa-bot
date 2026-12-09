@@ -25,9 +25,28 @@ class MenuPerfil(discord.ui.View):
         self.pagina_atual = "home"
 
     def obter_embed(self, pagina, user):
-        # Aqui você pode puxar os dados reais do database.py
-        # jogador = obter_jogador(self.user_id)
+        jogador = obter_jogador(self.user_id)
         
+        # Valores padrão (caso o JSON não tenha os campos de ficha/atributos ainda)
+        nome_rp = "Desconhecido"
+        genero = "Desconhecido"
+        idade = "Desconhecida"
+        pref = "Desconhecida"
+        altura = "Desconhecida"
+        escola = "Desconhecida"
+        posicao = "Desconhecida"
+        estilo = "Desconhecido"
+        mao = "Desconhecida"
+        
+        forca = 0
+        velocidade = 0
+        tecnica = 0
+        precisao = 0
+        impulsao = 0
+        folego = 0
+        leitura = 0
+        pontos_distribuir = 0
+
         if pagina == "home":
             embed = discord.Embed(
                 title=f"⭑₊˚꒰✍️꒱﹕Perfil de {user.display_name} ୨୧",
@@ -48,15 +67,15 @@ class MenuPerfil(discord.ui.View):
                     f"⭑₊˚𖦹﹕ㅤInformações do personagem de {user.mention} \n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     "⭑₊˚ 📰   ﹕ **Informações**\n\n"
-                    "**꒰ 🖋️ ꒱ -** __``Nome:``__ *Nika.*\n"
-                    "**꒰ ✍️ ꒱ -** __``Gênero:``__ *Masculino.*\n"
-                    "**꒰ 🎂 ꒱ -** __``Idade:``__ *16 anos.*\n"
-                    "**꒰ 💖 ꒱ -** __``Preferência:``__ *Feminino.*\n"
-                    "**꒰ 📏 ꒱ -** __``Altura:``__ *1.98 metros.*\n"
-                    "**꒰ 🏫 ꒱ -** __``Escola:``__ *Date Tech.*\n"
-                    "**꒰ 📍 ꒱ -** __``Posição:``__ *Central.*\n"
-                    "**꒰ 🌟 ꒱ -** __``Estilo:``__ *Muralha de ferro.*\n"
-                    "**꒰ ✋ ꒱ -** __``Mão:``__ *Esquerda.*\n\n"
+                    f"**꒰ 🖋️ ꒱ -** __``Nome:``__ *{nome_rp}*\n"
+                    f"**꒰ ✍️ ꒱ -** __``Gênero:``__ *{genero}*\n"
+                    f"**꒰ 🎂 ꒱ -** __``Idade:``__ *{idade}*\n"
+                    f"**꒰ 💖 ꒱ -** __``Preferência:``__ *{pref}*\n"
+                    f"**꒰ 📏 ꒱ -** __``Altura:``__ *{altura}*\n"
+                    f"**꒰ 🏫 ꒱ -** __``Escola:``__ *{escola}*\n"
+                    f"**꒰ 📍 ꒱ -** __``Posição:``__ *{posicao}*\n"
+                    f"**꒰ 🌟 ꒱ -** __``Estilo:``__ *{estilo}*\n"
+                    f"**꒰ ✋ ꒱ -** __``Mão:``__ *{mao}*\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     f"{obter_texto_botoes()}\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
@@ -71,15 +90,14 @@ class MenuPerfil(discord.ui.View):
                     f"⭑₊˚𖦹﹕ㅤAqui estão todos os atributos do personagem de {user.mention} \n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     "⭑₊˚ 📊 ﹕ **Atributos**\n\n"
-                    "**꒰ 💪 ꒱ -** __``Força:``__ *100/100.*\n"
-                    "**꒰ 🏃‍♀️ ꒱ -** __``Velocidade:``__ *100/100.*\n"
-                    "**꒰ 🧠 ꒱ -** __``Técnica:``__ *0/100.*\n"
-                    "**꒰ 🎯 ꒱ -** __``Precisão:``__ *0/100.*\n"
-                    "**꒰ 🚀 ꒱ -** __``Impulsão:``__ *100/100.*\n"
-                    "**꒰ 💨 ꒱ -** __``Fôlego:``__ *0/100.*\n"
-                    "**꒰ 👁️ ꒱ -** __``Leitura:``__ *0/100.*\n\n"
-                    "> **꒰ 📊 ꒱ -** __``Total:``__ *1524*\n"
-                    "> **꒰ ⭐ ꒱ -** __``Pontos p/ Distribuir:``__ *300*\n\n"
+                    f"**꒰ 💪 ꒱ -** __``Força:``__ *{forca}/100*\n"
+                    f"**꒰ 🏃‍♀️ ꒱ -** __``Velocidade:``__ *{velocidade}/100*\n"
+                    f"**꒰ 🧠 ꒱ -** __``Técnica:``__ *{tecnica}/100*\n"
+                    f"**꒰ 🎯 ꒱ -** __``Precisão:``__ *{precisao}/100*\n"
+                    f"**꒰ 🚀 ꒱ -** __``Impulsão:``__ *{impulsao}/100*\n"
+                    f"**꒰ 💨 ꒱ -** __``Fôlego:``__ *{folego}/100*\n"
+                    f"**꒰ 👁️ ꒱ -** __``Leitura:``__ *{leitura}/100*\n\n"
+                    f"> **꒰ ⭐ ꒱ -** __``Pontos p/ Distribuir:``__ *{pontos_distribuir}*\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     f"{obter_texto_botoes()}\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
@@ -88,18 +106,16 @@ class MenuPerfil(discord.ui.View):
             )
             embed.set_image(url="https://i.postimg.cc/DySRLhHF/16498692a6598b014d5829178d68c0c6-(1).jpg")
 
-         elif pagina == "exp":
-            jogador = obter_jogador(self.user_id)
-            
-            # Puxa as maestrias do banco de dados
+        elif pagina == "exp":
+            # Puxa as maestrias direto do database.json
             m_corte = jogador.get("maestria_corte", 0)
             m_saque = jogador.get("maestria_saque", 0)
             m_bloqueio = jogador.get("maestria_bloqueio", 0)
-            m_rec = jogador.get("maestria_rec", 0)
-            m_rec_saque = jogador.get("maestria_rec_saque", 0)
+            m_rec = jogador.get("maestria_rec", 5)
+            m_rec_saque = jogador.get("maestria_rec_saque", 5)
             m_lev = jogador.get("maestria_levantamento", 0)
             
-            # Cálculo do EXP total (exemplo simplificado para o seu caso)
+            # Cálculo do EXP Total simulado
             exp_total = (m_corte*1000) + (m_saque*1000) + (m_bloqueio*1000) + (m_rec*1000) + (m_rec_saque*1000) + (m_lev*1000)
 
             embed = discord.Embed(
