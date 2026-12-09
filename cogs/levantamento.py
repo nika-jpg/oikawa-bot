@@ -5,6 +5,7 @@ from database import obter_jogador
 from utils import COR_TIMEOUT, gerenciar_timer
 
 GIF_TIMEOUT_LEV = "https://i.postimg.cc/PJ2gB5K1/htyejpa-ZQke-U-ezgif-com-video-to-gif-converter.gif"
+
 IMAGENS_PAINEIS = {
     "tecnica": "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcHFkNTl4NHYxZjJubzlvOW5nYmI1OHF4OHczaW1wbWxnejRwOHF2bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/KY2bvpCeeidj7rU9FT/giphy.gif",
     "arco": "https://i.postimg.cc/BQ5qqbDZ/ezgif-com-video-to-gif-converter-(7).gif",
@@ -42,10 +43,9 @@ def calcular_qualidade(dado_puro, maestria, tecnica, tempo, buff_extra=0):
     dado_base = 10 + (maestria * 3)
     valor_final = dado_puro + (maestria * 2) + buff_extra
     
-    if tecnica == "manchete" and tempo in ["first", "high", "minus"]: 
-        return "isolamento", valor_final
-    if tecnica == "toque" and tempo in ["high", "minus"]: 
-        return "isolamento", valor_final
+    # Bloqueios estruturais de técnica
+    if tecnica == "manchete" and tempo in ["first", "high", "minus"]: return "isolamento", valor_final
+    if tecnica == "toque" and tempo in ["high", "minus"]: return "isolamento", valor_final
     
     req = {
         "third": {"r": 10, "n": 17, "b": 25, "p": 35},
@@ -61,17 +61,22 @@ def calcular_qualidade(dado_puro, maestria, tecnica, tempo, buff_extra=0):
     elif valor_final < req["p"]: qual = "boa"
     else: qual = "perfeita"
     
+    # Regras do Salto
     if tecnica == "salto":
         if tempo in ["third", "second"]:
             valor_final = int(valor_final * 0.85)
             if qual == "perfeita": qual = "boa"
             elif qual == "boa": qual = "normal"
             elif qual == "normal": qual = "ruim"
-        elif tempo == "high" and qual in ["boa", "perfeita"]: qual = "normal"
-        elif tempo == "minus" and qual in ["normal", "boa", "perfeita"]: qual = "ruim"
+        elif tempo == "high" and qual in ["boa", "perfeita"]: 
+            qual = "normal"
+        elif tempo == "minus" and qual in ["normal", "boa", "perfeita"]: 
+            qual = "ruim"
         
     return qual, valor_final
 
+
+# --- PAINEL SIMPLES ---
 
 class PainelSimplesTecnica(discord.ui.View):
     def __init__(self, channel_id, autor_id):
@@ -104,7 +109,13 @@ class PainelSimplesTecnica(discord.ui.View):
     async def ir(self, interaction, tecnica):
         embed = discord.Embed(
             title="⭑₊˚꒰ 🙌 ꒱﹕ Você se prepara para levantar!",
-            description=f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, escolha o tempo (Simples).\n\n**꒰ ⚡ ꒱ -** __``First:``__ *Rápido.*\n**꒰ ⚖️ ꒱ -** __``Second:``__ *Equilibrado.*\n**꒰ 🐢 ꒱ -** __``Third:``__ *Lento.*",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola está em seus braços, mas você não quer arriscar uma jogada complexa. Escolha o tempo do seu levantamento simples. Você tem 10 segundos.\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "**꒰ ⚡ ꒱ -** __``First:``__ *Um levantamento rápido, que exige reflexos do atacante, mas não chega a ser um Minus.*\n"
+                "**꒰ ⚖️ ꒱ -** __``Second:``__ *O equilíbrio perfeito. A bola sobe e desce em uma parábola segura.*\n"
+                "**꒰ 🐢 ꒱ -** __``Third:``__ *A bola vai lá em cima. É lento e previsível, mas seguro.*"
+            ),
             color=discord.Color.blue()
         )
         v = PainelSimplesTempo(self.channel_id, self.autor_id, tecnica)
@@ -154,11 +165,17 @@ class PainelSimplesTempo(discord.ui.View):
         cor = discord.Color.dark_red() if qual in ["isolamento", "ruim"] else discord.Color.light_grey() if qual == "normal" else discord.Color.green()
         janela = {"first": 10, "second": 15, "third": 20}[tempo]
         
+        mapa_tempos = {"first": "Primeiro tempo", "second": "Segundo tempo", "third": "Terceiro tempo"}
+        nome_tempo = mapa_tempos[tempo]
+        
         if qual == "isolamento":
-            desc = f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, o levantamento saiu descontrolado e foi para fora! O ponto é do adversário."
+            desc = f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você tentou um {nome_tempo} simples, mas o controle falhou. A bola foi para fora! O ponto é do adversário."
             match["rally"] = False
         else:
-            desc = f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, o levantamento simples foi **{qual}**. O atacante tem ``{janela}s`` totais para cortar (sem bônus de timing)."
+            desc = (
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você levantou de forma simples usando a técnica **{self.tecnica}** no **{nome_tempo}**. "
+                f"O levantamento saiu **{qual}**. Por ser uma jogada simples, o bloqueio já está preparado. O atacante tem ``{janela} segundos`` para cortar."
+            )
             match["timing_corte"][interaction.user.id] = {
                 "timestamp": time.time(),
                 "janela_ideal": janela,
@@ -169,7 +186,7 @@ class PainelSimplesTempo(discord.ui.View):
             }
             
         embed = discord.Embed(
-            title=f"⭑₊˚꒰ 🙌 ꒱﹕ Você levantou por {self.tecnica.capitalize()} no {tempo.capitalize()}!",
+            title=f"⭑₊˚꒰ 🙌 ꒱﹕ Você levantou por {self.tecnica.capitalize()} no {nome_tempo}!",
             description=(
                 f"{desc}\n\n"
                 "•◦✦───•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•───✦◦•\n\n"
@@ -183,6 +200,8 @@ class PainelSimplesTempo(discord.ui.View):
         )
         await interaction.response.edit_message(embed=embed, view=None)
 
+
+# --- PAINEL COMPLEXO ---
 
 class PainelTecnica(discord.ui.View):
     def __init__(self, channel_id, autor_id):
@@ -215,7 +234,14 @@ class PainelTecnica(discord.ui.View):
     async def ir(self, interaction, tecnica):
         embed = discord.Embed(
             title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, qual será o arco? (10s)\n\n**꒰ 📉 ꒱ -** __``Rasa:``__ *Arco reto.*\n**꒰ 〰️ ꒱ -** __``Baixa:``__ *Subida curta.*\n**꒰ ⤴️ ꒱ -** __``Média:``__ *Trajetória mediana.*\n**꒰ 🌤️ ꒱ -** __``Alta:``__ *Bola para cima.*",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola está na sua mão e o bloqueio se prepara. Para onde você vai direcionar o seu arco? Você tem ``10 segundos``.\n\n"
+                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                "**꒰ 📉 ꒱ -** __``Rasa:``__ *Um arco quase reto, com ganho vertical quase nulo. Ideal para fugir do bloqueio com rapidez.*\n"
+                "**꒰ 〰️ ꒱ -** __``Baixa:``__ *Uma subida curta e direta, mantendo a essência da bola rápida.*\n"
+                "**꒰ ⤴️ ꒱ -** __``Média:``__ *O meio-termo perfeito. A bola viaja equilibrada, dando controle ao atacante.*\n"
+                "**꒰ 🌤️ ꒱ -** __``Alta:``__ *Manda a bola pro céu! Dá tempo do bloqueio tomar um café antes de pular.*"
+            ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["arco"])
         v = PainelArco(tecnica, self.channel_id, self.autor_id)
@@ -258,7 +284,14 @@ class PainelArco(discord.ui.View):
     async def ir(self, interaction, arco):
         embed = discord.Embed(
             title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, qual a força? (10s)\n\n**꒰ 🍃 ꒱ -** __``Suave:``__ *Toque leve.*\n**꒰ 🛡️ ꒱ -** __``Firme:``__ *Força exata.*\n**꒰ 💨 ꒱ -** __``Rápida:``__ *Aceleração forte.*\n**꒰ 💥 ꒱ -** __``Explosiva:``__ *Toda a força.*",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a trajetória já foi definida. Mas com qual força você vai soltar esse toque? ``10 segundos``.\n\n"
+                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                "**꒰ 🍃 ꒱ -** __``Suave:``__ *Um toque com carinho. A bola sai macia, exigindo mais controle de quem vai atacar.*\n"
+                "**꒰ 🛡️ ꒱ -** __``Firme:``__ *Força exata. A bola não fica maluca e chega redondinha no atacante.*\n"
+                "**꒰ 💨 ꒱ -** __``Rápida:``__ *Aceleração forte. Você pressiona a saída para ferrar com o bloqueio.*\n"
+                "**꒰ 💥 ꒱ -** __``Explosiva:``__ *Você mete um louco e chuta o balde. Toda a força na bola — cuidado para não errar.*"
+            ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["forca"])
         v = PainelForca(self.tecnica, arco, self.channel_id, self.autor_id)
@@ -301,7 +334,14 @@ class PainelForca(discord.ui.View):
     async def ir(self, interaction, forca):
         embed = discord.Embed(
             title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, qual a zona? (10s)\n\n**꒰ ⬅️ ꒱ -** __``Entrada:``__ *Ponta esquerda.*\n**꒰ ⬆️ ꒱ -** __``Meio:``__ *Meio da rede.*\n**꒰ 🌀 ꒱ -** __``Fundo:``__ *Atrás da linha.*\n**꒰ ➡️ ꒱ -** __``Saída:``__ *Ponta direita.*",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você solta a bola, mas para onde ela vai? Escolha a zona da quadra! ``10 segundos``.\n\n"
+                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                "**꒰ ⬅️ ꒱ -** __``Entrada:``__ *A bola vai lá pra ponta esquerda. Esperando o atacante de entrada destruir.*\n"
+                "**꒰ ⬆️ ꒱ -** __``Meio:``__ *Bola no fogo cruzado. O atacante de meio vai ter que ser rápido.*\n"
+                "**꒰ 🌀 ꒱ -** __``Fundo:``__ *Uma bola de fundo para confundir o bloqueio e a defesa.*\n"
+                "**꒰ ➡️ ꒱ -** __``Saída:``__ *A bola vai lá na ponta direita, onde a força bruta resolve tudo.*"
+            ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["zona"])
         v = PainelZona(self.tecnica, forca, self.channel_id, self.autor_id)
@@ -344,7 +384,12 @@ class PainelZona(discord.ui.View):
     async def ir(self, interaction, zona):
         embed = discord.Embed(
             title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, qual a profundidade? (10s)\n\n**꒰ 🧲 ꒱ -** __``Colada:``__ *Perto da rede (risco).*\n**꒰ 🛡️ ꒱ -** __``Afastada:``__ *Longe da rede.*",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola está indo na direção certa. O quão perto ou longe da rede ela vai parar? ``10 segundos``.\n\n"
+                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                "**꒰ 🧲 ꒱ -** __``Colada:``__ *Bem colada na rede. É arriscado, mas se o atacante acertar, o kill block é certo. O bloqueio ganha +1.*\n"
+                "**꒰ 🛡️ ꒱ -** __``Afastada:``__ *Um pouco mais afastada. Dá espaço para o atacante respirar e ver o bloqueio.*"
+            ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["profundidade"])
         v = PainelProfundidade(self.tecnica, self.forca, zona, self.channel_id, self.autor_id)
@@ -379,7 +424,13 @@ class PainelProfundidade(discord.ui.View):
     async def ir(self, interaction, prof):
         embed = discord.Embed(
             title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, qual o ritmo? (10s)\n\n**꒰ ⚡ ꒱ -** __``Apressada:``__ *Acelera a jogada.*\n**꒰ ⚖️ ꒱ -** __``Neutra:``__ *Ritmo padrão.*\n**꒰ 🐢 ꒱ -** __``Atrasada:``__ *Segura o tempo.*",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, o levantamento está quase no ponto. Qual ritmo você vai ditar para o seu atacante? ``10 segundos``.\n\n"
+                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                "**꒰ ⚡ ꒱ -** __``Apressada:``__ *Você acelera o ritmo. O atacante tem que voar na bola. Levantamentos rápidos não aceitam isso.*\n"
+                "**꒰ ⚖️ ꒱ -** __``Neutra:``__ *O ritmo padrão. O tempo exato definido pela jogada.*\n"
+                "**꒰ 🐢 ꒱ -** __``Atrasada:``__ *Você segura a bola no ar. O atacante tem mais tempo, mas o bloqueio também.*"
+            ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["ritmo"])
         v = PainelRitmo(self.tecnica, self.forca, self.zona, prof, self.channel_id, self.autor_id)
@@ -434,33 +485,65 @@ class PainelRitmo(discord.ui.View):
         
         qual, val_final = calcular_qualidade(dado_puro, maestria, self.tecnica, tempo, buff_cb)
         
+        mapa_tempos = {"minus": "Minus", "first": "Primeiro tempo", "second": "Segundo tempo", "third": "Terceiro tempo", "high": "High"}
+        nome_tempo = mapa_tempos.get(tempo, "Segundo tempo")
+
+        cor = discord.Color.light_grey()
+
         if qual == "isolamento":
-            desc = f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, o levantamento foi isolado! A bola foi para fora por falta de controle ou restrição da técnica."
+            desc = (
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você tentou um **{nome_tempo}** usando a técnica **{self.tecnica}**, "
+                f"mas a jogada deu muito errado. O seu controle não foi suficiente para segurar a bola. O levantamento foi **isolado** e o ponto é do adversário."
+            )
             match["rally"] = False
             cor = discord.Color.dark_red()
-            janela_ideal = 0
         else:
+            texto_qualidade = ""
+            if qual == "ruim":
+                texto_qualidade = "O levantamento saiu **ruim**. A jogada foi lida pelo bloqueio e o atacante vai ter que se virar."
+                cor = discord.Color.dark_red()
+            elif qual == "normal":
+                texto_qualidade = "O levantamento foi **normal**. É uma jogada segura, mas o bloqueio consegue acompanhar a trajetória."
+                cor = discord.Color.light_grey()
+            elif qual == "boa":
+                texto_qualidade = "O levantamento foi **boa**! A jogada funcionou perfeitamente e o atacante tem a faca e o queijo na mão."
+                cor = discord.Color.green()
+            else:
+                texto_qualidade = "O levantamento foi **PERFEITA**! A bola caiu na mão do atacante, o bloqueio tá totalmente perdido!"
+                cor = discord.Color.gold()
+
+            texto_prof = ""
+            if self.prof == "colada":
+                texto_prof = " A bola foi colada na rede, então o bloqueio consegue acompanhar o corte e ganha **+1**."
+            elif self.prof == "afastada":
+                texto_prof = " A bola foi afastada da rede, dando mais espaço para o atacante respirar."
+
+            texto_ritmo = ""
+            if ritmo == "apressada":
+                texto_ritmo = " O ritmo apressado pressiona o bloqueio, mas o atacante tem que ser ligeiro."
+            elif ritmo == "atrasada":
+                texto_ritmo = " O ritmo atrasado deu tempo pro atacante ver o bloqueio, mas o bloqueio também já tá esperando."
+
             janela_ideal = {"minus": 2, "first": 10, "second": 15, "third": 20, "high": 5}[tempo]
             if ritmo == "apressada": janela_ideal = max(2, janela_ideal - 3)
             elif ritmo == "atrasada": janela_ideal += 3
             
-            efeito = "neutro"
-            if self.prof == "colada": efeito = "+1 no bloqueio (arriscado)"
-            elif tempo == "third": efeito = "-1 no bloqueio (lento)"
-            
-            desc = f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você montou um **{tempo.capitalize()} {qual}** com {efeito}. O atacante tem a janela de ``{janela_ideal}s`` para cortar."
+            desc = (
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você montou um **{nome_tempo}**. "
+                f"{texto_qualidade}{texto_prof}{texto_ritmo} O atacante tem a janela de ``{janela_ideal} segundos`` para usar o ``d!c``."
+            )
+
             match["timing_corte"][interaction.user.id] = {
                 "timestamp": time.time(),
                 "janela_ideal": janela_ideal,
                 "qualidade": qual,
                 "tempo_reacao": f"{janela_ideal}s",
-                "buff_bloqueio": 0,
-                "combo": tempo.capitalize()
+                "buff_bloqueio": 1 if self.prof == "colada" else 0,
+                "combo": nome_tempo
             }
-            cor = discord.Color.green() if qual in ["boa", "perfeita"] else discord.Color.light_grey()
-            
+
         embed = discord.Embed(
-            title=f"⭑₊˚꒰ 🙌 ꒱﹕ Você levantou por {self.tecnica.capitalize()} no {tempo.capitalize()}!",
+            title=f"⭑₊˚꒰ 🙌 ꒱﹕ Você levantou por {self.tecnica.capitalize()} no {nome_tempo}!",
             description=(
                 f"{desc}\n\n"
                 "•◦✦───•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•───✦◦•\n\n"
@@ -534,9 +617,10 @@ class Levantamento(commands.Cog):
         embed = discord.Embed(
             title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, escolha o tipo de levantamento.\n\n"
-                "**꒰ 🥴 ꒱ -** __``Simples:``__ *Sem painéis, qualidade travada em normal, sem bônus de timing.*\n"
-                "**꒰ 🤓 ꒱ -** __``Complexo:``__ *Libera os painéis para buscar qualidades altas e timing.*"
+                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, a bola vem em sua direção. Você pode tentar uma jogada segura ou arriscar tudo em um levantamento complexo. O que vai ser?\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "**꒰ 🥴 ꒱ -** __``Simples:``__ *Sem painéis, qualidade travada no normal, sem bônus de timing. O básico que funciona.*\n"
+                "**꒰ 🤓 ꒱ -** __``Complexo:``__ *Libera os painéis para buscar qualidades altas e timing. Para quem quer dominar a quadra.*"
             ),
             color=discord.Color.blue()
         )
