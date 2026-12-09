@@ -19,7 +19,9 @@ def obter_jogador(user_id):
         "maestria_rec": 5,
         "maestria_rec_saque": 5,
         "maestria_levantamento": 5,
-        "maestria_saque": 5
+        "maestria_saque": 5,
+        "maestria_corte": 5,
+        "maestria_bloqueio": 5
     })
 
 def atualizar_jogador(user_id, chave, valor):
@@ -30,7 +32,9 @@ def atualizar_jogador(user_id, chave, valor):
             "maestria_rec": 5,
             "maestria_rec_saque": 5,
             "maestria_levantamento": 5,
-            "maestria_saque": 5
+            "maestria_saque": 5,
+            "maestria_corte": 5,
+            "maestria_bloqueio": 5
         }
     dados[uid][chave] = valor
     salvar_dados(dados)

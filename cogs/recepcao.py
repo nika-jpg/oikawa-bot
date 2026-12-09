@@ -1,10 +1,8 @@
 import discord
 from discord.ext import commands
-import random
-import asyncio
+import random, asyncio, estado
 from database import obter_jogador
-import estado
-from utils import COR_TIMEOUT, gerenciar_timer
+from utils import COR_TIMEOUT, COR_CB, gerenciar_timer
 
 IMAGENS_REC = {
     "manchete": {
@@ -23,83 +21,71 @@ IMAGENS_REC = {
     }
 }
 
-COR_CB_AZUL = discord.Color.from_rgb(150, 206, 235)
+GIF_PASSAR_CB = "https://i.postimg.cc/dQb8F8NY/ezgif-com-video-to-gif-converter-(18).gif"
+GIF_TIMEOUT_REC = "https://i.postimg.cc/fyDsGFsN/YTSave-to-You-Tube-Media-F7Dor-a-Xsg-Haikyu-S4Ep6-HD-clip-Nishinoya-your-in-the-way-001-720p1-ezgif.gif"
+GIF_REC_IMG = "https://i.postimg.cc/mhDc7CGb/rec.jpg"
 
 async def timer_levantamento(channel, match, token):
     tempo = match.get("janela_levantamento", 10)
     await asyncio.sleep(tempo + 1.5)
-    if match.get("levantamento_token") != token: return
-    if not match["rally"]: return
-
+    if match.get("levantamento_token") != token or not match["rally"]:
+        return
     match["rally"] = False
     match["chance_ball"] = True
-    token_cb = f"cb-{asyncio.get_event_loop().time()}"
-    match["cb_token"] = token_cb
-
+    match["cb_token"] = f"cb-{asyncio.get_event_loop().time()}"
+    
     embed_cb = discord.Embed(
         title="⭑₊˚꒰ 🏐 ꒱﹕ Você recebeu a bola mas ninguém quis levantar!",
         description=(
             "⭑₊˚𖦹﹕ㅤA bola foi recebida com sucesso mas parece que ninguém teve a coragem de levantar, mas ainda não é ponto do adversario! Vocês ainda podem manter a bola viva passando cb com ``d!r``\n\n"
             "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-            "꒰ 💬 ꒱ - Observação: Use ``d!r`` em até 10 segundos para passar a bola!"
+            "꒰ 💬 ꒱ - **Observação:** Use ``d!r`` em até 10 segundos para passar a bola!"
         ),
-        color=COR_CB_AZUL
+        color=COR_CB
     )
-    try: await channel.send(embed=embed_cb)
-    except: return
-
-    if match.get("timer_cb"):
-        match["timer_cb"].cancel()
-    match["timer_cb"] = asyncio.create_task(timer_cb(channel, match, token_cb))
+    await channel.send(embed=embed_cb)
+    match["timer_cb"] = asyncio.create_task(timer_cb(channel, match, match["cb_token"]))
 
 async def timer_cb(channel, match, token):
     await asyncio.sleep(10 + 1.5)
-    if match.get("cb_token") != token: return
-    if not match["chance_ball"]: return
-
+    if match.get("cb_token") != token or not match["chance_ball"]:
+        return
     match["chance_ball"] = False
     match["cb_token"] = None
-
-    embed_ponto = discord.Embed(
+    embed = discord.Embed(
         title="⭑₊˚꒰ 🏐 ꒱﹕ Ponto por chance ball!",
         description=(
             "⭑₊˚𖦹﹕ㅤEu sinceramente nem sei como isso acontece mas o seu time acabou de tomar um ponto por não passar a bola para o outro lado a tempo!\n\n"
-            "꒰ 💬 ꒱ - Observação: Ponto direto do time adversário."
+            "꒰ 💬 ꒱ - **Observação:** Ponto direto do time adversário."
         ),
         color=COR_TIMEOUT
     )
-    try: await channel.send(embed=embed_ponto)
-    except: pass
+    await channel.send(embed=embed)
 
 async def timer_cb_receber(channel, match, token):
     await asyncio.sleep(20 + 1.5)
-    if match.get("cb_receber_token") != token: return
-    if not match["chance_ball_receber"]: return
-
+    if match.get("cb_receber_token") != token or not match["chance_ball_receber"]:
+        return
     match["chance_ball_receber"] = False
     match["cb_receber_token"] = None
-
-    embed_timeout = discord.Embed(
-        title="⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!",
+    embed = discord.Embed(
+        title="⭑₊˚꒰ 🏐 ꒱﹕ Você pensou demais!",
         description=(
-            "⭑₊˚𖦹﹕ㅤEnquanto o saque vinha na sua direção, você estava apreciando a vida e pensando no futuro, fazendo tudo menos prestar atenção na bola e ela acaba acertando sua cara!\n\n"
-            "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
+            "⭑₊˚𖦹﹕ㅤVocê se prepara para a recepção enquanto o saque vai na sua direção mas você simplesmente não escolhe a técnica da sua recepção e a bola so passa reto de você.\n\n"
+            "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+            "꒰ 💬 ꒱ - **Observação:** Ponto do time adversário"
         ),
         color=COR_TIMEOUT
-    )
-    try: await channel.send(embed=embed_timeout)
-    except: pass
-
+    ).set_image(url=GIF_TIMEOUT_REC)
+    await channel.send(embed=embed)
 
 class BotoesTecnica(discord.ui.View):
-    def __init__(self, valor_saque, tempo, qualidade_saque, channel_id, is_cb=False, jogador_id=None):
+    def __init__(self, valor_saque, tempo, channel_id, is_cb=False):
         super().__init__(timeout=None)
         self.valor_saque = valor_saque
-        self.qualidade_saque = qualidade_saque
+        self.tempo = tempo
         self.channel_id = channel_id
         self.is_cb = is_cb
-        self.jogador_id = jogador_id
-        self.tempo = tempo
         self._encerrada = False
         self.task_timer = None
         self.mensagem_original = None
@@ -107,16 +93,14 @@ class BotoesTecnica(discord.ui.View):
     async def iniciar(self, mensagem):
         self.mensagem_original = mensagem
         embed_timeout = discord.Embed(
-            title="⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!",
+            title="⭑₊˚꒰ 🏐 ꒱﹕ Você pensou demais!",
             description=(
-                "⭑₊˚𖦹﹕ㅤEnquanto o saque vinha na sua direção, você estava apreciando a vida e pensando no futuro, fazendo tudo menos prestar atenção na bola e ela acaba acertando sua cara!\n\n"
-                "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
+                "⭑₊˚𖦹﹕ㅤVocê se prepara para a recepção enquanto o saque vai na sua direção mas você simplesmente não escolhe a técnica da sua recepção e a bola so passa reto de você.\n\n"
+                "꒰ 💬 ꒱ - **Observação:** Ponto do time adversário"
             ),
             color=COR_TIMEOUT
-        )
-        self.task_timer = asyncio.create_task(
-            gerenciar_timer(self, mensagem, embed_timeout, self.tempo + 1.5)
-        )
+        ).set_image(url=GIF_TIMEOUT_REC)
+        self.task_timer = asyncio.create_task(gerenciar_timer(self, mensagem, embed_timeout, self.tempo + 1.5))
 
     def encerrar(self):
         self._encerrada = True
@@ -152,11 +136,11 @@ class BotoesTecnica(discord.ui.View):
         if tecnica == "manchete":
             buff = int((maestria_rec * 0.4) + (maestria_rec_saque * 0.6))
             titulo = "⭑₊˚꒰ 🖐️ ꒱﹕ Você recepcionou por manchete!"
-            texto_tecnica = "utilizando uma mescla das duas técnicas (40% rec normal + 60% rec de saque)"
+            texto_tecnica = "usando a mescla das duas técnicas (40% rec + 60% saque)"
         else:
             buff = int(maestria_rec_saque)
             titulo = "⭑₊˚꒰ 🙌 ꒱﹕ Você recepcionou por cima!"
-            texto_tecnica = "utilizando todo seu conhecimento em recepção de saque pura"
+            texto_tecnica = "usando seu conhecimento puro em recepção de saque"
 
         dado_puro = random.randint(1, 10)
         valor_final = dado_puro + buff
@@ -171,25 +155,22 @@ class BotoesTecnica(discord.ui.View):
             qualidade_rec = "perfeita"; tempo_levantamento = 20; cor = discord.Color.gold()
 
         if valor_final < self.valor_saque:
-            qualidade_final = "ace"
             cor = discord.Color.from_rgb(0, 0, 0)
-            texto_principal = (
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola passou! O saque foi um ACE e o ponto é do adversário. "
-                f"Você optou por receber por {tecnica.replace('_', ' ')}, {texto_tecnica}.\n\n"
+            desc = (
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola passou! O saque foi um ACE e o ponto é do adversário. Você optou por {tecnica.replace('_', ' ')}, {texto_tecnica}.\n\n"
                 "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ Dados\n\n"
-                f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
-                f"꒰ 🌟 ꒱ - Buffs: {buff}\n"
-                f"꒰ 🎲 ꒱ - Dado tentado: 1d10+{buff}\n"
-                f"꒰ 🍀 ꒱ - Valor final: {valor_final}\n"
-                f"꒰ 💬 ꒱ - Observação: O saque venceu a recepção (saque: {self.valor_saque})."
+                "**__⭑₊˚ 🎲﹕ Dados__**\n\n"
+                f"**꒰ 🎰 ꒱ -** __``Puro:``__ *{dado_puro}*\n"
+                f"**꒰ 🌟 ꒱ -** __``Buffs:``__ *{buff}*\n"
+                f"**꒰ 🎲 ꒱ -** __``Dado tentado:``__ *1d10+{buff}*\n"
+                f"**꒰ 🍀 ꒱ -** __``Valor final:``__ *{valor_final}*\n"
+                f"**꒰ 💬 ꒱ -** __``Obs:``__ *O saque venceu a recepção.*"
             )
             match["rally"] = False
             match["saque_atual"] = None
             match["chance_ball_receber"] = False
             match["buffs_cb"] = {"levantador": 0, "cortador": 0}
         else:
-            qualidade_final = qualidade_rec
             vantagem = valor_final - self.valor_saque
 
             if self.is_cb:
@@ -208,42 +189,25 @@ class BotoesTecnica(discord.ui.View):
             match["levantamento_token"] = token_lev
             if match.get("timer_levantamento"):
                 match["timer_levantamento"].cancel()
-            match["timer_levantamento"] = asyncio.create_task(
-                timer_levantamento(interaction.channel, match, token_lev)
+            match["timer_levantamento"] = asyncio.create_task(timer_levantamento(interaction.channel, match, token_lev))
+
+            extra_cb = ""
+            if self.is_cb:
+                extra_cb = f"\n**꒰ 🙌 ꒱ -** __``Bônus CB:``__ *O levantador ganhou +4 de buff!*" if tecnica == "por_cima" else f"\n**꒰ 🖐️ ꒱ -** __``Bônus CB:``__ *O cortador ganhou +2 de buff!*"
+
+            desc = (
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua recepção foi {qualidade_rec}! Você recebeu a bola {texto_tecnica}. Essa recepção deu a janela de ``{tempo_levantamento} segundos`` para a próxima ação!{extra_cb}\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "**__⭑₊˚ 🎲﹕ Dados__**\n\n"
+                f"**꒰ 🎰 ꒱ -** __``Puro:``__ *{dado_puro}*\n"
+                f"**꒰ 🌟 ꒱ -** __``Buffs:``__ *{buff}*\n"
+                f"**꒰ 🎲 ꒱ -** __``Dado tentado:``__ *1d10+{buff}*\n"
+                f"**꒰ 🍀 ꒱ -** __``Valor final:``__ *{valor_final}*\n"
+                f"**꒰ 💬 ꒱ -** __``Obs:``__ *O levantador tem ``{tempo_levantamento}s`` para levantar (d!l). Vantagem de {vantagem}.*"
             )
 
-            if self.is_cb:
-                texto_principal = (
-                    f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua recepção foi {qualidade_rec}! Você recebeu a chance ball perfeitamente! "
-                    f"Essa recepção deu a janela de ``{tempo_levantamento} segundos`` para a próxima ação ser realizada!\n\n"
-                    + ("꒰ 🙌 ꒱ - O levantador ganhou **+4 de buff** por receber CB com por cima!\n" if tecnica == "por_cima" else "꒰ 🖐️ ꒱ - O cortador ganhou **+2 de buff** por receber CB com manchete!\n")
-                    + "\n"
-                    "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                    "⭑₊˚ 🎲﹕ Dados\n\n"
-                    f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
-                    f"꒰ 🌟 ꒱ - Buffs: {buff}\n"
-                    f"꒰ 🎲 ꒱ - Dado tentado: 1d10+{buff}\n"
-                    f"꒰ 🍀 ꒱ - Valor final: {valor_final}\n"
-                    f"꒰ 💬 ꒱ - Observação: O levantador agora tem ``{tempo_levantamento} segundos`` para levantar (``d!l``)."
-                )
-            else:
-                texto_principal = (
-                    f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua recepção foi {qualidade_rec}! A diferença da sua recepção para o saque foi de {vantagem}! "
-                    f"Você optou por receber esse saque por {tecnica.replace('_', ' ')}, {texto_tecnica}. "
-                    f"Com isso tudo em mente, essa recepção deu a janela de ``{tempo_levantamento} segundos`` para a próxima ação ser realizada!\n\n"
-                    "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                    "⭑₊˚ 🎲﹕ Dados\n\n"
-                    f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
-                    f"꒰ 🌟 ꒱ - Buffs: {buff}\n"
-                    f"꒰ 🎲 ꒱ - Dado tentado: 1d10+{buff}\n"
-                    f"꒰ 🍀 ꒱ - Valor final: {valor_final}\n"
-                    f"꒰ 💬 ꒱ - Observação: O levantador agora tem ``{tempo_levantamento} segundos`` para levantar (``d!l``). Você conseguiu ganhar do saque por {vantagem}!"
-                )
-
-        embed = discord.Embed(title=titulo, description=texto_principal, color=cor)
-        embed.set_image(url=IMAGENS_REC[tecnica].get(qualidade_final, IMAGENS_REC[tecnica]["normal"]))
+        embed = discord.Embed(title=titulo, description=desc, color=cor)
         await interaction.response.edit_message(embed=embed, view=None)
-
 
 class Recepcao(commands.Cog):
     def __init__(self, bot):
@@ -268,14 +232,12 @@ class Recepcao(commands.Cog):
                 "⭑₊˚ 🎲﹕ **Aviso de Tempo**\n\n"
                 "꒰ 💬 ꒱ - **Observação:** O tempo está passando. Você tem ``20 segundos`` para escolher a técnica de sua recepção."
             )
-            view = BotoesTecnica(valor_saque, tempo, "normal", ctx.channel.id, is_cb=True, jogador_id=ctx.author.id)
+            view = BotoesTecnica(valor_saque, tempo, ctx.channel.id, is_cb=True)
             token = f"cbr-{asyncio.get_event_loop().time()}"
             match["cb_receber_token"] = token
             if match.get("timer_cb_receber"):
                 match["timer_cb_receber"].cancel()
-            match["timer_cb_receber"] = asyncio.create_task(
-                timer_cb_receber(ctx.channel, match, token)
-            )
+            match["timer_cb_receber"] = asyncio.create_task(timer_cb_receber(ctx.channel, match, token))
         else:
             saque = match.get("saque_atual")
             if not saque:
@@ -297,10 +259,10 @@ class Recepcao(commands.Cog):
                 "⭑₊˚ 🎲﹕ Aviso de Tempo\n\n"
                 f"꒰ 💬 ꒱ - Observação: O tempo está passando. Você tem {tempo} segundos para escolher a técnica de sua recepção."
             )
-            view = BotoesTecnica(valor_saque, tempo, qualidade_saque, ctx.channel.id, is_cb=False, jogador_id=ctx.author.id)
+            view = BotoesTecnica(valor_saque, tempo, ctx.channel.id, is_cb=False)
 
-        embed = discord.Embed(title=titulo, description=desc, color=COR_CB_AZUL if match["chance_ball_receber"] else discord.Color.from_rgb(255, 219, 88))
-        embed.set_image(url="https://i.postimg.cc/mhDc7CGb/rec.jpg")
+        embed = discord.Embed(title=titulo, description=desc, color=COR_CB if match["chance_ball_receber"] else discord.Color.from_rgb(255, 219, 88))
+        embed.set_image(url=GIF_REC_IMG)
         message = await ctx.send(embed=embed, view=view)
         await view.iniciar(message)
 
@@ -323,19 +285,17 @@ class Recepcao(commands.Cog):
             title="⭑₊˚꒰ 🏐 ꒱﹕ Você passou uma chance ball!",
             description=(
                 "⭑₊˚𖦹﹕ㅤVocê conseguiu manter a bola viva no rally passando ela para o outro lado da rede, agora o time adversário tem uma bola de graça vindo na direção deles!\n\n"
-                "꒰ 💬 ꒱ - Observação: O time adversário deve usar ``d!r-s`` em até ``20 segundos`` para receber a bola!"
+                "꒰ 💬 ꒱ - **Observação:** O time adversário deve usar ``d!r`` em até ``20 segundos`` para receber a bola!"
             ),
-            color=COR_CB_AZUL
-        )
+            color=COR_CB
+        ).set_image(url=GIF_PASSAR_CB)
         await ctx.send(embed=embed)
 
         token = f"cbr-{asyncio.get_event_loop().time()}"
         match["cb_receber_token"] = token
         if match.get("timer_cb_receber"):
             match["timer_cb_receber"].cancel()
-        match["timer_cb_receber"] = asyncio.create_task(
-            timer_cb_receber(ctx.channel, match, token)
-        )
+        match["timer_cb_receber"] = asyncio.create_task(timer_cb_receber(ctx.channel, match, token))
 
 async def setup(bot):
     await bot.add_cog(Recepcao(bot))
