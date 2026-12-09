@@ -4,6 +4,7 @@ import random
 import asyncio
 import estado
 from database import obter_jogador
+from utils import COR_TIMEOUT, gerenciar_timer
 
 IMAGENS_QUADRA = {
     "2v2": "https://i.postimg.cc/HWrdDFYV/Screenshot-2026-11-28-at-18-22-17.png",
@@ -12,100 +13,69 @@ IMAGENS_QUADRA = {
     "6v6": "https://i.postimg.cc/523ZFm4D/Screenshot-2026-11-28-at-18-24-31.png"
 }
 
-
 def obter_imagem_resultado(modalidade, posicao):
     if posicao == 1:
-        if modalidade in ["2v2", "3v3", "6v6"]:
-            return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
-        else:
-            return "https://i.postimg.cc/636g043f/Screenshot-2026-11-28-at-18-19-25.png"
+        return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png" if modalidade in ["2v2", "3v3", "6v6"] else "https://i.postimg.cc/636g043f/Screenshot-2026-11-28-at-18-19-25.png"
     elif posicao == 2:
-        if modalidade in ["2v2"]:
-            return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png"
-        else:
-            return "https://i.postimg.cc/J02ft7Rs/Screenshot-2026-11-28-at-18-18-26.png"
+        return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png" if modalidade == "2v2" else "https://i.postimg.cc/J02ft7Rs/Screenshot-2026-11-28-at-18-18-26.png"
     elif posicao == 3:
-        if modalidade in ["6v6"]:
-            return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png"
-        else:
-            return "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
+        return "https://i.postimg.cc/bv94k9q6/Screenshot-2026-11-28-at-18-19-00.png" if modalidade == "6v6" else "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
     elif posicao == 4:
-        if modalidade in ["4v4"]:
-            return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png"
-        else:
-            return "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
+        return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png" if modalidade == "4v4" else "https://i.postimg.cc/wTtKZNkr/Screenshot-2026-11-28-at-18-18-39.png"
     elif posicao == 5:
         return "https://i.postimg.cc/Pxf94vxX/Screenshot-2026-11-28-at-18-19-15.png"
     elif posicao == 6:
         return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
     return "https://i.postimg.cc/Xq6qczD9/a.gif"
 
-
-def calcular_saque(nivel, mira_tipo, maestria_saque=0, posicao_escolhida=None):
+def calcular_saque(nivel, mira_tipo, maestria_saque=0):
     base = 5 + nivel - 1
     buffs = maestria_saque
     dado_puro = random.randint(1, base)
     valor_final = dado_puro + buffs
 
-    if mira_tipo == "sem_mira":
-        alvo = 2
-    elif mira_tipo == "parcial":
-        alvo = 6
-    else:
-        alvo = 7
-
+    alvo = {"sem_mira": 2, "parcial": 6, "certeira": 7}[mira_tipo]
     if mira_tipo == "sem_mira":
         acertou_mira = True
     elif mira_tipo == "parcial":
         acertou_mira = random.random() <= 0.50
     else:
-        acertou_mira = True if valor_final >= alvo else False
+        acertou_mira = valor_final >= alvo
 
     diferenca = valor_final - alvo
     if valor_final < alvo:
-        qualidade = "fora"; cor = discord.Color.dark_theme()
+        qualidade, cor = "fora", discord.Color.dark_theme()
     elif diferenca <= 1:
-        qualidade = "ruim"; cor = discord.Color.dark_red()
+        qualidade, cor = "ruim", discord.Color.dark_red()
     elif diferenca <= 4:
-        qualidade = "normal"; cor = discord.Color.light_grey()
+        qualidade, cor = "normal", discord.Color.light_grey()
     elif diferenca <= 8:
-        qualidade = "boa"; cor = discord.Color.green()
+        qualidade, cor = "boa", discord.Color.green()
     else:
-        qualidade = "perfeito"; cor = discord.Color.gold()
-
+        qualidade, cor = "perfeito", discord.Color.gold()
     return dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira
 
-
 def gerar_texto_posicoes(modalidade):
-    descricoes = {
-        1: "Fundo direito, quem estiver no saque.",
-        2: "Frente direita, área de ataque.",
-        3: "Frente central, o meio da rede onde a defesa esta montada.",
-        4: "Frente esquerda, onde pode tanto haver defesa ou ataque.",
-        5: "Fundo esquerdo, onde a recepção normalmente se posiciona.",
-        6: "Fundo central, onde pode haver qualquer coisa."
-    }
-    if modalidade == "2v2":
-        posicoes = [1, 2]
-    elif modalidade == "3v3":
-        posicoes = [1, 2, 3]
-    elif modalidade == "4v4":
-        posicoes = [1, 2, 3, 4]
-    else:
-        posicoes = [1, 2, 3, 4, 5, 6]
-    texto = ""
-    for pos in posicoes:
-        texto += f"꒰{pos}️⃣ ꒱ - Posição {pos}: {descricoes[pos]}\n"
-    return texto
+    descricoes = {1: "Fundo direito, quem estiver no saque.", 2: "Frente direita, área de ataque.", 3: "Frente central, o meio da rede onde a defesa esta montada.", 4: "Frente esquerda, onde pode tanto haver defesa ou ataque.", 5: "Fundo esquerdo, onde a recepção normalmente se posiciona.", 6: "Fundo central, onde pode haver qualquer coisa."}
+    posicoes = {"2v2": [1, 2], "3v3": [1, 2, 3], "4v4": [1, 2, 3, 4], "6v6": [1, 2, 3, 4, 5, 6]}[modalidade]
+    return "".join(f"꒰{pos}️⃣ ꒱ - Posição {pos}: {descricoes[pos]}\n" for pos in posicoes)
 
+def _embed_timeout_saque():
+    return discord.Embed(
+        title="⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!",
+        description=(
+            "⭑₊˚𖦹﹕ㅤParece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções\n\n"
+            "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
+        ),
+        color=COR_TIMEOUT
+    )
 
 async def timer_ace(channel, match, saque_token):
-    await asyncio.sleep(20)
-    # só dispara se o saque ainda for o mesmo e ninguém recebeu
-    if match.get("saque_token") != saque_token:
-        return
-    if match["rally"] or match["chance_ball_receber"]:
-        return
+    await asyncio.sleep(20 + 1.5)
+    if match.get("saque_token") != saque_token: return
+    if match["rally"] or match["chance_ball"] or match["chance_ball_receber"]: return
+    if match.get("saque_atual") is None: return
+    match["saque_atual"] = None
     embed_ace = discord.Embed(
         title="⭑₊˚꒰ 🎯 ꒱﹕ No touch ace!",
         description=(
@@ -116,54 +86,55 @@ async def timer_ace(channel, match, saque_token):
         color=discord.Color.from_rgb(0, 0, 0)
     )
     embed_ace.set_image(url="https://i.postimg.cc/c4V0MYSk/ezgif-com-video-to-gif-converter-(5).gif")
-    try:
-        await channel.send(embed=embed_ace)
-    except Exception:
-        pass
+    try: await channel.send(embed=embed_ace)
+    except: pass
 
 
 class BotoesPosicao(discord.ui.View):
     def __init__(self, modalidade, mira_tipo, nivel, maestria_saque):
-        super().__init__(timeout=15.0)
+        super().__init__(timeout=None)
         self.modalidade = modalidade
         self.mira_tipo = mira_tipo
         self.nivel = nivel
         self.maestria_saque = maestria_saque
+        self._encerrada = False
+        self.task_timer = None
         self.mensagem_original = None
-        if modalidade == "2v2":
-            posicoes = [1, 2]
-        elif modalidade == "3v3":
-            posicoes = [1, 2, 3]
-        elif modalidade == "4v4":
-            posicoes = [1, 2, 3, 4]
-        else:
-            posicoes = [1, 2, 3, 4, 5, 6]
+
+        posicoes = {"2v2": [1, 2], "3v3": [1, 2, 3], "4v4": [1, 2, 3, 4], "6v6": [1, 2, 3, 4, 5, 6]}[modalidade]
         emojis = {1: "1️⃣", 2: "2️⃣", 3: "3️⃣", 4: "4️⃣", 5: "5️⃣", 6: "6️⃣"}
         for pos in posicoes:
             botao = discord.ui.Button(emoji=emojis[pos], style=discord.ButtonStyle.secondary, custom_id=f"pos_{pos}")
             botao.callback = self.criar_callback(pos)
             self.add_item(botao)
 
+    async def iniciar(self, mensagem):
+        self.mensagem_original = mensagem
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, mensagem, _embed_timeout_saque(), 15.0)
+        )
+
+    def encerrar(self):
+        self._encerrada = True
+        if self.task_timer and not self.task_timer.done():
+            self.task_timer.cancel()
+        self.stop()
+
     def criar_callback(self, posicao):
         async def callback(interaction: discord.Interaction):
+            if self._encerrada: return
+            self.encerrar()
             await self.executar_saque(interaction, posicao)
         return callback
 
     async def executar_saque(self, interaction, posicao):
         match = estado.get_match(interaction.channel.id)
-        nivel = self.nivel
-        dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira = calcular_saque(
-            nivel, self.mira_tipo, self.maestria_saque, posicao
-        )
-
-        if self.mira_tipo == "sem_mira":
-            texto_mira = "sem mirar em um alvo específico"
-        else:
-            texto_mira = f"mirando na Posição {posicao}"
+        dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira = calcular_saque(self.nivel, self.mira_tipo, self.maestria_saque)
+        texto_mira = "sem mirar em um alvo específico" if self.mira_tipo == "sem_mira" else f"mirando na Posição {posicao}"
 
         if qualidade == "fora":
             embed_isolado = discord.Embed(
-                title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!",
+                title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {self.nivel}!",
                 description=(
                     f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi isolada. A bola foi para FORA! Você forçou demais a mira e acabou errando a quadra inteira.\n\n"
                     "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
@@ -178,19 +149,22 @@ class BotoesPosicao(discord.ui.View):
             )
             embed_isolado.set_image(url="https://i.postimg.cc/tJxbJ2Dx/HYCTZ4v7r-Z3d-P-enhanced.gif")
             await interaction.response.edit_message(embed=embed_isolado, view=None)
+            match["saque_atual"] = None
+            match["saque_token"] = None
+            if match.get("timer_saque"):
+                match["timer_saque"].cancel()
+                match["timer_saque"] = None
             return
 
-        if qualidade == "ruim":
-            texto_reacao = "pelo visto você ta precisando treinar mais! Nesse caso, o líbero e o ponta podem tentar pegar mesmo que a bola não tenha caído neles!"
-        elif qualidade == "normal":
-            texto_reacao = "não foi perfeito, mas deu pra colocar a bola em jogo. O líbero pode tentar pegar se a bola não cair nele."
-        elif qualidade == "boa":
-            texto_reacao = "Um saque forte! A recepção vai ter que se esforçar para não deixar cair."
-        else:
-            texto_reacao = "UM SAQUE PERFEITO! A bola desce como um foguete, a recepção vai penar pra pegar isso!"
+        texto_reacao = {
+            "ruim": "pelo visto você ta precisando treinar mais! Nesse caso, o líbero e o ponta podem tentar pegar mesmo que a bola não tenha caído neles!",
+            "normal": "não foi perfeito, mas deu pra colocar a bola em jogo. O líbero pode tentar pegar se a bola não cair nele.",
+            "boa": "Um saque forte! A recepção vai ter que se esforçar para não deixar cair.",
+            "perfeito": "UM SAQUE PERFEITO! A bola desce como um foguete, a recepção vai penar pra pegar isso!"
+        }.get(qualidade, "")
 
         embed = discord.Embed(
-            title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!",
+            title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {self.nivel}!",
             description=(
                 f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi {qualidade}. {texto_reacao}\n\n"
                 "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
@@ -207,8 +181,7 @@ class BotoesPosicao(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=None)
 
         if self.mira_tipo == "sem_mira":
-            pos_validas = {"2v2": [1, 2], "3v3": [1, 2, 3], "4v4": [1, 2, 3, 4], "6v6": [1, 2, 3, 4, 5, 6]}
-            pos_final = random.choice(pos_validas[self.modalidade])
+            pos_final = random.choice({"2v2": [1, 2], "3v3": [1, 2, 3], "4v4": [1, 2, 3, 4], "6v6": [1, 2, 3, 4, 5, 6]}[self.modalidade])
             texto_posicao = f"O saque foi para a posição {pos_final}!"
         elif self.mira_tipo == "parcial" and not acertou_mira:
             pos_final = posicao + 1 if posicao < 6 else posicao - 1
@@ -234,61 +207,56 @@ class BotoesPosicao(discord.ui.View):
         embed_aviso.set_image(url=imagem_resultado)
         await interaction.channel.send(embed=embed_aviso)
 
-        # Salva o saque real no estado da partida
         match["rally"] = False
+        match["chance_ball"] = False
         match["chance_ball_receber"] = False
-        match["saque_atual"] = {
-            "valor": valor_final,
-            "qualidade": qualidade,
-            "posicao": pos_final,
-            "modalidade": self.modalidade,
-            "autor": interaction.user.id,
-        }
+        match["saque_atual"] = {"valor": valor_final, "qualidade": qualidade, "posicao": pos_final, "modalidade": self.modalidade, "autor": interaction.user.id}
         token = f"{interaction.user.id}-{asyncio.get_event_loop().time()}"
         match["saque_token"] = token
-
         if match.get("timer_saque"):
             match["timer_saque"].cancel()
-        match["timer_saque"] = asyncio.create_task(
-            timer_ace(interaction.channel, match, token)
-        )
-
-    async def on_timeout(self):
-        if self.mensagem_original:
-            embed_timeout = discord.Embed(
-                title="⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!",
-                description=(
-                    "⭑₊˚𖦹﹕ㅤParece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções\n\n"
-                    "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
-                ),
-                color=discord.Color.from_rgb(0, 0, 0)
-            )
-            try:
-                await self.mensagem_original.edit(embed=embed_timeout, view=None)
-            except Exception:
-                pass
+        match["timer_saque"] = asyncio.create_task(timer_ace(interaction.channel, match, token))
 
 
 class BotoesMira(discord.ui.View):
     def __init__(self, modalidade, nivel, maestria_saque):
-        super().__init__(timeout=15.0)
+        super().__init__(timeout=None)
         self.modalidade = modalidade
         self.nivel = nivel
         self.maestria_saque = maestria_saque
+        self._encerrada = False
+        self.task_timer = None
         self.mensagem_original = None
+
+    async def iniciar(self, mensagem):
+        self.mensagem_original = mensagem
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, mensagem, _embed_timeout_saque(), 15.0)
+        )
+
+    def encerrar(self):
+        self._encerrada = True
+        if self.task_timer and not self.task_timer.done():
+            self.task_timer.cancel()
+        self.stop()
 
     @discord.ui.button(label="Sem mira", emoji="❌", style=discord.ButtonStyle.secondary)
     async def botao_sem_mira(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._encerrada: return
+        self.encerrar()
         view_pos = BotoesPosicao(self.modalidade, "sem_mira", self.nivel, self.maestria_saque)
-        view_pos.mensagem_original = interaction.message
         await view_pos.executar_saque(interaction, None)
 
     @discord.ui.button(label="Mira Parcial", emoji="🟡", style=discord.ButtonStyle.primary)
     async def botao_mira_parcial(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._encerrada: return
+        self.encerrar()
         await self.mostrar_posicoes(interaction, "parcial")
 
     @discord.ui.button(label="Mira Certeira", emoji="🎯", style=discord.ButtonStyle.danger)
     async def botao_mira_certeira(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._encerrada: return
+        self.encerrar()
         await self.mostrar_posicoes(interaction, "certeira")
 
     async def mostrar_posicoes(self, interaction, mira_tipo):
@@ -308,46 +276,53 @@ class BotoesMira(discord.ui.View):
         )
         embed_posicao.set_image(url=IMAGENS_QUADRA[self.modalidade])
         view_pos = BotoesPosicao(self.modalidade, mira_tipo, self.nivel, self.maestria_saque)
-        view_pos.mensagem_original = interaction.message
         await interaction.response.edit_message(embed=embed_posicao, view=view_pos)
-
-    async def on_timeout(self):
-        if self.mensagem_original:
-            embed_timeout = discord.Embed(
-                title="⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!",
-                description=(
-                    "⭑₊˚𖦹﹕ㅤParece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções\n\n"
-                    "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
-                ),
-                color=discord.Color.from_rgb(0, 0, 0)
-            )
-            try:
-                await self.mensagem_original.edit(embed=embed_timeout, view=None)
-            except Exception:
-                pass
+        await view_pos.iniciar(interaction.message)
 
 
 class BotoesModalidade(discord.ui.View):
     def __init__(self, nivel, maestria_saque):
-        super().__init__(timeout=10.0)
+        super().__init__(timeout=None)
         self.nivel = nivel
         self.maestria_saque = maestria_saque
+        self._encerrada = False
+        self.task_timer = None
         self.mensagem_original = None
+
+    async def iniciar(self, mensagem):
+        self.mensagem_original = mensagem
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, mensagem, _embed_timeout_saque(), 10.0)
+        )
+
+    def encerrar(self):
+        self._encerrada = True
+        if self.task_timer and not self.task_timer.done():
+            self.task_timer.cancel()
+        self.stop()
 
     @discord.ui.button(label="2v2", emoji="2️⃣", style=discord.ButtonStyle.primary)
     async def botao_2v2(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._encerrada: return
+        self.encerrar()
         await self.ir_para_mira(interaction, "2v2")
 
     @discord.ui.button(label="3v3", emoji="3️⃣", style=discord.ButtonStyle.primary)
     async def botao_3v3(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._encerrada: return
+        self.encerrar()
         await self.ir_para_mira(interaction, "3v3")
 
     @discord.ui.button(label="4v4", emoji="4️⃣", style=discord.ButtonStyle.primary)
     async def botao_4v4(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._encerrada: return
+        self.encerrar()
         await self.ir_para_mira(interaction, "4v4")
 
     @discord.ui.button(label="6v6", emoji="6️⃣", style=discord.ButtonStyle.primary)
     async def botao_6v6(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._encerrada: return
+        self.encerrar()
         await self.ir_para_mira(interaction, "6v6")
 
     async def ir_para_mira(self, interaction, modalidade):
@@ -368,34 +343,35 @@ class BotoesModalidade(discord.ui.View):
         )
         embed_mira.set_image(url=IMAGENS_QUADRA[modalidade])
         view_mira = BotoesMira(modalidade, self.nivel, self.maestria_saque)
-        view_mira.mensagem_original = interaction.message
         await interaction.response.edit_message(embed=embed_mira, view=view_mira)
-
-    async def on_timeout(self):
-        if self.mensagem_original:
-            embed_timeout = discord.Embed(
-                title="⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!",
-                description=(
-                    "⭑₊˚𖦹﹕ㅤParece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções\n\n"
-                    "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
-                ),
-                color=discord.Color.from_rgb(0, 0, 0)
-            )
-            try:
-                await self.mensagem_original.edit(embed=embed_timeout, view=None)
-            except Exception:
-                pass
+        await view_mira.iniciar(interaction.message)
 
 
 class BotoesSaque(discord.ui.View):
     def __init__(self, nivel, maestria_saque):
-        super().__init__(timeout=10.0)
+        super().__init__(timeout=None)
         self.nivel = nivel
         self.maestria_saque = maestria_saque
+        self._encerrada = False
+        self.task_timer = None
         self.mensagem_original = None
+
+    async def iniciar(self, mensagem):
+        self.mensagem_original = mensagem
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, mensagem, _embed_timeout_saque(), 10.0)
+        )
+
+    def encerrar(self):
+        self._encerrada = True
+        if self.task_timer and not self.task_timer.done():
+            self.task_timer.cancel()
+        self.stop()
 
     @discord.ui.button(label="Simples", emoji="🥴", style=discord.ButtonStyle.primary)
     async def botao_simples(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._encerrada: return
+        self.encerrar()
         embed_modalidade = discord.Embed(
             title="⭑₊˚꒰🏹꒱﹕ Você decide o formato que vai sacar",
             description=(
@@ -414,38 +390,23 @@ class BotoesSaque(discord.ui.View):
         )
         embed_modalidade.set_image(url="https://i.postimg.cc/GhPfZjyx/sugawara.jpg")
         view_mod = BotoesModalidade(self.nivel, self.maestria_saque)
-        view_mod.mensagem_original = interaction.message
         await interaction.response.edit_message(embed=embed_modalidade, view=view_mod)
+        await view_mod.iniciar(interaction.message)
 
     @discord.ui.button(label="Complexo", emoji="🤓", style=discord.ButtonStyle.danger)
     async def botao_complexo(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.send_message("Saque Complexo (Em breve)", ephemeral=True)
-
-    async def on_timeout(self):
-        if self.mensagem_original:
-            embed_timeout = discord.Embed(
-                title="⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!",
-                description=(
-                    "⭑₊˚𖦹﹕ㅤParece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções\n\n"
-                    "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
-                ),
-                color=discord.Color.from_rgb(0, 0, 0)
-            )
-            try:
-                await self.mensagem_original.edit(embed=embed_timeout, view=None)
-            except Exception:
-                pass
 
 
 class Saque(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.command(name="s", aliases=["saque", "serve"])
+    @commands.command(name="s", aliases=["saque", "serve"], case_insensitive=True)
     async def saque(self, ctx):
         match = estado.get_match(ctx.channel.id)
-        if match["rally"]:
-            await ctx.send("❌ Já existe um rally em andamento!", delete_after=5)
+        if match["rally"] or match["chance_ball"] or match["chance_ball_receber"] or match.get("saque_atual"):
+            await ctx.send("❌ Já existe uma jogada em andamento neste canal!", delete_after=5)
             return
 
         jogador = obter_jogador(ctx.author.id)
@@ -469,8 +430,7 @@ class Saque(commands.Cog):
         embed.set_image(url="https://i.postimg.cc/2j49Z6yX/hajime-(1).gif")
         view = BotoesSaque(nivel, maestria_saque)
         message = await ctx.send(embed=embed, view=view)
-        view.mensagem_original = message
-
+        await view.iniciar(message)
 
 async def setup(bot):
     await bot.add_cog(Saque(bot))

@@ -23,23 +23,53 @@ IMAGENS_PAINEIS = {
 }
 
 COMBINACOES = {
-    "rasa_explosiva": {"nome": "Minus", "tempo_total": "2s", "tem_apressada": False, "janela_ideal": 2.0, "tempo_reacao": "2s"},
-    "baixa_explosiva": {"nome": "Minus", "tempo_total": "2s", "tem_apressada": False, "janela_ideal": 2.0, "tempo_reacao": "2s"},
-    "rasa_rapida": {"nome": "Minus", "tempo_total": "2s", "tem_apressada": False, "janela_ideal": 2.0, "tempo_reacao": "2s"},
-    "baixa_rapida": {"nome": "First", "tempo_total": "10s", "tem_apressada": False, "janela_ideal": 10.0, "tempo_reacao": "10s"},
-    "rasa_firme": {"nome": "First", "tempo_total": "10s", "tem_apressada": False, "janela_ideal": 10.0, "tempo_reacao": "10s"},
-    "media_explosiva": {"nome": "First", "tempo_total": "10s", "tem_apressada": False, "janela_ideal": 10.0, "tempo_reacao": "10s"},
-    "media_firme": {"nome": "Second", "tempo_total": "15s", "tem_apressada": True, "janela_ideal": 15.0, "tempo_reacao": "15s"},
-    "baixa_firme": {"nome": "Second", "tempo_total": "15s", "tem_apressada": True, "janela_ideal": 15.0, "tempo_reacao": "15s"},
-    "media_rapida": {"nome": "Second", "tempo_total": "15s", "tem_apressada": True, "janela_ideal": 15.0, "tempo_reacao": "15s"},
-    "alta_firme": {"nome": "Third", "tempo_total": "20s", "tem_apressada": True, "janela_ideal": 20.0, "tempo_reacao": "20s"},
-    "media_suave": {"nome": "Third", "tempo_total": "20s", "tem_apressada": True, "janela_ideal": 20.0, "tempo_reacao": "20s"},
-    "baixa_suave": {"nome": "Third", "tempo_total": "20s", "tem_apressada": True, "janela_ideal": 20.0, "tempo_reacao": "20s"},
-    "alta_rapida": {"nome": "High", "tempo_total": "5s", "tem_apressada": False, "janela_ideal": 5.0, "tempo_reacao": "5s"},
-    "alta_explosiva": {"nome": "High", "tempo_total": "5s", "tem_apressada": False, "janela_ideal": 5.0, "tempo_reacao": "5s"},
-    "alta_suave": {"nome": "High", "tempo_total": "5s", "tem_apressada": False, "janela_ideal": 5.0, "tempo_reacao": "5s"},
+    "rasa_explosiva": {"nome": "Minus", "janela_ideal": 2.0, "tempo_reacao": "2s", "tem_apressada": False},
+    "baixa_explosiva": {"nome": "Minus", "janela_ideal": 2.0, "tempo_reacao": "2s", "tem_apressada": False},
+    "rasa_rapida": {"nome": "Minus", "janela_ideal": 2.0, "tempo_reacao": "2s", "tem_apressada": False},
+    "baixa_rapida": {"nome": "First", "janela_ideal": 10.0, "tempo_reacao": "10s", "tem_apressada": False},
+    "rasa_firme": {"nome": "First", "janela_ideal": 10.0, "tempo_reacao": "10s", "tem_apressada": False},
+    "media_explosiva": {"nome": "First", "janela_ideal": 10.0, "tempo_reacao": "10s", "tem_apressada": False},
+    "media_firme": {"nome": "Second", "janela_ideal": 15.0, "tempo_reacao": "15s", "tem_apressada": True},
+    "baixa_firme": {"nome": "Second", "janela_ideal": 15.0, "tempo_reacao": "15s", "tem_apressada": True},
+    "media_rapida": {"nome": "Second", "janela_ideal": 15.0, "tempo_reacao": "15s", "tem_apressada": True},
+    "alta_firme": {"nome": "Third", "janela_ideal": 20.0, "tempo_reacao": "20s", "tem_apressada": True},
+    "media_suave": {"nome": "Third", "janela_ideal": 20.0, "tempo_reacao": "20s", "tem_apressada": True},
+    "baixa_suave": {"nome": "Third", "janela_ideal": 20.0, "tempo_reacao": "20s", "tem_apressada": True},
+    "alta_rapida": {"nome": "High", "janela_ideal": 5.0, "tempo_reacao": "5s", "tem_apressada": False},
+    "alta_explosiva": {"nome": "High", "janela_ideal": 5.0, "tempo_reacao": "5s", "tem_apressada": False},
+    "alta_suave": {"nome": "High", "janela_ideal": 5.0, "tempo_reacao": "5s", "tem_apressada": False},
 }
 
+COR_TIMEOUT = discord.Color.from_rgb(30, 30, 30)
+
+
+def _embed_timeout_levantamento():
+    return discord.Embed(
+        title="⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!",
+        description=(
+            "⭑₊˚𖦹﹕ㅤAcho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente.\n\n"
+            "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
+        ),
+        color=COR_TIMEOUT
+    )
+
+
+def _cancelar_timer_levantamento(match):
+    if match.get("timer_levantamento"):
+        match["timer_levantamento"].cancel()
+        match["timer_levantamento"] = None
+    match["levantamento_token"] = None
+
+
+def _marcar_ponto_adversario(match):
+    match["rally"] = False
+    match["chance_ball"] = False
+    match["chance_ball_receber"] = False
+    match["saque_atual"] = None
+    match["buffs_cb"] = {"levantador": 0, "cortador": 0}
+
+
+# ---------- PAINEIS ----------
 
 class PainelTecnica(discord.ui.View):
     def __init__(self, channel_id, autor_id):
@@ -47,20 +77,34 @@ class PainelTecnica(discord.ui.View):
         self.channel_id = channel_id
         self.autor_id = autor_id
         self.mensagem_original = None
+        self._finalizado = False
 
     @discord.ui.button(label="Manchete", emoji="👊", style=discord.ButtonStyle.primary)
     async def botao_manchete(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado:
+            return
+        self._finalizado = True
+        self.stop()
         await self.ir_para_arco(interaction, "manchete")
 
     @discord.ui.button(label="Toque", emoji="🙌", style=discord.ButtonStyle.secondary)
     async def botao_toque(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado:
+            return
+        self._finalizado = True
+        self.stop()
         await self.ir_para_arco(interaction, "toque")
 
     @discord.ui.button(label="Com salto", emoji="🤾‍♂️", style=discord.ButtonStyle.danger)
     async def botao_salto(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado:
+            return
+        self._finalizado = True
+        self.stop()
         await self.ir_para_arco(interaction, "salto")
 
     async def ir_para_arco(self, interaction, tecnica):
+        _cancelar_timer_levantamento(estado.get_match(self.channel_id))
         embed = discord.Embed(
             title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
             description=(
@@ -83,31 +127,14 @@ class PainelTecnica(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=view_arco)
 
     async def on_timeout(self):
-        if self.mensagem_original:
-            match = estado.get_match(self.channel_id)
-            if match["rally"]:
-                match["chance_ball"] = True
-                embed_timeout = discord.Embed(
-                    title="⭑₊˚꒰ 🏐 ꒱﹕ Você recebeu a bola mas ninguém quis levantar!",
-                    description=(
-                        "⭑₊˚𖦹﹕ㅤA bola foi recebida com sucesso mas parece que ninguém teve a coragem de levantar, mas ainda não é ponto do adversario! Vocês ainda podem manter a bola viva passando cb com ``d!r``\n\n"
-                        "꒰ 💬 ꒱ - Observação: Use ``d!r`` em até 10 segundos para passar a bola!"
-                    ),
-                    color=discord.Color.from_rgb(255, 219, 88)
-                )
-            else:
-                embed_timeout = discord.Embed(
-                    title="⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!",
-                    description=(
-                        "⭑₊˚𖦹﹕ㅤAcho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente.\n\n"
-                        "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
-                    ),
-                    color=discord.Color.from_rgb(0, 0, 0)
-                )
-            try:
-                await self.mensagem_original.edit(embed=embed_timeout, view=None)
-            except Exception:
-                pass
+        if self._finalizado or not self.mensagem_original:
+            return
+        await asyncio.sleep(1.5)
+        _marcar_ponto_adversario(estado.get_match(self.channel_id))
+        try:
+            await self.mensagem_original.edit(embed=_embed_timeout_levantamento(), view=None)
+        except Exception:
+            pass
 
 
 class PainelArco(discord.ui.View):
@@ -117,21 +144,30 @@ class PainelArco(discord.ui.View):
         self.channel_id = channel_id
         self.autor_id = autor_id
         self.mensagem_original = None
+        self._finalizado = False
 
     @discord.ui.button(label="Rasa", emoji="📉", style=discord.ButtonStyle.secondary)
     async def botao_rasa(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_forca(interaction, "rasa")
 
     @discord.ui.button(label="Baixa", emoji="〰️", style=discord.ButtonStyle.primary)
     async def botao_baixa(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_forca(interaction, "baixa")
 
     @discord.ui.button(label="Média", emoji="⤴️", style=discord.ButtonStyle.primary)
     async def botao_media(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_forca(interaction, "media")
 
     @discord.ui.button(label="Alta", emoji="🌤️", style=discord.ButtonStyle.success)
     async def botao_alta(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_forca(interaction, "alta")
 
     async def ir_para_forca(self, interaction, arco):
@@ -157,31 +193,14 @@ class PainelArco(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=view_forca)
 
     async def on_timeout(self):
-        if self.mensagem_original:
-            match = estado.get_match(self.channel_id)
-            if match["rally"]:
-                match["chance_ball"] = True
-                embed_timeout = discord.Embed(
-                    title="⭑₊˚꒰ 🏐 ꒱﹕ Você recebeu a bola mas ninguém quis levantar!",
-                    description=(
-                        "⭑₊˚𖦹﹕ㅤA bola foi recebida com sucesso mas parece que ninguém teve a coragem de levantar, mas ainda não é ponto do adversario! Vocês ainda podem manter a bola viva passando cb com ``d!r``\n\n"
-                        "꒰ 💬 ꒱ - Observação: Use ``d!r`` em até 10 segundos para passar a bola!"
-                    ),
-                    color=discord.Color.from_rgb(255, 219, 88)
-                )
-            else:
-                embed_timeout = discord.Embed(
-                    title="⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!",
-                    description=(
-                        "⭑₊˚𖦹﹕ㅤAcho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente.\n\n"
-                        "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
-                    ),
-                    color=discord.Color.from_rgb(0, 0, 0)
-                )
-            try:
-                await self.mensagem_original.edit(embed=embed_timeout, view=None)
-            except Exception:
-                pass
+        if self._finalizado or not self.mensagem_original:
+            return
+        await asyncio.sleep(1.5)
+        _marcar_ponto_adversario(estado.get_match(self.channel_id))
+        try:
+            await self.mensagem_original.edit(embed=_embed_timeout_levantamento(), view=None)
+        except Exception:
+            pass
 
 
 class PainelForca(discord.ui.View):
@@ -192,26 +211,35 @@ class PainelForca(discord.ui.View):
         self.channel_id = channel_id
         self.autor_id = autor_id
         self.mensagem_original = None
+        self._finalizado = False
 
     @discord.ui.button(label="Suave", emoji="🍃", style=discord.ButtonStyle.secondary)
     async def botao_suave(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_zona(interaction, "suave")
 
     @discord.ui.button(label="Firme", emoji="🛡️", style=discord.ButtonStyle.primary)
     async def botao_firme(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_zona(interaction, "firme")
 
     @discord.ui.button(label="Rápida", emoji="💨", style=discord.ButtonStyle.primary)
     async def botao_rapida(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_zona(interaction, "rapida")
 
     @discord.ui.button(label="Explosiva", emoji="💥", style=discord.ButtonStyle.danger)
     async def botao_explosiva(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_zona(interaction, "explosiva")
 
     async def ir_para_zona(self, interaction, forca):
         chave_combo = f"{self.arco}_{forca}"
-        combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tempo_total": "15s", "tem_apressada": True, "janela_ideal": 15.0, "tempo_reacao": "15s"})
+        combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "janela_ideal": 15.0, "tempo_reacao": "15s", "tem_apressada": True})
         embed = discord.Embed(
             title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
             description=(
@@ -234,31 +262,14 @@ class PainelForca(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=view_zona)
 
     async def on_timeout(self):
-        if self.mensagem_original:
-            match = estado.get_match(self.channel_id)
-            if match["rally"]:
-                match["chance_ball"] = True
-                embed_timeout = discord.Embed(
-                    title="⭑₊˚꒰ 🏐 ꒱﹕ Você recebeu a bola mas ninguém quis levantar!",
-                    description=(
-                        "⭑₊˚𖦹﹕ㅤA bola foi recebida com sucesso mas parece que ninguém teve a coragem de levantar, mas ainda não é ponto do adversario! Vocês ainda podem manter a bola viva passando cb com ``d!r``\n\n"
-                        "꒰ 💬 ꒱ - Observação: Use ``d!r`` em até 10 segundos para passar a bola!"
-                    ),
-                    color=discord.Color.from_rgb(255, 219, 88)
-                )
-            else:
-                embed_timeout = discord.Embed(
-                    title="⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!",
-                    description=(
-                        "⭑₊˚𖦹﹕ㅤAcho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente.\n\n"
-                        "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
-                    ),
-                    color=discord.Color.from_rgb(0, 0, 0)
-                )
-            try:
-                await self.mensagem_original.edit(embed=embed_timeout, view=None)
-            except Exception:
-                pass
+        if self._finalizado or not self.mensagem_original:
+            return
+        await asyncio.sleep(1.5)
+        _marcar_ponto_adversario(estado.get_match(self.channel_id))
+        try:
+            await self.mensagem_original.edit(embed=_embed_timeout_levantamento(), view=None)
+        except Exception:
+            pass
 
 
 class PainelZona(discord.ui.View):
@@ -270,21 +281,30 @@ class PainelZona(discord.ui.View):
         self.channel_id = channel_id
         self.autor_id = autor_id
         self.mensagem_original = None
+        self._finalizado = False
 
     @discord.ui.button(label="Entrada", emoji="⬅️", style=discord.ButtonStyle.secondary)
     async def botao_entrada(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_profundidade(interaction, "entrada")
 
     @discord.ui.button(label="Meio", emoji="⬆️", style=discord.ButtonStyle.primary)
     async def botao_meio(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_profundidade(interaction, "meio")
 
     @discord.ui.button(label="Fundo", emoji="🌀", style=discord.ButtonStyle.secondary)
     async def botao_fundo(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_profundidade(interaction, "fundo")
 
     @discord.ui.button(label="Saída", emoji="➡️", style=discord.ButtonStyle.primary)
     async def botao_saida(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_profundidade(interaction, "saida")
 
     async def ir_para_profundidade(self, interaction, zona):
@@ -309,31 +329,14 @@ class PainelZona(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=view_prof)
 
     async def on_timeout(self):
-        if self.mensagem_original:
-            match = estado.get_match(self.channel_id)
-            if match["rally"]:
-                match["chance_ball"] = True
-                embed_timeout = discord.Embed(
-                    title="⭑₊˚꒰ 🏐 ꒱﹕ Você recebeu a bola mas ninguém quis levantar!",
-                    description=(
-                        "⭑₊˚𖦹﹕ㅤA bola foi recebida com sucesso mas parece que ninguém teve a coragem de levantar, mas ainda não é ponto do adversario! Vocês ainda podem manter a bola viva passando cb com ``d!r``\n\n"
-                        "꒰ 💬 ꒱ - Observação: Use ``d!r`` em até 10 segundos para passar a bola!"
-                    ),
-                    color=discord.Color.from_rgb(255, 219, 88)
-                )
-            else:
-                embed_timeout = discord.Embed(
-                    title="⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!",
-                    description=(
-                        "⭑₊˚𖦹﹕ㅤAcho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente.\n\n"
-                        "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
-                    ),
-                    color=discord.Color.from_rgb(0, 0, 0)
-                )
-            try:
-                await self.mensagem_original.edit(embed=embed_timeout, view=None)
-            except Exception:
-                pass
+        if self._finalizado or not self.mensagem_original:
+            return
+        await asyncio.sleep(1.5)
+        _marcar_ponto_adversario(estado.get_match(self.channel_id))
+        try:
+            await self.mensagem_original.edit(embed=_embed_timeout_levantamento(), view=None)
+        except Exception:
+            pass
 
 
 class PainelProfundidade(discord.ui.View):
@@ -345,6 +348,7 @@ class PainelProfundidade(discord.ui.View):
         self.channel_id = channel_id
         self.autor_id = autor_id
         self.mensagem_original = None
+        self._finalizado = False
         self.criar_botoes()
 
     def criar_botoes(self):
@@ -358,9 +362,13 @@ class PainelProfundidade(discord.ui.View):
         self.add_item(botao_afastada)
 
     async def ir_para_ritmo_colada(self, interaction: discord.Interaction):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_ritmo(interaction, "colada")
 
     async def ir_para_ritmo_afastada(self, interaction: discord.Interaction):
+        if self._finalizado: return
+        self._finalizado = True; self.stop()
         await self.ir_para_ritmo(interaction, "afastada")
 
     async def ir_para_ritmo(self, interaction, profundidade):
@@ -381,45 +389,66 @@ class PainelProfundidade(discord.ui.View):
         )
         embed.set_image(url=IMAGENS_PAINEIS["ritmo"])
 
-        view_ritmo = discord.ui.View(timeout=10.0)
-        if self.combo_info["tem_apressada"]:
-            botao_apressada = discord.ui.Button(label="Apressada", emoji="⚡", style=discord.ButtonStyle.primary)
-            botao_apressada.callback = self.finalizar_levantamento_wrapper("apressada", profundidade)
-            view_ritmo.add_item(botao_apressada)
-
-        botao_neutra = discord.ui.Button(label="Neutra", emoji="⚖️", style=discord.ButtonStyle.secondary)
-        botao_neutra.callback = self.finalizar_levantamento_wrapper("neutra", profundidade)
-        view_ritmo.add_item(botao_neutra)
-
-        botao_atrasada = discord.ui.Button(label="Atrasada", emoji="🐢", style=discord.ButtonStyle.secondary)
-        botao_atrasada.callback = self.finalizar_levantamento_wrapper("atrasada", profundidade)
-        view_ritmo.add_item(botao_atrasada)
-
+        view_ritmo = PainelRitmo(self.tecnica, self.combo_info, profundidade, self.channel_id, self.autor_id)
+        view_ritmo.mensagem_original = interaction.message
         await interaction.response.edit_message(embed=embed, view=view_ritmo)
 
-    def finalizar_levantamento_wrapper(self, ritmo, profundidade):
+    async def on_timeout(self):
+        if self._finalizado or not self.mensagem_original:
+            return
+        await asyncio.sleep(1.5)
+        _marcar_ponto_adversario(estado.get_match(self.channel_id))
+        try:
+            await self.mensagem_original.edit(embed=_embed_timeout_levantamento(), view=None)
+        except Exception:
+            pass
+
+
+class PainelRitmo(discord.ui.View):
+    def __init__(self, tecnica, combo_info, profundidade, channel_id, autor_id):
+        super().__init__(timeout=10.0)
+        self.tecnica = tecnica
+        self.combo_info = combo_info
+        self.profundidade = profundidade
+        self.channel_id = channel_id
+        self.autor_id = autor_id
+        self.mensagem_original = None
+        self._finalizado = False
+        self.criar_botoes()
+
+    def criar_botoes(self):
+        self.clear_items()
+        if self.combo_info["tem_apressada"]:
+            b = discord.ui.Button(label="Apressada", emoji="⚡", style=discord.ButtonStyle.primary)
+            b.callback = self.wrap("apressada")
+            self.add_item(b)
+        b = discord.ui.Button(label="Neutra", emoji="⚖️", style=discord.ButtonStyle.secondary)
+        b.callback = self.wrap("neutra")
+        self.add_item(b)
+        b = discord.ui.Button(label="Atrasada", emoji="🐢", style=discord.ButtonStyle.secondary)
+        b.callback = self.wrap("atrasada")
+        self.add_item(b)
+
+    def wrap(self, ritmo):
         async def callback(interaction: discord.Interaction):
-            await self.calcular_resultado_final(interaction, ritmo, profundidade)
+            if self._finalizado: return
+            self._finalizado = True; self.stop()
+            await self.calcular_resultado_final(interaction, ritmo)
         return callback
 
-    async def calcular_resultado_final(self, interaction, ritmo, profundidade):
+    async def calcular_resultado_final(self, interaction, ritmo):
         match = estado.get_match(self.channel_id)
         jogador = obter_jogador(interaction.user.id)
         maestria_lev = jogador.get("maestria_levantamento", 5)
         tecnica = self.tecnica
 
-        # Buff base pela técnica
         if tecnica == "toque":
             buff_tecnica = int(maestria_lev * 1.0)
-            precisao = "alta"
         elif tecnica == "manchete":
             buff_tecnica = int(maestria_lev * 0.6)
-            precisao = "baixa"
-        else:  # salto
+        else:
             buff_tecnica = int(maestria_lev * 0.8)
-            precisao = "média"
 
-        # Ajuste pelo ritmo
         if ritmo == "apressada":
             buff_ritmo = 2
         elif ritmo == "atrasada":
@@ -427,36 +456,33 @@ class PainelProfundidade(discord.ui.View):
         else:
             buff_ritmo = 0
 
-        # Ajuste pela profundidade (colada é arriscada)
-        if profundidade == "colada":
-            buff_prof = 1
-        else:
-            buff_prof = 0
+        buff_prof = 1 if self.profundidade == "colada" else 0
+
+        # Buff especial de CB (levantador)
+        buff_cb = match.get("buffs_cb", {}).get("levantador", 0)
 
         dado_puro = random.randint(1, 10)
-        buff_total = buff_tecnica + buff_ritmo + buff_prof
+        buff_total = buff_tecnica + buff_ritmo + buff_prof + buff_cb
         valor_final = dado_puro + buff_total
 
         if valor_final <= 8:
-            qualidade = "ruim"; cor = discord.Color.dark_red()
+            qualidade, cor = "ruim", discord.Color.dark_red()
         elif valor_final <= 12:
-            qualidade = "normal"; cor = discord.Color.light_grey()
+            qualidade, cor = "normal", discord.Color.light_grey()
         elif valor_final <= 16:
-            qualidade = "boa"; cor = discord.Color.green()
+            qualidade, cor = "boa", discord.Color.green()
         else:
-            qualidade = "perfeita"; cor = discord.Color.gold()
+            qualidade, cor = "perfeita", discord.Color.gold()
 
         nome_combo = self.combo_info["nome"]
         janela_ideal = self.combo_info["janela_ideal"]
         tempo_reacao = self.combo_info["tempo_reacao"]
 
-        # Se ritmo apressada, reduz a janela
         if ritmo == "apressada":
             janela_ideal = max(2.0, janela_ideal - 3.0)
         elif ritmo == "atrasada":
             janela_ideal += 3.0
 
-        # Salva o timing para o corte
         match["timing_corte"][interaction.user.id] = {
             "timestamp": time.time(),
             "janela_ideal": janela_ideal,
@@ -466,21 +492,22 @@ class PainelProfundidade(discord.ui.View):
             "combo": nome_combo,
             "tecnica": tecnica,
             "ritmo": ritmo,
-            "profundidade": profundidade,
+            "profundidade": self.profundidade,
         }
-        match["rally"] = True
 
         imagem = IMAGENS_LEV.get(nome_combo.lower(), IMAGENS_LEV["second"]).get(qualidade, IMAGENS_LEV["second"]["normal"])
+
+        extra_cb = f"\n꒰ 🙌 ꒱ - **Bônus de CB (levantador):** +{buff_cb}" if buff_cb else ""
 
         embed = discord.Embed(
             title=f"⭑₊˚꒰ 🙌 ꒱﹕ Levantamento {qualidade} ({nome_combo})!",
             description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você levantou com a técnica **{tecnica}**, arco **{self.combo_info['nome']}**, "
-                f"profundidade **{profundidade}** e ritmo **{ritmo}**! O levantamento saiu **{qualidade}**.\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você levantou com a técnica **{tecnica}**, arco **{nome_combo}**, "
+                f"profundidade **{self.profundidade}** e ritmo **{ritmo}**! O levantamento saiu **{qualidade}**.{extra_cb}\n\n"
                 "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                 "⭑₊˚ 🎲﹕ Dados\n\n"
                 f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
-                f"꒰ 🌟 ꒱ - Buffs (técnica+ritmo+prof): {buff_total}\n"
+                f"꒰ 🌟 ꒱ - Buffs (técnica+ritmo+prof+cb): {buff_total}\n"
                 f"꒰ 🎲 ꒱ - Dado tentado: 1d10+{buff_total}\n"
                 f"꒰ 🍀 ꒱ - Valor final: {valor_final}\n"
                 f"꒰ 💬 ꒱ - Observação: O atacante tem até ``{janela_ideal:.1f}s`` para cortar (``d!c``).\n\n"
@@ -492,44 +519,32 @@ class PainelProfundidade(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=None)
 
     async def on_timeout(self):
-        if self.mensagem_original:
-            match = estado.get_match(self.channel_id)
-            if match["rally"]:
-                match["chance_ball"] = True
-                embed_timeout = discord.Embed(
-                    title="⭑₊˚꒰ 🏐 ꒱﹕ Você recebeu a bola mas ninguém quis levantar!",
-                    description=(
-                        "⭑₊˚𖦹﹕ㅤA bola foi recebida com sucesso mas parece que ninguém teve a coragem de levantar, mas ainda não é ponto do adversario! Vocês ainda podem manter a bola viva passando cb com ``d!r``\n\n"
-                        "꒰ 💬 ꒱ - Observação: Use ``d!r`` em até 10 segundos para passar a bola!"
-                    ),
-                    color=discord.Color.from_rgb(255, 219, 88)
-                )
-            else:
-                embed_timeout = discord.Embed(
-                    title="⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!",
-                    description=(
-                        "⭑₊˚𖦹﹕ㅤAcho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente.\n\n"
-                        "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
-                    ),
-                    color=discord.Color.from_rgb(0, 0, 0)
-                )
-            try:
-                await self.mensagem_original.edit(embed=embed_timeout, view=None)
-            except Exception:
-                pass
+        if self._finalizado or not self.mensagem_original:
+            return
+        await asyncio.sleep(1.5)
+        _marcar_ponto_adversario(estado.get_match(self.channel_id))
+        try:
+            await self.mensagem_original.edit(embed=_embed_timeout_levantamento(), view=None)
+        except Exception:
+            pass
 
+
+# ---------- COG ----------
 
 class Levantamento(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.command(name="l", aliases=["levantar", "levantamento", "set"])
+    @commands.command(name="l", aliases=["levantar", "levantamento", "set"], case_insensitive=True)
     async def levantar(self, ctx):
         match = estado.get_match(ctx.channel.id)
         if not match["rally"]:
-            await ctx.send("❌ Você não pode levantar sem antes ter uma recepção ativa! Use `d!r-s` primeiro.", delete_after=5)
+            # TODO: mensagem especial
+            await ctx.send("❌ Você não pode levantar agora! Use `d!r-s` primeiro.", delete_after=5)
             return
 
+        # Cancela timer silencioso (o jogador usou d!l a tempo)
+        _cancelar_timer_levantamento(match)
         match["chance_ball"] = False
 
         embed = discord.Embed(
