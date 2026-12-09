@@ -4,7 +4,6 @@ import random
 import asyncio
 import estado
 
-# --- IMAGENS ---
 IMAGENS_QUADRA = {
     "2v2": "https://i.postimg.cc/HWrdDFYV/Screenshot-2026-11-28-at-18-22-17.png",
     "3v3": "https://i.postimg.cc/9QGkHYwt/Screenshot-2026-11-28-at-18-20-56.png",
@@ -56,18 +55,18 @@ def gerar_texto_posicoes(modalidade):
     else: posicoes = [1, 2, 3, 4, 5, 6]
     texto = ""
     for pos in posicoes:
-        texto += f"> ꒰{pos}️⃣ ꒱ - __**Posição {pos}:**__ {descricoes[pos]}\n"
+        texto += f"꒰{pos}️⃣ ꒱ - Posição {pos}: {descricoes[pos]}\n"
     return texto
 
 async def timer_ace(interaction, modalidade):
     await asyncio.sleep(20)
     if not estado.RALLY_ATIVO:
         embed_ace = discord.Embed(
-            title="**__⭑₊˚꒰ 🎯  ꒱﹕ No touch ace!__**",
+            title="⭑₊˚꒰ 🎯 ꒱﹕ No touch ace!",
             description=(
-                "> ⭑₊˚𖦹﹕ㅤ*_Parece que ninguém teve tempo de reação para receber esse saque e ele passou direto marcando um ponto grátis para a equipe que sacou! ``20 Segundos`` é muito tempo para apenas apreciar a vista, vamo querer por a cabeça de volta no jogo?_*\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "> ꒰ 💬 ꒱ - __``Observação:``__ Parece que ninguém recebeu, ponto direto do time que sacou!"
+                "⭑₊˚𖦹﹕ㅤParece que ninguém teve tempo de reação para receber esse saque e ele passou direto marcando um ponto grátis para a equipe que sacou! ``20 Segundos`` é muito tempo para apenas apreciar a vista, vamo querer por a cabeça de volta no jogo?\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "꒰💬꒱ - Observação: Parece que ninguém recebeu, ponto direto do time que sacou!"
             ),
             color=discord.Color.from_rgb(0, 0, 0)
         )
@@ -103,16 +102,16 @@ class BotoesPosicao(discord.ui.View):
 
         if qualidade == "fora":
             embed_isolado = discord.Embed(
-                title=f"**__⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!__**",
+                title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!",
                 description=(
-                    f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi isolada. A bola foi para FORA! Você forçou demais a mira e acabou errando a quadra inteira._*\n\n"
-                    "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                    "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
-                    f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
-                    f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buffs}\n"
-                    f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d{base}+{buffs}\n"
-                    f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final}\n"
-                    f"> ꒰ 💬 ꒱ - __``Observação:``__ Ponto direto do adversario"
+                    f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi isolada. A bola foi para FORA! Você forçou demais a mira e acabou errando a quadra inteira.\n\n"
+                    "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                    "⭑₊˚ 🎲﹕ Dados\n\n"
+                    f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
+                    f"꒰ 🌟 ꒱ - Buffs: {buffs}\n"
+                    f"꒰ 🎲 ꒱ - Dado tentado: 1d{base}+{buffs}\n"
+                    f"꒰ 🍀 ꒱ - Valor final: {valor_final}\n"
+                    f"꒰ 💬 ꒱ - Observação: Ponto direto do adversario"
                 ),
                 color=cor
             )
@@ -120,22 +119,22 @@ class BotoesPosicao(discord.ui.View):
             await interaction.response.edit_message(embed=embed_isolado, view=None)
             return
 
-        if qualidade == "ruim": texto_reacao = "pelo visto você ta precisando treinar mais!"
-        elif qualidade == "normal": texto_reacao = "não foi perfeito, mas deu pra colocar a bola em jogo."
-        elif qualidade == "boa": texto_reacao = "Um saque forte! A recepção vai ter que se esforçar."
-        else: texto_reacao = "UM SAQUE PERFEITO! A bola desce como um foguete."
+        if qualidade == "ruim": texto_reacao = "pelo visto você ta precisando treinar mais! Nesse caso, o líbero e o ponta podem tentar pegar mesmo que a bola não tenha caído neles!"
+        elif qualidade == "normal": texto_reacao = "não foi perfeito, mas deu pra colocar a bola em jogo. O líbero pode tentar pegar se a bola não cair nele."
+        elif qualidade == "boa": texto_reacao = "Um saque forte! A recepção vai ter que se esforçar para não deixar cair."
+        else: texto_reacao = "UM SAQUE PERFEITO! A bola desce como um foguete, a recepção vai penar pra pegar isso!"
 
         embed = discord.Embed(
-            title=f"**__⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!__**",
+            title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi {qualidade}. {texto_reacao}_*\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
-                f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
-                f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buffs}\n"
-                f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d{base}+{buffs}\n"
-                f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final}\n"
-                f"> ꒰ 💬 ꒱ - __``Observação:``__ A recepção tem 20 segundos para reagir."
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi {qualidade}. {texto_reacao}\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 🎲﹕ Dados\n\n"
+                f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
+                f"꒰ 🌟 ꒱ - Buffs: {buffs}\n"
+                f"꒰ 🎲 ꒱ - Dado tentado: 1d{base}+{buffs}\n"
+                f"꒰ 🍀 ꒱ - Valor final: {valor_final}\n"
+                f"꒰ 💬 ꒱ - Observação: A recepção tem 20 segundos para reagir ao saque e recebe-lo"
             ),
             color=cor
         )
@@ -156,12 +155,14 @@ class BotoesPosicao(discord.ui.View):
 
         imagem_resultado = obter_imagem_resultado(self.modalidade, pos_final)
         embed_aviso = discord.Embed(
-            title=f"**__⭑₊˚꒰🏹꒱﹕ {texto_posicao}__**",
+            title=f"⭑₊˚꒰🏹꒱﹕ {texto_posicao}",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_Reajam ao saque o quanto antes, ou, até ``20 segundos``! O comando da recepção de saque é ``d!r-s``, sendo um saque da qualidade {qualidade}._*\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
-                "> ꒰ 💬 ꒱ - __``Observação:``__ Alguém reaja em até ``20 segundos``!"
+                f"⭑₊˚𖦹﹕ㅤReajam ao saque o quanto antes, ou, até ``20 segundos``! O comando da recepção de saque é ``d!r-s``, sendo um saque da qualidade {qualidade}, "
+                + ("líbero e pontas podem se posicionar para receber o saque mesmo que o saque nao tenha caído na posição deles!" if qualidade == "ruim" else ("apenas o líbero pode tentar pegar o saque se não cair nele!" if qualidade == "normal" else "somente quem estiver na posição do saque pode receber!")) +
+                "\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 🎲﹕ Dados\n\n"
+                "꒰ 💬 ꒱ - Observação: Alguém reaja em até ``20 segundos``!"
             ),
             color=cor
         )
@@ -174,10 +175,10 @@ class BotoesPosicao(discord.ui.View):
     async def on_timeout(self):
         if self.mensagem_original:
             embed_timeout = discord.Embed(
-                title="**__⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!__**",
+                title="⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!",
                 description=(
-                    "> ⭑₊˚𖦹﹕ㅤ*_Parece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções_*\n\n"
-                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                    "⭑₊˚𖦹﹕ㅤParece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções\n\n"
+                    "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
                 ),
                 color=discord.Color.from_rgb(0, 0, 0)
             )
@@ -205,15 +206,15 @@ class BotoesMira(discord.ui.View):
     async def mostrar_posicoes(self, interaction, mira_tipo):
         texto_posicoes = gerar_texto_posicoes(self.modalidade)
         embed_posicao = discord.Embed(
-            title="**__⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque!__**",
+            title="⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque!",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir!_*\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 📌﹕ __**Mira do Saque**__\n\n"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir! Como este é um saque básico, a base do rolamento começa em 5 e sobe +1 a cada nível. Quanto mais você tenta mirar, maior a chance de enviar a bola para fora.\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 📌﹕ Mira do Saque\n\n"
                 f"{texto_posicoes}\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada."
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 🎲﹕ Aviso de Tempo\n\n"
+                "꒰💬꒱ - Observação: O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada e o ponto vai direto para o time adversário."
             ),
             color=discord.Color.blue()
         )
@@ -225,10 +226,10 @@ class BotoesMira(discord.ui.View):
     async def on_timeout(self):
         if self.mensagem_original:
             embed_timeout = discord.Embed(
-                title="**__⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!__**",
+                title="⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!",
                 description=(
-                    "> ⭑₊˚𖦹﹕ㅤ*_Parece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções_*\n\n"
-                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                    "⭑₊˚𖦹﹕ㅤParece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções\n\n"
+                    "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
                 ),
                 color=discord.Color.from_rgb(0, 0, 0)
             )
@@ -254,17 +255,17 @@ class BotoesModalidade(discord.ui.View):
 
     async def ir_para_mira(self, interaction, modalidade):
         embed_mira = discord.Embed(
-            title="**__⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque!__**",
+            title="⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque!",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir!_*\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 📌﹕ __**Mira do Saque**__\n\n"
-                "> ꒰ ❌ ꒱ - __**Sem mira:**__ A bola é enviada sem direção definida. Qualquer jogador do time adversário tem a mesma probabilidade de receber.\n"
-                "> ꒰ 🟡 ꒱ - __**Mira uma região:**__ Você foca em um setor específico da quadra. A bola tem grande chance de cair na área escolhida e nos arredores.\n"
-                "> ꒰ 🎯 ꒱ - __**Mira certeira:**__ Você aponta para um jogador específico. A bola vai na direção dele.\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada."
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir! Como este é um saque básico, a base do rolamento começa em 5 e sobe +1 a cada nível. Quanto mais você tenta mirar, maior a chance de enviar a bola para fora.\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 📌﹕ Mira do Saque\n\n"
+                "꒰ ❌ ꒱ - Sem mira: A bola é enviada sem direção definida. Qualquer jogador do time adversário tem a mesma probabilidade de receber.\n"
+                "꒰ 🟡 ꒱ - Mira uma região: Você foca em um setor específico da quadra. A bola tem grande chance de cair na área escolhida e nos arredores.\n"
+                "꒰ 🎯 ꒱ - Mira certeira: Você aponta para um jogador específico. A bola vai na direção dele.\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 🎲﹕ Aviso de Tempo\n\n"
+                "꒰💬꒱ - Observação: O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada e o ponto vai direto para o time adversário."
             ),
             color=discord.Color.blue()
         )
@@ -276,10 +277,10 @@ class BotoesModalidade(discord.ui.View):
     async def on_timeout(self):
         if self.mensagem_original:
             embed_timeout = discord.Embed(
-                title="**__⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!__**",
+                title="⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!",
                 description=(
-                    "> ⭑₊˚𖦹﹕ㅤ*_Parece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções_*\n\n"
-                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                    "⭑₊˚𖦹﹕ㅤParece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções\n\n"
+                    "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
                 ),
                 color=discord.Color.from_rgb(0, 0, 0)
             )
@@ -293,18 +294,18 @@ class BotoesSaque(discord.ui.View):
     @discord.ui.button(label="Simples", emoji="🥴", style=discord.ButtonStyle.primary)
     async def botao_simples(self, interaction: discord.Interaction, button: discord.ui.Button):
         embed_modalidade = discord.Embed(
-            title="**__⭑₊˚꒰🏹꒱﹕ Você decide o formato que vai sacar__**",
+            title="⭑₊˚꒰🏹꒱﹕ Você decide o formato que vai sacar",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, escolha a modalidade do seu saque. Este é o formato do saque simples — seu dado base é 5 e sobe +1 a cada nível._*\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 📌﹕ __**Modalidades de Saque**__\n\n"
-                "> ꒰ 2️⃣ ꒱ - __**2v2:**__ Saque na modalidade onde tem 2 pessoas em cada lado da quadra.\n"
-                "> ꒰ 3️⃣ ꒱ - __**3v3:**__ Saque na modalidade onde tem 3 pessoas em cada lado da quadra.\n"
-                "> ꒰ 4️⃣ ꒱ - __**4v4:**__ Saque na modalidade onde tem 4 pessoas em cada lado da quadra.\n"
-                "> ꒰ 6️⃣ ꒱ - __**6v6:**__ Saque na modalidade onde tem 6 pessoas em cada lado da quadra.\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Tempo de Reação**__\n\n"
-                "> ꒰ 💬 ꒱ - __``Atenção:``__ O cronômetro está rodando. Se a escolha não for feita em 10 segundos, a bola cai — e o ponto é do adversário."
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, escolha a modalidade do seu saque. Este é o formato do saque simples — seu dado base é 5 e sobe +1 a cada nível.\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 📌﹕ Modalidades de Saque\n\n"
+                "꒰ 2️⃣ ꒱ - 2v2: Saque na modalidade onde tem 2 pessoas em cada lado da quadra.\n"
+                "꒰ 3️⃣ ꒱ - 3v3: Saque na modalidade onde tem 3 pessoas em cada lado da quadra.\n"
+                "꒰ 4️⃣ ꒱ - 4v4: Saque na modalidade onde tem 4 pessoas em cada lado da quadra.\n"
+                "꒰ 6️⃣ ꒱ - 6v6: Saque na modalidade onde tem 6 pessoas em cada lado da quadra.\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 🎲﹕ Tempo de Reação\n\n"
+                "꒰ 💬 ꒱ - Atenção: O cronômetro está rodando. Se a escolha não for feita em 10 segundos, a bola cai — e o ponto é do adversário."
             ),
             color=discord.Color.blue()
         )
@@ -320,10 +321,10 @@ class BotoesSaque(discord.ui.View):
     async def on_timeout(self):
         if self.mensagem_original:
             embed_timeout = discord.Embed(
-                title="**__⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!__**",
+                title="⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!",
                 description=(
-                    "> ⭑₊˚𖦹﹕ㅤ*_Parece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções_*\n\n"
-                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                    "⭑₊˚𖦹﹕ㅤParece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções\n\n"
+                    "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
                 ),
                 color=discord.Color.from_rgb(0, 0, 0)
             )
@@ -340,16 +341,16 @@ class Saque(commands.Cog):
             return
 
         embed = discord.Embed(
-            title="**__⭑₊˚꒰🏹꒱﹕ Você se prepara para sacar.__**",
+            title="⭑₊˚꒰🏹꒱﹕ Você se prepara para sacar.",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_{ctx.author.mention}, a quadra prende a respiração. A bola está na sua mão e o saque define o ritmo do rally. A escolha é sua: jogar no seguro ou arriscar o saque matador. Lembre-se, as técnicas complexas exigem domínio prévio. Você tem 10 segundos para decidir._*\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 📌﹕ __**Tipos de Saque**__\n\n"
-                "> ꒰ 🥴 ꒱ - __**Simples:**__ O arroz com feijão.\n"
-                "> ꒰ 🤓 ꒱ - __**Complexo:**__ O saque que quebra padrões (Requer 8 níveis de Maestria).\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Tempo de Reação**__\n\n"
-                "> ꒰ 💬 ꒱ - __``Atenção:``__ O cronômetro está rodando."
+                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, a quadra prende a respiração. A bola está na sua mão e o saque define o ritmo do rally. A escolha é sua: jogar no seguro ou arriscar o saque matador. Lembre-se, as técnicas complexas exigem domínio prévio. Você tem 10 segundos para decidir.\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 📌﹕ Tipos de Saque\n\n"
+                "꒰ 🥴 ꒱ - Simples: O arroz com feijão. Sem efeitos, sem curvas, só a bola cruzando a rede. Se você tiver proficiência alta, ainda dá para mirar em um canto especifico da quadra, fazendo pressão no time adversário e tentando dessincronizar o ataque adversário.\n"
+                "꒰ 🤓 ꒱ - Complexo: O saque que quebra padrões. Flutuante, viagem, jornada ou híbrido — todos caem aqui. Para escolher esta opção, você precisa ter a técnica aprendida e 8 níveis de Maestria no fundamento.\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 🎲﹕ Tempo de Reação\n\n"
+                "꒰ 💬 ꒱ - Atenção: O cronômetro está rodando. Se a escolha não for feita em 10 segundos, a bola cai e o ponto vai direto pro time adversário."
             ),
             color=discord.Color.blue()
         )

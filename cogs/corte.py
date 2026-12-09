@@ -35,10 +35,10 @@ class BotoesForcaCorte(discord.ui.View):
             await self.executar_corte(interaction, "Máxima", 4)
         else:
             embed = discord.Embed(
-                title="**__⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte Máximo!__**",
+                title="⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte Máximo!",
                 description=(
-                    f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, você tentou cravar a bola no chão com a força máxima, mas ERROU! A bola foi para fora e o ponto é do adversário._*\n\n"
-                    "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
+                    f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você tentou cravar a bola no chão com a força máxima, mas ERROU! A bola foi para fora e o ponto é do adversário.\n\n"
+                    "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•"
                 ),
                 color=discord.Color.dark_red()
             )
@@ -78,17 +78,17 @@ class BotoesForcaCorte(discord.ui.View):
         tempo_nome = mapa_tempo.get(self.nome_combo, "tempo")
 
         embed = discord.Embed(
-            title=f"**__⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte {qualidade_corte} no {tempo_nome}!__**",
+            title=f"⭑₊˚꒰ ✂️  ꒱﹕ Você executou um corte {qualidade_corte} no {tempo_nome}!",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, O seu corte de força {nome_forca} resultou um dado de ``{valor_final_corte}``! {texto_mira} {texto_bonus} O levantamento também não era o ideal para sua estatura, então você não recebe nenhum bônus adicional!_*\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
-                f"> ꒰ 🎰 ꒱ - __``Puro:``__ {dado_puro}\n"
-                f"> ꒰ 🌟 ꒱ - __``Buffs:``__ {buff_total_jogador}\n"
-                f"> ꒰ 🎲 ꒱ - __``Dado tentado:``__ 1d10+{buff_total_jogador}\n"
-                f"> ꒰ 🍀 ꒱ - __``Valor final:``__ {valor_final_corte}\n"
-                f"> ꒰ 💬 ꒱ - __``Observação:``__ O bloqueio tem até ``{self.tempo_reacao}`` para reagir ao seu corte\n\n"
-                "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``"
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, O seu corte de força {nome_forca} resultou um dado de ``{valor_final_corte}``! {texto_mira} {texto_bonus} O levantamento também não era o ideal para sua estatura, então você não recebe nenhum bônus adicional!\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 🎲﹕ Dados\n\n"
+                f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
+                f"꒰ 🌟 ꒱ - Buffs: {buff_total_jogador}\n"
+                f"꒰ 🎲 ꒱ - Dado tentado: 1d10+{buff_total_jogador}\n"
+                f"꒰ 🍀 ꒱ - Valor final: {valor_final_corte}\n"
+                f"꒰ 💬 ꒱ - Observação: O bloqueio tem até ``{self.tempo_reacao}`` para reagir ao seu corte\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•"
             ),
             color=cor_corte
         )
@@ -97,10 +97,10 @@ class BotoesForcaCorte(discord.ui.View):
     async def on_timeout(self):
         if self.mensagem_original:
             embed_timeout = discord.Embed(
-                title="**__⭑₊˚꒰ ✂️  ꒱﹕ Você pensou demais!__**",
+                title="⭑₊˚꒰ ✂️  ꒱﹕ Você pensou demais!",
                 description=(
-                    "> ⭑₊˚𖦹﹕ㅤ*_Você fez toda a preparação do seu corte mas esqueceu de completar a ação, fica de lição e na proxima vez ve se lembra de terminar de cortar._*\n\n"
-                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                    "⭑₊˚𖦹﹕ㅤVocê fez toda a preparação do seu corte mas esqueceu de completar a ação, fica de lição e na proxima vez ve se lembra de terminar de cortar.\n\n"
+                    "꒰ 💬 ꒱ - Observação: Ponto do time adversário"
                 ),
                 color=discord.Color.from_rgb(0, 0, 0)
             )
@@ -146,24 +146,24 @@ class Corte(commands.Cog):
         maestria_corte = jogador.get("maestria_corte", 5)
 
         embed = discord.Embed(
-            title="**__⭑₊˚꒰✂️ ꒱﹕ Você prepara um corte de nível [X]!__**",
+            title="⭑₊˚꒰✂️ ꒱﹕ Você prepara um corte de nível [X]!",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_{ctx.author.mention}, Você observa o levantamento vindo na sua direção com uma trajetória {qualidade_lev} — com quanta força você pretende acertar essa bola? Você tem apenas ``10 segundos`` para escolher!_*\n\n"
-                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
-                "⭑₊˚ 📌﹕ __**Botões**__\n\n"
-                "> ꒰🕊️ ꒱ - __**Baixa:**__ Você contém sua força ao máximo, dando quase que apenas um pequeno toque na bola; essa força confere um debuff natural de -3 no seu corte.\n"
-                "> ꒰🟡 ꒱ - __**Média:**__ A força média é o equilíbrio perfeito entre força e controle, sendo difícil errar com essa força.\n"
-                "> ꒰💥 ꒱ - __**Alta:**__ A bola vem na sua direção e você pretende acertar ela com força, mas sem exagerar para não perder o controle de onde ela vai, conferindo um buff de +2 no corte.\n"
-                "> ꒰💣 ꒱ - __**Máxima:**__ Você pretende cravar a bola no chão com tudo! Essa força tem apenas 50% de chance de acertar, mas confere um buff natural de +4 no seu corte.\n\n"
-                "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
-                "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ Se você não escolher a força do seu corte em até ``10 segundos``, será adicionado um ponto para o time adversário!"
+                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, Você observa o levantamento vindo na sua direção com uma trajetória {qualidade_lev} — com quanta força você pretende acertar essa bola? Você tem apenas ``10 segundos`` para escolher!\n\n"
+                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                "⭑₊˚ 📌﹕ Botões\n\n"
+                "꒰🕊️ ꒱ - Baixa: Você contém sua força ao máximo, dando quase que apenas um pequeno toque na bola; essa força confere um debuff natural de -3 no seu corte.\n"
+                "꒰🟡 ꒱ - Média: A força média é o equilíbrio perfeito entre força e controle, sendo difícil errar com essa força.\n"
+                "꒰💥 ꒱ - Alta: A bola vem na sua direção e você pretende acertar ela com força, mas sem exagerar para não perder o controle de onde ela vai, conferindo um buff de +2 no corte.\n"
+                "꒰💣 ꒱ - Máxima: Você pretende cravar a bola no chão com tudo! Essa força tem apenas 50% de chance de acertar, mas confere um buff natural de +4 no seu corte.\n\n"
+                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                "⭑₊˚ 🎲﹕ Aviso de Tempo\n\n"
+                "꒰💬꒱ - Observação: Se você não escolher a força do seu corte em até ``10 segundos``, será adicionado um ponto para o time adversário!"
             ),
             color=discord.Color.blue()
         )
         embed.set_image(url=IMAGEM_CORTE)
         
-        nome_combo = "Second" # Aqui você precisa passar o combo correto salvo no estado. Vou deixar fixo para o exemplo, mas você deve pegar do TIMING_CORTE.
+        nome_combo = "Second" 
         
         view = BotoesForcaCorte(qualidade_lev, tempo_reacao, buff_bloqueio, maestria_corte, nome_combo)
         message = await ctx.send(embed=embed, view=view)
