@@ -88,26 +88,39 @@ class MenuPerfil(discord.ui.View):
             )
             embed.set_image(url="https://i.postimg.cc/DySRLhHF/16498692a6598b014d5829178d68c0c6-(1).jpg")
 
-        elif pagina == "exp":
+         elif pagina == "exp":
+            jogador = obter_jogador(self.user_id)
+            
+            # Puxa as maestrias do banco de dados
+            m_corte = jogador.get("maestria_corte", 0)
+            m_saque = jogador.get("maestria_saque", 0)
+            m_bloqueio = jogador.get("maestria_bloqueio", 0)
+            m_rec = jogador.get("maestria_rec", 0)
+            m_rec_saque = jogador.get("maestria_rec_saque", 0)
+            m_lev = jogador.get("maestria_levantamento", 0)
+            
+            # Cálculo do EXP total (exemplo simplificado para o seu caso)
+            exp_total = (m_corte*1000) + (m_saque*1000) + (m_bloqueio*1000) + (m_rec*1000) + (m_rec_saque*1000) + (m_lev*1000)
+
             embed = discord.Embed(
                 title=f"୨୧꒰📃 ꒱﹕Maestrias de {user.display_name} ୨୧",
                 description=(
                     f"⭑₊˚𖦹﹕ㅤAqui estão todas as maestrias dos fundamentos do personagem de {user.mention} \n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     "⭑₊˚ 📊 ﹕ **Maestrias**\n\n"
-                    "> **꒰ ✂️ ꒱ -** __``Corte:``__ *Nível 0*\n"
-                    f"> ⭑₊˚ ୨୧ *0/1000* {criar_barra(0, 1000, '🟥')}\n\n"
-                    "> **꒰ 🏹 ꒱ -** __``Saque:``__ *Nível 2*\n"
-                    f"> ⭑₊˚ ୨୧ *0/2000* {criar_barra(0, 2000, '🟫')}\n\n"
-                    "> **꒰ 🛡️ ꒱ -** __``Bloqueio:``__ *Nível 0*\n"
-                    f"> ⭑₊˚ ୨୧ *0/1000* {criar_barra(0, 1000, '🟦')}\n\n"
-                    "> **꒰ 👊 ꒱ -** __``Recepção:``__ *Nível 1*\n"
-                    f"> ⭑₊˚ ୨୧ *500/1000* {criar_barra(500, 1000, '🟨')}\n\n"
-                    "> **꒰ 🧤 ꒱ -** __``Rec. Saque:``__ *Nível 0*\n"
-                    f"> ⭑₊˚ ୨୧ *0/1000* {criar_barra(0, 1000, '🟪')}\n\n"
-                    "> **꒰ 👐 ꒱ -** __``Levantamento:``__ *Nível 0*\n"
-                    f"> ⭑₊˚ ୨୧ *0/1000* {criar_barra(0, 1000, '🟩')}\n\n"
-                    "> **꒰ 📊 ꒱ -** __``EXP Total:``__ *2500*\n\n"
+                    f"> **꒰ ✂️ ꒱ -** __``Corte:``__ *Nível {m_corte}*\n"
+                    f"> ⭑₊˚ ୨୧ *{m_corte*1000}/{m_corte*1000}* {criar_barra(1, 1, '🟥')}\n\n"
+                    f"> **꒰ 🏹 ꒱ -** __``Saque:``__ *Nível {m_saque}*\n"
+                    f"> ⭑₊˚ ୨୧ *{m_saque*1000}/{m_saque*1000}* {criar_barra(1, 1, '🟫')}\n\n"
+                    f"> **꒰ 🛡️ ꒱ -** __``Bloqueio:``__ *Nível {m_bloqueio}*\n"
+                    f"> ⭑₊˚ ୨୧ *{m_bloqueio*1000}/{m_bloqueio*1000}* {criar_barra(1, 1, '🟦')}\n\n"
+                    f"> **꒰ 👊 ꒱ -** __``Recepção:``__ *Nível {m_rec}*\n"
+                    f"> ⭑₊˚ ୨୧ *{m_rec*1000}/{m_rec*1000}* {criar_barra(1, 1, '🟨')}\n\n"
+                    f"> **꒰ 🧤 ꒱ -** __``Rec. Saque:``__ *Nível {m_rec_saque}*\n"
+                    f"> ⭑₊˚ ୨୧ *{m_rec_saque*1000}/{m_rec_saque*1000}* {criar_barra(1, 1, '🟪')}\n\n"
+                    f"> **꒰ 👐 ꒱ -** __``Levantamento:``__ *Nível {m_lev}*\n"
+                    f"> ⭑₊˚ ୨୧ *{m_lev*1000}/{m_lev*1000}* {criar_barra(1, 1, '🟩')}\n\n"
+                    f"> **꒰ 📊 ꒱ -** __``EXP Total:``__ *{exp_total}*\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
                     f"{obter_texto_botoes()}\n\n"
                     "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"

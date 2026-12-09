@@ -604,7 +604,8 @@ class Levantamento(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.command(name="l", aliases=["levantar", "levantamento", "set"], case_insensitive=True)
+    # REMOVIDO O ALIAS "set" AQUI
+    @commands.command(name="l", aliases=["levantar", "levantamento"], case_insensitive=True)
     async def levantar(self, ctx):
         match = estado.get_match(ctx.channel.id)
         if not match["rally"]:
