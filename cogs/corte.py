@@ -15,6 +15,7 @@ class BotoesForcaCorte(discord.ui.View):
         self.buff_bloqueio = buff_bloqueio
         self.maestria_jogador = maestria_jogador
         self.nome_combo = nome_combo
+        self.mensagem_original = None
 
     @discord.ui.button(label="Baixa", emoji="🕊️", style=discord.ButtonStyle.secondary)
     async def botao_baixa(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -47,7 +48,6 @@ class BotoesForcaCorte(discord.ui.View):
         dado_puro = random.randint(1, 10)
         buff_total_jogador = self.maestria_jogador + buff_forca
         valor_final_corte = dado_puro + buff_total_jogador
-        
         bonus_perfeito = 0
         if valor_final_corte >= 15:
             bonus_perfeito = random.randint(0, 4)
@@ -70,12 +70,9 @@ class BotoesForcaCorte(discord.ui.View):
             cor_corte = discord.Color.gold()
             texto_mira = f"Seu corte foi executado de forma impecável e você recebeu um bônus de +{bonus_perfeito} por isso!"
 
-        if buff_forca > 0: 
-            texto_bonus = f"Você recebeu um bônus de +{buff_forca} pela força {nome_forca}."
-        elif buff_forca < 0: 
-            texto_bonus = f"Você foi penalizado em {buff_forca} pela força {nome_forca}."
-        else: 
-            texto_bonus = "Você não recebeu bônus, mas pelo menos também não foi penalizado."
+        if buff_forca > 0: texto_bonus = f"Você recebeu um bônus de +{buff_forca} pela força {nome_forca}."
+        elif buff_forca < 0: texto_bonus = f"Você foi penalizado em {buff_forca} pela força {nome_forca}."
+        else: texto_bonus = "Você não recebeu bônus, mas pelo menos também não foi penalizado."
 
         mapa_tempo = {"Minus": "Minus", "First": "primeiro tempo", "Second": "segundo tempo", "Third": "terceiro tempo", "High": "High"}
         tempo_nome = mapa_tempo.get(self.nome_combo, "tempo")
@@ -97,12 +94,24 @@ class BotoesForcaCorte(discord.ui.View):
         )
         await interaction.response.edit_message(embed=embed, view=None)
 
+    async def on_timeout(self):
+        if self.mensagem_original:
+            embed_timeout = discord.Embed(
+                title="**__⭑₊˚꒰ ✂️  ꒱﹕ Você pensou demais!__**",
+                description=(
+                    "> ⭑₊˚𖦹﹕ㅤ*_Você fez toda a preparação do seu corte mas esqueceu de completar a ação, fica de lição e na proxima vez ve se lembra de terminar de cortar._*\n\n"
+                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                ),
+                color=discord.Color.from_rgb(0, 0, 0)
+            )
+            await self.mensagem_original.edit(embed=embed_timeout, view=None)
+
 
 class Corte(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.command(name="c")
+    @commands.command(name="c", aliases=["a", "spike", "corte", "cortar", "atacar"])
     async def cortar(self, ctx):
         if ctx.author.id not in estado.TIMING_CORTE:
             await ctx.reply("❌ Você não pode cortar sem um levantamento ativo!")
@@ -154,10 +163,11 @@ class Corte(commands.Cog):
         )
         embed.set_image(url=IMAGEM_CORTE)
         
-        nome_combo = "Second" # Aqui você precisa passar o combo correto salvo no estado.
+        nome_combo = "Second" # Aqui você precisa passar o combo correto salvo no estado. Vou deixar fixo para o exemplo, mas você deve pegar do TIMING_CORTE.
         
         view = BotoesForcaCorte(qualidade_lev, tempo_reacao, buff_bloqueio, maestria_corte, nome_combo)
-        await ctx.send(embed=embed, view=view)
+        message = await ctx.send(embed=embed, view=view)
+        view.mensagem_original = message
 
 async def setup(bot):
     await bot.add_cog(Corte(bot))

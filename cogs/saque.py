@@ -41,21 +41,11 @@ def calcular_saque(nivel, mira_tipo, posicao_escolhida=None):
     elif mira_tipo == "parcial": acertou_mira = random.random() <= 0.50
     else: acertou_mira = True if valor_final >= alvo else False
     diferenca = valor_final - alvo
-    if valor_final < alvo:
-        qualidade = "fora"
-        cor = discord.Color.dark_theme()
-    elif diferenca <= 1:
-        qualidade = "ruim"
-        cor = discord.Color.dark_red()
-    elif diferenca <= 4:
-        qualidade = "normal"
-        cor = discord.Color.light_grey()
-    elif diferenca <= 8:
-        qualidade = "boa"
-        cor = discord.Color.green()
-    else:
-        qualidade = "perfeito"
-        cor = discord.Color.gold()
+    if valor_final < alvo: qualidade = "fora"; cor = discord.Color.dark_theme()
+    elif diferenca <= 1: qualidade = "ruim"; cor = discord.Color.dark_red()
+    elif diferenca <= 4: qualidade = "normal"; cor = discord.Color.light_grey()
+    elif diferenca <= 8: qualidade = "boa"; cor = discord.Color.green()
+    else: qualidade = "perfeito"; cor = discord.Color.gold()
     return dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira
 
 def gerar_texto_posicoes(modalidade):
@@ -75,7 +65,7 @@ async def timer_ace(interaction, modalidade):
         embed_ace = discord.Embed(
             title="**__⭑₊˚꒰ 🎯  ꒱﹕ No touch ace!__**",
             description=(
-                "> ⭑₊˚𖦹﹕ㅤ*_Parece que ninguém teve tempo de reação para receber esse saque e ele passou direto marcando um ponto grátis para a equipe que sacou! ``20 Segundos`` é muito tempo para apenas apreciar a vista, vamo querer por a cabeça de volta no jogo!_*\n\n"
+                "> ⭑₊˚𖦹﹕ㅤ*_Parece que ninguém teve tempo de reação para receber esse saque e ele passou direto marcando um ponto grátis para a equipe que sacou! ``20 Segundos`` é muito tempo para apenas apreciar a vista, vamo querer por a cabeça de volta no jogo?_*\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "> ꒰ 💬 ꒱ - __``Observação:``__ Parece que ninguém recebeu, ponto direto do time que sacou!"
             ),
@@ -89,6 +79,7 @@ class BotoesPosicao(discord.ui.View):
         super().__init__(timeout=15.0)
         self.modalidade = modalidade
         self.mira_tipo = mira_tipo
+        self.mensagem_original = None
         if modalidade == "2v2": posicoes = [1, 2]
         elif modalidade == "3v3": posicoes = [1, 2, 3]
         elif modalidade == "4v4": posicoes = [1, 2, 3, 4]
@@ -129,10 +120,10 @@ class BotoesPosicao(discord.ui.View):
             await interaction.response.edit_message(embed=embed_isolado, view=None)
             return
 
-        if qualidade == "ruim": texto_reacao = "pelo visto você ta precisando treinar mais! Nesse caso, o líbero e o ponta podem tentar pegar mesmo que a bola não tenha caído neles!"
-        elif qualidade == "normal": texto_reacao = "não foi perfeito, mas deu pra colocar a bola em jogo. O líbero pode tentar pegar se a bola não cair nele."
-        elif qualidade == "boa": texto_reacao = "Um saque forte! A recepção vai ter que se esforçar para não deixar cair."
-        else: texto_reacao = "UM SAQUE PERFEITO! A bola desce como um foguete, a recepção vai penar pra pegar isso!"
+        if qualidade == "ruim": texto_reacao = "pelo visto você ta precisando treinar mais!"
+        elif qualidade == "normal": texto_reacao = "não foi perfeito, mas deu pra colocar a bola em jogo."
+        elif qualidade == "boa": texto_reacao = "Um saque forte! A recepção vai ter que se esforçar."
+        else: texto_reacao = "UM SAQUE PERFEITO! A bola desce como um foguete."
 
         embed = discord.Embed(
             title=f"**__⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!__**",
@@ -157,8 +148,7 @@ class BotoesPosicao(discord.ui.View):
             texto_posicao = f"O saque foi para a posição {pos_final}!"
         elif self.mira_tipo == "parcial" and not acertou_mira:
             pos_final = posicao + 1 if posicao < 6 else posicao - 1
-            qualidade = "ruim"
-            cor = discord.Color.dark_red()
+            qualidade = "ruim"; cor = discord.Color.dark_red()
             texto_posicao = f"O saque foi para a posição {pos_final}!"
         else:
             texto_posicao = f"O saque foi para a posição {posicao}!"
@@ -168,12 +158,10 @@ class BotoesPosicao(discord.ui.View):
         embed_aviso = discord.Embed(
             title=f"**__⭑₊˚꒰🏹꒱﹕ {texto_posicao}__**",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_Reajam ao saque o quanto antes, ou, até ``20 segundos``! O comando da recepção de saque é ``d!r-s``, sendo um saque da qualidade {qualidade}, "
-                + ("líbero e pontas podem se posicionar para receber o saque mesmo que o saque nao tenha caído na posição deles!" if qualidade == "ruim" else ("apenas o líbero pode tentar pegar o saque se não cair nele!" if qualidade == "normal" else "somente quem estiver na posição do saque pode receber!")) +
-                "_*\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_Reajam ao saque o quanto antes, ou, até ``20 segundos``! O comando da recepção de saque é ``d!r-s``, sendo um saque da qualidade {qualidade}._*\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Dados**__\n\n"
-                "> ꒰ 💬 ꒱ - __``Observação:``__ Devido a qualidade do saque, as regras de recepção acima se aplicam. É importante que alguém reaja em até ``20 segundos``"
+                "> ꒰ 💬 ꒱ - __``Observação:``__ Alguém reaja em até ``20 segundos``!"
             ),
             color=cor
         )
@@ -183,10 +171,23 @@ class BotoesPosicao(discord.ui.View):
         estado.RALLY_ATIVO.clear()
         estado.TIMER_SAQUE = asyncio.create_task(timer_ace(interaction, self.modalidade))
 
+    async def on_timeout(self):
+        if self.mensagem_original:
+            embed_timeout = discord.Embed(
+                title="**__⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!__**",
+                description=(
+                    "> ⭑₊˚𖦹﹕ㅤ*_Parece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções_*\n\n"
+                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                ),
+                color=discord.Color.from_rgb(0, 0, 0)
+            )
+            await self.mensagem_original.edit(embed=embed_timeout, view=None)
+
 class BotoesMira(discord.ui.View):
     def __init__(self, modalidade):
         super().__init__(timeout=15.0)
         self.modalidade = modalidade
+        self.mensagem_original = None
 
     @discord.ui.button(label="Sem mira", emoji="❌", style=discord.ButtonStyle.secondary)
     async def botao_sem_mira(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -206,22 +207,37 @@ class BotoesMira(discord.ui.View):
         embed_posicao = discord.Embed(
             title="**__⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque!__**",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir! Como este é um saque básico, a base do rolamento começa em 5 e sobe +1 a cada nível. Quanto mais você tenta mirar, maior a chance de enviar a bola para fora._*\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir!_*\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Mira do Saque**__\n\n"
                 f"{texto_posicoes}\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada e o ponto vai direto para o time adversário."
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada."
             ),
             color=discord.Color.blue()
         )
         embed_posicao.set_image(url=IMAGENS_QUADRA[self.modalidade])
-        await interaction.response.edit_message(embed=embed_posicao, view=BotoesPosicao(self.modalidade, mira_tipo))
+        view_pos = BotoesPosicao(self.modalidade, mira_tipo)
+        view_pos.mensagem_original = interaction.message
+        await interaction.response.edit_message(embed=embed_posicao, view=view_pos)
+
+    async def on_timeout(self):
+        if self.mensagem_original:
+            embed_timeout = discord.Embed(
+                title="**__⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!__**",
+                description=(
+                    "> ⭑₊˚𖦹﹕ㅤ*_Parece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções_*\n\n"
+                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                ),
+                color=discord.Color.from_rgb(0, 0, 0)
+            )
+            await self.mensagem_original.edit(embed=embed_timeout, view=None)
 
 class BotoesModalidade(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=10.0)
+        self.mensagem_original = None
 
     @discord.ui.button(label="2v2", emoji="2️⃣", style=discord.ButtonStyle.primary)
     async def botao_2v2(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -240,7 +256,7 @@ class BotoesModalidade(discord.ui.View):
         embed_mira = discord.Embed(
             title="**__⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque!__**",
             description=(
-                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir! Como este é um saque básico, a base do rolamento começa em 5 e sobe +1 a cada nível. Quanto mais você tenta mirar, maior a chance de enviar a bola para fora._*\n\n"
+                f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir!_*\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Mira do Saque**__\n\n"
                 "> ꒰ ❌ ꒱ - __**Sem mira:**__ A bola é enviada sem direção definida. Qualquer jogador do time adversário tem a mesma probabilidade de receber.\n"
@@ -248,16 +264,31 @@ class BotoesModalidade(discord.ui.View):
                 "> ꒰ 🎯 ꒱ - __**Mira certeira:**__ Você aponta para um jogador específico. A bola vai na direção dele.\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada e o ponto vai direto para o time adversário."
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada."
             ),
             color=discord.Color.blue()
         )
         embed_mira.set_image(url=IMAGENS_QUADRA[modalidade])
-        await interaction.response.edit_message(embed=embed_mira, view=BotoesMira(modalidade))
+        view_mira = BotoesMira(modalidade)
+        view_mira.mensagem_original = interaction.message
+        await interaction.response.edit_message(embed=embed_mira, view=view_mira)
+
+    async def on_timeout(self):
+        if self.mensagem_original:
+            embed_timeout = discord.Embed(
+                title="**__⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!__**",
+                description=(
+                    "> ⭑₊˚𖦹﹕ㅤ*_Parece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções_*\n\n"
+                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                ),
+                color=discord.Color.from_rgb(0, 0, 0)
+            )
+            await self.mensagem_original.edit(embed=embed_timeout, view=None)
 
 class BotoesSaque(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=10.0)
+        self.mensagem_original = None
 
     @discord.ui.button(label="Simples", emoji="🥴", style=discord.ButtonStyle.primary)
     async def botao_simples(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -278,20 +309,34 @@ class BotoesSaque(discord.ui.View):
             color=discord.Color.blue()
         )
         embed_modalidade.set_image(url="https://i.postimg.cc/GhPfZjyx/sugawara.jpg")
-        await interaction.response.edit_message(embed=embed_modalidade, view=BotoesModalidade())
+        view_mod = BotoesModalidade()
+        view_mod.mensagem_original = interaction.message
+        await interaction.response.edit_message(embed=embed_modalidade, view=view_mod)
 
     @discord.ui.button(label="Complexo", emoji="🤓", style=discord.ButtonStyle.danger)
     async def botao_complexo(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.send_message("Saque Complexo (Em breve)", ephemeral=True)
 
+    async def on_timeout(self):
+        if self.mensagem_original:
+            embed_timeout = discord.Embed(
+                title="**__⭑₊˚꒰ 🏹 ꒱﹕ Você perdeu o tempo do saque!__**",
+                description=(
+                    "> ⭑₊˚𖦹﹕ㅤ*_Parece que você não teve tempo o suficiente para sacar, acho bom melhorar esse relogio mental e sua agilidez pra escolher as opções_*\n\n"
+                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                ),
+                color=discord.Color.from_rgb(0, 0, 0)
+            )
+            await self.mensagem_original.edit(embed=embed_timeout, view=None)
+
 class Saque(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.command(name="s")
+    @commands.command(name="s", aliases=["saque", "serve"])
     async def saque(self, ctx):
         if estado.RALLY_ATIVO:
-            await ctx.send("❌ Já existe um rally em andamento! Espere a jogada atual terminar.", ephemeral=True)
+            await ctx.send("❌ Já existe um rally em andamento!", ephemeral=True)
             return
 
         embed = discord.Embed(
@@ -300,16 +345,18 @@ class Saque(commands.Cog):
                 f"> ⭑₊˚𖦹﹕ㅤ*_{ctx.author.mention}, a quadra prende a respiração. A bola está na sua mão e o saque define o ritmo do rally. A escolha é sua: jogar no seguro ou arriscar o saque matador. Lembre-se, as técnicas complexas exigem domínio prévio. Você tem 10 segundos para decidir._*\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Tipos de Saque**__\n\n"
-                "> ꒰ 🥴 ꒱ - __**Simples:**__ O arroz com feijão. Sem efeitos, sem curvas, só a bola cruzando a rede. Se você tiver proficiência alta, ainda dá para mirar em um canto especifico da quadra, fazendo pressão no time adversário e tentando dessincronizar o ataque adversário.\n"
-                "> ꒰ 🤓 ꒱ - __**Complexo:**__ O saque que quebra padrões. Flutuante, viagem, jornada ou híbrido — todos caem aqui. Para escolher esta opção, você precisa ter a técnica aprendida e 8 níveis de Maestria no fundamento.\n\n"
+                "> ꒰ 🥴 ꒱ - __**Simples:**__ O arroz com feijão.\n"
+                "> ꒰ 🤓 ꒱ - __**Complexo:**__ O saque que quebra padrões (Requer 8 níveis de Maestria).\n\n"
                 "``•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Tempo de Reação**__\n\n"
-                "> ꒰ 💬 ꒱ - __``Atenção:``__ O cronômetro está rodando. Se a escolha não for feita em 10 segundos, a bola cai e o ponto vai direto pro time adversário."
+                "> ꒰ 💬 ꒱ - __``Atenção:``__ O cronômetro está rodando."
             ),
             color=discord.Color.blue()
         )
         embed.set_image(url="https://i.postimg.cc/2j49Z6yX/hajime-(1).gif")
-        await ctx.send(embed=embed, view=BotoesSaque())
+        view = BotoesSaque()
+        message = await ctx.send(embed=embed, view=view)
+        view.mensagem_original = message
 
 async def setup(bot):
     await bot.add_cog(Saque(bot))

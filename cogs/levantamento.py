@@ -5,38 +5,12 @@ import time
 from database import obter_jogador
 import estado
 
-# --- IMAGENS DO LEVANTAMENTO ---
 IMAGENS_LEV = {
-    "third": {
-        "ruim": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif",
-        "normal": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif", 
-        "boa": "https://i.postimg.cc/vZGNzPc1/YTSave-to-You-Tube-Media-Ph-BMYSOBG9E-Karasuno-vs-Aoba-Johsai-Final-Haikyu-001-1080p3-ezgif-com-vide.gif",
-        "perfeita": "https://i.postimg.cc/KzXL785W/YTSave-to-You-Tube-Media-w-OB7Bp-Gb-FT4-Oikawa-Tooru-Best-Plays-001-720p1-ezgif-com-video-to-gif-con.gif"
-    },
-    "second": {
-        "ruim": "https://i.postimg.cc/J7bXCXNp/lev-ezgif-com-video-to-gif-converter.gif",
-        "normal": "https://i.postimg.cc/SsbTnD0P/ezgif-com-video-to-gif-converter-(12).gif",
-        "boa": "https://i.postimg.cc/W47j89mF/ezgif-com-video-to-gif-converter-(14).gif",
-        "perfeita": "https://i.postimg.cc/mZ9462Sx/ezgif-com-video-to-gif-converter-(15).gif"
-    },
-    "first": {
-        "ruim": "https://i.postimg.cc/hP3HSksL/ezgif-com-video-to-gif-converter-(16).gif",
-        "normal": "https://i.postimg.cc/hP3HSksL/ezgif-com-video-to-gif-converter-(16).gif",
-        "boa": "https://i.postimg.cc/hGDNDKmH/YTSave-to-You-Tube-Media-40G-AYF0d6o-The-Ultimate-SHOWDOWN-Karasuno-vs-Nekoma-highlights-haikyuu-ani.gif",
-        "perfeita": "https://i.postimg.cc/pTQjqBmc/YTSave-to-You-Tube-Media-Ph-BMYSOBG9E-Karasuno-vs-Aoba-Johsai-Final-Haikyu-001-1080p2-ezgif-com-gif.gif"
-    },
-    "high": {
-        "ruim": "https://i.postimg.cc/KjLrdsZr/giphy-(2).gif",
-        "normal": "https://i.postimg.cc/TwBJNXXh/giphy-(3).gif",
-        "boa": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
-        "perfeita": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"
-    },
-    "minus": {
-        "ruim": "https://i.postimg.cc/1X6cLY9d/giphy-(1).gif",
-        "normal": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
-        "boa": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif",
-        "perfeita": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"
-    }
+    "third": {"ruim": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif", "normal": "https://i.postimg.cc/fRH0PLTv/ezgif-com-video-to-gif-converter-(11).gif", "boa": "https://i.postimg.cc/vZGNzPc1/YTSave-to-You-Tube-Media-Ph-BMYSOBG9E-Karasuno-vs-Aoba-Johsai-Final-Haikyu-001-1080p3-ezgif-com-vide.gif", "perfeita": "https://i.postimg.cc/KzXL785W/YTSave-to-You-Tube-Media-w-OB7Bp-Gb-FT4-Oikawa-Tooru-Best-Plays-001-720p1-ezgif-com-video-to-gif-con.gif"},
+    "second": {"ruim": "https://i.postimg.cc/J7bXCXNp/lev-ezgif-com-video-to-gif-converter.gif", "normal": "https://i.postimg.cc/SsbTnD0P/ezgif-com-video-to-gif-converter-(12).gif", "boa": "https://i.postimg.cc/W47j89mF/ezgif-com-video-to-gif-converter-(14).gif", "perfeita": "https://i.postimg.cc/mZ9462Sx/ezgif-com-video-to-gif-converter-(15).gif"},
+    "first": {"ruim": "https://i.postimg.cc/hP3HSksL/ezgif-com-video-to-gif-converter-(16).gif", "normal": "https://i.postimg.cc/hP3HSksL/ezgif-com-video-to-gif-converter-(16).gif", "boa": "https://i.postimg.cc/hGDNDKmH/YTSave-to-You-Tube-Media-40G-AYF0d6o-The-Ultimate-SHOWDOWN-Karasuno-vs-Nekoma-highlights-haikyuu-ani.gif", "perfeita": "https://i.postimg.cc/pTQjqBmc/YTSave-to-You-Tube-Media-Ph-BMYSOBG9E-Karasuno-vs-Aoba-Johsai-Final-Haikyu-001-1080p2-ezgif-com-gif.gif"},
+    "high": {"ruim": "https://i.postimg.cc/KjLrdsZr/giphy-(2).gif", "normal": "https://i.postimg.cc/TwBJNXXh/giphy-(3).gif", "boa": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif", "perfeita": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"},
+    "minus": {"ruim": "https://i.postimg.cc/1X6cLY9d/giphy-(1).gif", "normal": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif", "boa": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif", "perfeita": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"}
 }
 
 IMAGENS_PAINEIS = {
@@ -66,10 +40,10 @@ COMBINACOES = {
     "alta_suave": {"nome": "High", "tempo_total": "5s", "tem_apressada": False},
 }
 
-# --- PAINEL 1: TÉCNICA ---
 class PainelTecnica(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=10.0)
+        self.mensagem_original = None
 
     @discord.ui.button(label="Manchete", emoji="👊", style=discord.ButtonStyle.primary)
     async def botao_manchete(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -99,14 +73,27 @@ class PainelTecnica(discord.ui.View):
             color=discord.Color.blue()
         )
         embed.set_image(url=IMAGENS_PAINEIS["arco"])
-        await interaction.response.edit_message(embed=embed, view=PainelArco(tecnica))
+        view_arco = PainelArco(tecnica)
+        view_arco.mensagem_original = interaction.message
+        await interaction.response.edit_message(embed=embed, view=view_arco)
 
+    async def on_timeout(self):
+        if self.mensagem_original:
+            embed_timeout = discord.Embed(
+                title="**__⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!__**",
+                description=(
+                    "> ⭑₊˚𖦹﹕ㅤ*_Acho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente._*\n\n"
+                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                ),
+                color=discord.Color.from_rgb(0, 0, 0)
+            )
+            await self.mensagem_original.edit(embed=embed_timeout, view=None)
 
-# --- PAINEL 2: ARCO ---
 class PainelArco(discord.ui.View):
     def __init__(self, tecnica):
         super().__init__(timeout=10.0)
         self.tecnica = tecnica
+        self.mensagem_original = None
 
     @discord.ui.button(label="Rasa", emoji="📉", style=discord.ButtonStyle.secondary)
     async def botao_rasa(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -128,26 +115,39 @@ class PainelArco(discord.ui.View):
                 f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, Você já consegue imaginar a trajetória da bola, mas como você irá soltar essa bola? Você tem apenas ``10 segundos`` para escolher a força do seu toque!_*\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
-                "> ꒰🍃꒱ - __**Suave:**__ Um toque feito com carinho e cuidado; a bola sai das suas mãos suavemente, com um carinho que deixa os outros com inveja.\n"
-                "> ꒰🛡️꒱ - __**Firme:**__ Um toque firme e concreto, onde a força se encontra na dose exata e não fica maluca.\n"
-                "> ꒰💨꒱ - __**Rápida:**__ Você dá um toque rápido na bola, dando uma aceleração forte em sua saída, pressionando o bloqueio adversário.\n"
-                "> ꒰💥꒱ - __**Explosiva:**__ Você mete um louco com esse toque e solta ele com tudo! Descarregando toda a sua força na saída da bola — tome cuidado para nada sair do seu controle.\n\n"
+                "> ꒰🍃꒱ - __**Suave:**__ Um toque feito com carinho e cuidado.\n"
+                "> ꒰🛡️꒱ - __**Firme:**__ Um toque firme e concreto.\n"
+                "> ꒰💨꒱ - __**Rápida:**__ Toque rápido, acelerando a saída.\n"
+                "> ꒰💥꒱ - __**Explosiva:**__ Solta a bola com tudo!\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o toque do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o toque em até ``10 segundos``, será adicionado um ponto para o time adversário!"
             ),
             color=discord.Color.blue()
         )
         embed.set_image(url=IMAGENS_PAINEIS["forca"])
-        await interaction.response.edit_message(embed=embed, view=PainelForca(self.tecnica, arco))
+        view_forca = PainelForca(self.tecnica, arco)
+        view_forca.mensagem_original = interaction.message
+        await interaction.response.edit_message(embed=embed, view=view_forca)
 
+    async def on_timeout(self):
+        if self.mensagem_original:
+            embed_timeout = discord.Embed(
+                title="**__⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!__**",
+                description=(
+                    "> ⭑₊˚𖦹﹕ㅤ*_Acho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente._*\n\n"
+                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                ),
+                color=discord.Color.from_rgb(0, 0, 0)
+            )
+            await self.mensagem_original.edit(embed=embed_timeout, view=None)
 
-# --- PAINEL 3: FORÇA ---
 class PainelForca(discord.ui.View):
     def __init__(self, tecnica, arco):
         super().__init__(timeout=10.0)
         self.tecnica = tecnica
         self.arco = arco
+        self.mensagem_original = None
 
     @discord.ui.button(label="Suave", emoji="🍃", style=discord.ButtonStyle.secondary)
     async def botao_suave(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -165,7 +165,6 @@ class PainelForca(discord.ui.View):
     async def ir_para_zona(self, interaction, forca):
         chave_combo = f"{self.arco}_{forca}"
         combo_info = COMBINACOES.get(chave_combo, {"nome": "Second", "tempo_total": "15s", "tem_apressada": True})
-        
         embed = discord.Embed(
             title="**__⭑₊˚꒰🙌 ꒱﹕ Você prepara um levantamento de nível [X]!__**",
             description=(
@@ -174,25 +173,38 @@ class PainelForca(discord.ui.View):
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
                 "> ꒰⬅️꒱ - __**Entrada:**__ Você joga a bola na ponta esquerda da rede, esperando que o ataque de entrada irá virar essa bola com tudo.\n"
                 "> ꒰⬆️꒱ - __**Meio:**__ Você apenas solta a bola no meio da rede, lançando ela no fogo cruzado entre o bloqueio e o corte!\n"
-                "> ꒰🌀꒱ - __**Fundo:**__ Manda a bola lá de trás da linha de ataque, surpreendendo o bloqueio e talvez até mesmo os atacantes!\n"
-                "> ꒰➡️꒱ - __**Saída:**__ Joga a bola lá na ponta direita atrás de você, onde você espera que o corte resolva tudo na força bruta.\n\n"
+                "> ꒰🌀꒱ - __**Fundo:**__ Manda a bola lá de trás da linha de ataque, surpreendendo o bloqueio!\n"
+                "> ꒰➡️꒱ - __**Saída:**__ Joga a bola lá na ponta direita atrás de você.\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a zona do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
+                "> ꒰💬꒱ - __``Observação:``__ Escolha a zona do levantamento em até ``10 segundos``!"
             ),
             color=discord.Color.blue()
         )
         embed.set_image(url=IMAGENS_PAINEIS["zona"])
-        await interaction.response.edit_message(embed=embed, view=PainelZona(self.tecnica, combo_info, historico_zonas=[]))
+        view_zona = PainelZona(self.tecnica, combo_info, historico_zonas=[])
+        view_zona.mensagem_original = interaction.message
+        await interaction.response.edit_message(embed=embed, view=view_zona)
 
+    async def on_timeout(self):
+        if self.mensagem_original:
+            embed_timeout = discord.Embed(
+                title="**__⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!__**",
+                description=(
+                    "> ⭑₊˚𖦹﹕ㅤ*_Acho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente._*\n\n"
+                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                ),
+                color=discord.Color.from_rgb(0, 0, 0)
+            )
+            await self.mensagem_original.edit(embed=embed_timeout, view=None)
 
-# --- PAINEL 4: ZONA ---
 class PainelZona(discord.ui.View):
     def __init__(self, tecnica, combo_info, historico_zonas):
         super().__init__(timeout=10.0)
         self.tecnica = tecnica
         self.combo_info = combo_info
         self.historico_zonas = historico_zonas
+        self.mensagem_original = None
 
     @discord.ui.button(label="Entrada", emoji="⬅️", style=discord.ButtonStyle.secondary)
     async def botao_entrada(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -218,22 +230,35 @@ class PainelZona(discord.ui.View):
                 "> ꒰🛡️꒱ - __**Afastada:**__ Você afasta a bola um pouco da rede para o seu atacante respirar um pouco e observar o bloqueio.\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a profundidade do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher a profundidade em até ``10 segundos``, será adicionado um ponto para o time adversário!"
             ),
             color=discord.Color.blue()
         )
         embed.set_image(url=IMAGENS_PAINEIS["profundidade"])
         self.historico_zonas.append(zona)
-        await interaction.response.edit_message(embed=embed, view=PainelProfundidade(self.tecnica, self.combo_info, self.historico_zonas))
+        view_prof = PainelProfundidade(self.tecnica, self.combo_info, self.historico_zonas)
+        view_prof.mensagem_original = interaction.message
+        await interaction.response.edit_message(embed=embed, view=view_prof)
 
+    async def on_timeout(self):
+        if self.mensagem_original:
+            embed_timeout = discord.Embed(
+                title="**__⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!__**",
+                description=(
+                    "> ⭑₊˚𖦹﹕ㅤ*_Acho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente._*\n\n"
+                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                ),
+                color=discord.Color.from_rgb(0, 0, 0)
+            )
+            await self.mensagem_original.edit(embed=embed_timeout, view=None)
 
-# --- PAINEL 5: PROFUNDIDADE ---
 class PainelProfundidade(discord.ui.View):
     def __init__(self, tecnica, combo_info, historico_zonas):
         super().__init__(timeout=10.0)
         self.tecnica = tecnica
         self.combo_info = combo_info
         self.historico_zonas = historico_zonas
+        self.mensagem_original = None
         self.criar_botoes()
 
     def criar_botoes(self):
@@ -260,12 +285,12 @@ class PainelProfundidade(discord.ui.View):
                 f"> ⭑₊˚𖦹﹕ㅤ*_{interaction.user.mention}, o levantamento está quase no ponto — qual ritmo de entrada você vai ditar para o ataque? Você tem apenas ``10 segundos`` para escolher o ritmo!_*\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 📌﹕ __**Botões**__\n\n"
-                "> ꒰⚡꒱ - __**Apressada:**__ Você acelera o ritmo padrão da jogada, lembrando que levantamentos já rápidos não conseguem ser mais acelerados!\n"
-                "> ꒰⚖️꒱ - __**Neutra:**__ Você mantém o ritmo padrão da jogada, usando exatamente a janela base definida pelo levantamento.\n"
-                "> ꒰🐢꒱ - __**Atrasada:**__ Você segura o tempo e estica a espera até a janela lenta, dando mais tempo para seu atacante observar o bloqueio, pensar na vida e escolher o que vai fazer!\n\n"
+                "> ꒰⚡꒱ - __**Apressada:**__ Acelera o ritmo.\n"
+                "> ꒰⚖️꒱ - __**Neutra:**__ Mantém o ritmo.\n"
+                "> ꒰🐢꒱ - __**Atrasada:**__ Segura o tempo.\n\n"
                 "``•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•``\n\n"
                 "⭑₊˚ 🎲﹕ __**Aviso de Tempo**__\n\n"
-                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o ritmo do levantamento em até ``10 segundos``, será adicionado um ponto para o time adversário!"
+                "> ꒰💬꒱ - __``Observação:``__ O tempo está passando. Se você não escolher o ritmo em até ``10 segundos``, será adicionado um ponto para o time adversário!"
             ),
             color=discord.Color.blue()
         )
@@ -295,12 +320,10 @@ class PainelProfundidade(discord.ui.View):
     async def calcular_resultado_final(self, interaction, ritmo):
         jogador = obter_jogador(interaction.user.id)
         maestria_lev = jogador.get("maestria_levantamento", 5)
-        
         dado_puro = random.randint(1, 10)
         buff = maestria_lev
         valor_final = dado_puro + buff
-        
-        # --- 1. QUALIDADE E TEXTO INICIAL ---
+
         if dado_puro <= 3:
             qualidade = "ruim"
             cor = discord.Color.dark_red()
@@ -322,7 +345,6 @@ class PainelProfundidade(discord.ui.View):
             texto_inicio = "o levantamento foi impecável, a bola saiu perfeita e pegou o bloqueio de surpresa, sem nenhuma direção vinda do levantamento."
             buff_qual = 0
 
-        # --- 2. PROFUNDIDADE ---
         texto_profundidade = ""
         buff_prof = 0
         if self.profundidade == "colada":
@@ -342,7 +364,6 @@ class PainelProfundidade(discord.ui.View):
             texto_profundidade = "Você afastou a bola da rede, dando mais espaço para o atacante respirar e observar o bloqueio."
             buff_prof = 0
 
-        # --- 3. COMBINAÇÃO ---
         if self.combo_info["nome"] == "Second":
             texto_combo = "Além disso, o segundo tempo acelera mais a bola e dificulta a leitura do bloqueio a acompanhar o corte o que resulta em um debuff de -2 no bloqueio."
             debuff_comb = -2
@@ -399,16 +420,25 @@ class PainelProfundidade(discord.ui.View):
             color=cor
         )
         embed.set_image(url=IMAGENS_LEV.get(self.combo_info["nome"].lower(), {}).get(qualidade, "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"))
-        
         await interaction.response.edit_message(embed=embed, view=None)
 
+    async def on_timeout(self):
+        if self.mensagem_original:
+            embed_timeout = discord.Embed(
+                title="**__⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!__**",
+                description=(
+                    "> ⭑₊˚𖦹﹕ㅤ*_Acho que 10 segundos era o suficiente para você fazer as escolhas do seu levantamento! Vamo querer escolher ou pensar mais rápido para não dar ponto de graça para o oponente._*\n\n"
+                    "> ꒰ 💬 ꒱ - __``Observação:``__ *_Ponto do time adversário_"
+                ),
+                color=discord.Color.from_rgb(0, 0, 0)
+            )
+            await self.mensagem_original.edit(embed=embed_timeout, view=None)
 
-# --- COMANDO PRINCIPAL ---
 class Levantamento(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @commands.command(name="l")
+    @commands.command(name="l", aliases=["levantar", "levantamento", "set"])
     async def levantar(self, ctx):
         if ctx.author.id not in estado.RALLY_ATIVO:
             await ctx.send("❌ Você não pode levantar sem antes ter uma recepção ativa! Use `d!r-s` primeiro.", ephemeral=True)
@@ -432,7 +462,9 @@ class Levantamento(commands.Cog):
             color=discord.Color.blue()
         )
         embed.set_image(url=IMAGENS_PAINEIS["tecnica"])
-        await ctx.send(embed=embed, view=PainelTecnica())
+        view = PainelTecnica()
+        message = await ctx.send(embed=embed, view=view)
+        view.mensagem_original = message
 
 async def setup(bot):
     await bot.add_cog(Levantamento(bot))
