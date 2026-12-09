@@ -29,6 +29,7 @@ def obter_imagem_resultado(modalidade, posicao):
     return "https://i.postimg.cc/Xq6qczD9/a.gif"
 
 def calcular_saque(nivel, mira_tipo, maestria_saque=0):
+    # CORREÇÃO: Agora o 'nivel' é um número inteiro, não um dicionário.
     base = 10 + nivel 
     buffs = maestria_saque
     dado_puro = random.randint(1, base)
@@ -126,6 +127,7 @@ class BotoesPosicao(discord.ui.View):
 
     async def executar_saque(self, interaction, posicao):
         match = estado.get_match(interaction.channel.id)
+        # CORREÇÃO: Passando self.nivel (int) e self.maestria_saque (int)
         dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira = calcular_saque(self.nivel, self.mira_tipo, self.maestria_saque)
         texto_mira = "sem mirar em um alvo específico" if self.mira_tipo == "sem" else f"mirando na Posição {posicao}"
 
@@ -403,9 +405,12 @@ class Saque(commands.Cog):
             return
 
         jogador = obter_jogador(ctx.author.id)
-        nivel = jogador.get("maestria_saque", 0)
-        maestria_saque = jogador.get("maestria_saque", 0)
-
+        
+        # CORREÇÃO AQUI: Extraindo o nivel do dicionário
+        dados_saque = jogador.get("maestria_saque", {"nivel": 0, "exp": 0})
+        nivel = dados_saque["nivel"]
+        maestria_saque = dados_saque["nivel"] # Simulando maestria igual ao nivel pra facilitar
+        
         embed = discord.Embed(
             title="⭑₊˚꒰🏹꒱﹕ Você se prepara para sacar.",
             description=(
