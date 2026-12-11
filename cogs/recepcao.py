@@ -3,6 +3,7 @@ from discord.ext import commands
 import random, asyncio, estado
 from database import obter_jogador, adicionar_exp
 from utils import COR_TIMEOUT, COR_CB, gerenciar_timer
+from action_log import registrar_acao
 
 IMAGENS_REC = {
     "manchete": {
@@ -150,6 +151,21 @@ class BotoesTecnica(discord.ui.View):
         dado_puro = random.randint(1, dado_base)
         valor_final = dado_puro
 
+        registrar_acao("recepcao", {
+            "user_id": str(interaction.user.id),
+            "user_name": str(interaction.user),
+            "channel_id": str(self.channel_id),
+            "tecnica": tecnica,
+            "is_cb": self.is_cb,
+            "maestria_rec": maestria_rec,
+            "maestria_rec_saque": maestria_rec_saque,
+            "nivel_efetivo": nivel_efetivo if tecnica == "manchete" else maestria_rec_saque,
+            "dado_base": dado_base,
+            "dado_puro": dado_puro,
+            "valor_saque": self.valor_saque,
+            "valor_final": valor_final,
+        })
+
         if dado_puro <= (dado_base * 0.3):
             qualidade_rec = "ruim"; tempo_levantamento = 5; cor = discord.Color.dark_red()
         elif dado_puro <= (dado_base * 0.5):
@@ -216,6 +232,15 @@ class BotoesTecnica(discord.ui.View):
         embed = discord.Embed(title=titulo, description=desc, color=cor)
         embed.set_image(url=url_img)
         await interaction.response.edit_message(embed=embed, view=None)
+        registrar_acao(interaction.user.id, "recepcao", {
+            "tecnica": tecnica,
+            "qualidade": qualidade_rec,
+            "dado_puro": dado_puro,
+            "dado_base": dado_base,
+            "valor_final": valor_final,
+            "tempo_levantamento": tempo_levantamento,
+            "is_cb": self.is_cb
+        })
 
 class Recepcao(commands.Cog):
     def __init__(self, bot):
