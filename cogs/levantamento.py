@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 import random, time, asyncio, estado
-from database import obter_jogador
+from database import obter_jogador, adicionar_exp
 from utils import COR_TIMEOUT, gerenciar_timer
 
 GIF_TIMEOUT_LEV = "https://i.postimg.cc/PJ2gB5K1/htyejpa-ZQke-U-ezgif-com-video-to-gif-converter.gif"
@@ -43,7 +43,6 @@ def calcular_qualidade(dado_puro, maestria, tecnica, tempo, buff_extra=0):
     dado_base = 10 + (maestria * 3)
     valor_final = dado_puro + (maestria * 2) + buff_extra
     
-    # Bloqueios estruturais de técnica
     if tecnica == "manchete" and tempo in ["first", "high", "minus"]: return "isolamento", valor_final
     if tecnica == "toque" and tempo in ["high", "minus"]: return "isolamento", valor_final
     
@@ -61,22 +60,17 @@ def calcular_qualidade(dado_puro, maestria, tecnica, tempo, buff_extra=0):
     elif valor_final < req["p"]: qual = "boa"
     else: qual = "perfeita"
     
-    # Regras do Salto
     if tecnica == "salto":
         if tempo in ["third", "second"]:
             valor_final = int(valor_final * 0.85)
             if qual == "perfeita": qual = "boa"
             elif qual == "boa": qual = "normal"
             elif qual == "normal": qual = "ruim"
-        elif tempo == "high" and qual in ["boa", "perfeita"]: 
-            qual = "normal"
-        elif tempo == "minus" and qual in ["normal", "boa", "perfeita"]: 
-            qual = "ruim"
+        elif tempo == "high" and qual in ["boa", "perfeita"]: qual = "normal"
+        elif tempo == "minus" and qual in ["normal", "boa", "perfeita"]: qual = "ruim"
         
     return qual, valor_final
 
-
-# --- PAINEL SIMPLES ---
 
 class PainelSimplesTecnica(discord.ui.View):
     def __init__(self, channel_id, autor_id):
@@ -154,13 +148,17 @@ class PainelSimplesTempo(discord.ui.View):
     async def executar(self, interaction, tempo):
         match = estado.get_match(self.channel_id)
         jog = obter_jogador(interaction.user.id)
-        maestria = jog.get("maestria_levantamento", 0)
+        
+        # CORREÇÃO AQUI: Puxando o nivel do dicionário
+        dados_lev = jog.get("maestria_levantamento", {"nivel": 0, "exp": 0})
+        maestria = dados_lev["nivel"]
+        
         dado_base = 10 + (maestria * 3)
         dado_puro = random.randint(1, dado_base)
         
         qual, val_final = calcular_qualidade(dado_puro, maestria, self.tecnica, tempo)
         if qual in ["boa", "perfeita"]:
-            qual = "normal" # Teto Simples
+            qual = "normal" 
             
         cor = discord.Color.dark_red() if qual in ["isolamento", "ruim"] else discord.Color.light_grey() if qual == "normal" else discord.Color.green()
         janela = {"first": 10, "second": 15, "third": 20}[tempo]
@@ -185,6 +183,9 @@ class PainelSimplesTempo(discord.ui.View):
                 "combo": tempo.capitalize()
             }
             
+            # Adiciona EXP por levantar
+            adicionar_exp(interaction.user.id, "maestria_levantamento", 50)
+            
         embed = discord.Embed(
             title=f"⭑₊˚꒰ 🙌 ꒱﹕ Você levantou por {self.tecnica.capitalize()} no {nome_tempo}!",
             description=(
@@ -200,8 +201,6 @@ class PainelSimplesTempo(discord.ui.View):
         )
         await interaction.response.edit_message(embed=embed, view=None)
 
-
-# --- PAINEL COMPLEXO ---
 
 class PainelTecnica(discord.ui.View):
     def __init__(self, channel_id, autor_id):
@@ -469,7 +468,11 @@ class PainelRitmo(discord.ui.View):
     async def final(self, interaction, ritmo):
         match = estado.get_match(self.channel_id)
         jog = obter_jogador(interaction.user.id)
-        maestria = jog.get("maestria_levantamento", 0)
+        
+        # CORREÇÃO AQUI: Puxando o nivel do dicionário
+        dados_lev = jog.get("maestria_levantamento", {"nivel": 0, "exp": 0})
+        maestria = dados_lev["nivel"]
+        
         dado_base = 10 + (maestria * 3)
         dado_puro = random.randint(1, dado_base)
         buff_cb = match.get("buffs_cb", {}).get("levantador", 0)
@@ -541,6 +544,9 @@ class PainelRitmo(discord.ui.View):
                 "buff_bloqueio": 1 if self.prof == "colada" else 0,
                 "combo": nome_tempo
             }
+            
+            # Adiciona EXP por levantar
+            adicionar_exp(interaction.user.id, "maestria_levantamento", 50)
 
         embed = discord.Embed(
             title=f"⭑₊˚꒰ 🙌 ꒱﹕ Você levantou por {self.tecnica.capitalize()} no {nome_tempo}!",
@@ -604,7 +610,6 @@ class Levantamento(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    # REMOVIDO O ALIAS "set" AQUI
     @commands.command(name="l", aliases=["levantar", "levantamento"], case_insensitive=True)
     async def levantar(self, ctx):
         match = estado.get_match(ctx.channel.id)

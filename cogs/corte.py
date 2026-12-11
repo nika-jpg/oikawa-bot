@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 import time, random, asyncio, estado
-from database import obter_jogador
+from database import obter_jogador, adicionar_exp
 from utils import COR_TIMEOUT, gerenciar_timer
 
 IMAGEM_CORTE = "https://i.postimg.cc/G3W0TRrm/ezgif-com-video-to-gif-converter-(6).gif"
@@ -130,6 +130,9 @@ class BotoesForcaCorte(discord.ui.View):
         
         match["buffs_cb"]["cortador"] = 0
         match["corte_ativo"][interaction.user.id] = True
+        
+        # Adiciona EXP por cortar
+        adicionar_exp(interaction.user.id, "maestria_corte", 50)
 
 class Corte(commands.Cog):
     def __init__(self, bot):
@@ -159,7 +162,11 @@ class Corte(commands.Cog):
         del match["timing_corte"][ctx.author.id]
 
         jogador = obter_jogador(ctx.author.id)
-        maestria_corte = jogador.get("maestria_corte", 5)
+        
+        # CORREÇÃO AQUI: Puxando o nivel do dicionário
+        dados_corte = jogador.get("maestria_corte", {"nivel": 0, "exp": 0})
+        maestria_corte = dados_corte["nivel"]
+        
         buff_cb = match.get("buffs_cb", {}).get("cortador", 0)
 
         embed = discord.Embed(
