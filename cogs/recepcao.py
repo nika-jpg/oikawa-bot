@@ -119,7 +119,7 @@ class BotoesTecnica(discord.ui.View):
         self.encerrar()
         await self.executar_recepcao(interaction, "por_cima")
 
-        async def executar_recepcao(self, interaction, tecnica):
+    async def executar_recepcao(self, interaction, tecnica):
         match = estado.get_match(self.channel_id)
         if match.get("timer_saque"):
             match["timer_saque"].cancel()
@@ -129,29 +129,26 @@ class BotoesTecnica(discord.ui.View):
             match["timer_cb_receber"] = None
 
         jogador = obter_jogador(interaction.user.id)
-        
+
         dados_rec = jogador.get("maestria_rec", {"nivel": 0, "exp": 0})
         dados_rec_saque = jogador.get("maestria_rec_saque", {"nivel": 0, "exp": 0})
-        
-        maestria_rec = dados_rec["nivel"]
-        maestria_rec_saque = dados_rec_saque["nivel"]
 
-        # O dado base agora escala de 10 a 40 dependendo do nível
+        maestria_rec = int(dados_rec.get("nivel", 0))
+        maestria_rec_saque = int(dados_rec_saque.get("nivel", 0))
+
         dado_base = 10 + (maestria_rec_saque * 3)
-        
+
         if tecnica == "manchete":
             titulo = "⭑₊˚꒰ 🖐️ ꒱﹕ Você recepcionou por manchete!"
             texto_tecnica = "usando a mescla das duas técnicas"
-            # A manchete usa a média das duas maestrias (arredondada para baixo)
             nivel_efetivo = int((maestria_rec + maestria_rec_saque) / 2)
             dado_base = 10 + (nivel_efetivo * 3)
         else:
             titulo = "⭑₊˚꒰ 🙌 ꒱﹕ Você recepcionou por cima!"
             texto_tecnica = "usando seu conhecimento puro em recepção de saque"
 
-        # O dado puro agora rola 1d(dado_base), sem buffs
         dado_puro = random.randint(1, dado_base)
-        valor_final = dado_puro # O valor final é apenas o dado
+        valor_final = dado_puro
 
         if dado_puro <= (dado_base * 0.3):
             qualidade_rec = "ruim"; tempo_levantamento = 5; cor = discord.Color.dark_red()
@@ -201,7 +198,7 @@ class BotoesTecnica(discord.ui.View):
 
             extra_cb = ""
             if self.is_cb:
-                extra_cb = f"\n**꒰ 🙌 ꒱ -** __``Bônus CB:``__ *O levantador ganhou +4 de buff!*" if tecnica == "por_cima" else f"\n**꒰ 🖐️ ꒱ -** __``Bônus CB:``__ *O cortador ganhou +2 de buff!*"
+                extra_cb = "\n**꒰ 🙌 ꒱ -** __``Bônus CB:``__ *O levantador ganhou +4 de buff!*" if tecnica == "por_cima" else "\n**꒰ 🖐️ ꒱ -** __``Bônus CB:``__ *O cortador ganhou +2 de buff!*"
 
             desc = (
                 f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, A sua recepção foi {qualidade_rec}! Você recebeu a bola {texto_tecnica}. Essa recepção deu a janela de ``{tempo_levantamento} segundos`` para a próxima ação!{extra_cb}\n\n"
@@ -212,7 +209,7 @@ class BotoesTecnica(discord.ui.View):
                 f"**꒰ 🍀 ꒱ -** __``Valor final:``__ *{valor_final}*\n"
                 f"**꒰ 💬 ꒱ -** __``Obs:``__ *O levantador tem ``{tempo_levantamento}s`` para levantar (d!l). Vantagem de {vantagem}.*"
             )
-            
+
             adicionar_exp(interaction.user.id, "maestria_rec_saque", 50)
             url_img = IMAGENS_REC[tecnica].get(qualidade_rec, IMAGENS_REC[tecnica]["normal"])
 
