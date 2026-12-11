@@ -141,9 +141,7 @@ class BotoesTecnica(discord.ui.View):
 
         if tecnica == "manchete":
             titulo = "⭑₊˚꒰ 🖐️ ꒱﹕ Você recepcionou por manchete!"
-            texto_tecnica = "usando a mescla das duas técnicas"
-            nivel_efetivo = int((maestria_rec + maestria_rec_saque) / 2)
-            dado_base = 10 + (nivel_efetivo * 3)
+            texto_tecnica = "usando sua recepção de saque"
         else:
             titulo = "⭑₊˚꒰ 🙌 ꒱﹕ Você recepcionou por cima!"
             texto_tecnica = "usando seu conhecimento puro em recepção de saque"
@@ -159,7 +157,7 @@ class BotoesTecnica(discord.ui.View):
             "is_cb": self.is_cb,
             "maestria_rec": maestria_rec,
             "maestria_rec_saque": maestria_rec_saque,
-            "nivel_efetivo": nivel_efetivo if tecnica == "manchete" else maestria_rec_saque,
+            "nivel_efetivo": maestria_rec_saque,
             "dado_base": dado_base,
             "dado_puro": dado_puro,
             "valor_saque": self.valor_saque,
@@ -232,15 +230,6 @@ class BotoesTecnica(discord.ui.View):
         embed = discord.Embed(title=titulo, description=desc, color=cor)
         embed.set_image(url=url_img)
         await interaction.response.edit_message(embed=embed, view=None)
-        registrar_acao(interaction.user.id, "recepcao", {
-            "tecnica": tecnica,
-            "qualidade": qualidade_rec,
-            "dado_puro": dado_puro,
-            "dado_base": dado_base,
-            "valor_final": valor_final,
-            "tempo_levantamento": tempo_levantamento,
-            "is_cb": self.is_cb
-        })
 
 class Recepcao(commands.Cog):
     def __init__(self, bot):
@@ -282,12 +271,11 @@ class Recepcao(commands.Cog):
             titulo = "⭑₊˚꒰ 🏐 ꒱﹕ Recepção de Saque!"
             desc = (
                 f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, a bola vem em sua direção, escolhe o tipo de técnica que você utilizará na sua recepção! "
-                "Os seus buffs são baseados na técnica utilizada, sendo manchete usando a de recepção normal misturada com a de saque, "
-                "enquanto a recepção por cima utiliza totalmente de seus buffs em recepção de saque pura!\n\n"
+                "O dado é definido pela sua maestria de Recepção de Saque, independentemente da técnica escolhida!\n\n"
                 "•◦✦───•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•───✦◦•\n\n"
                 "⭑₊˚ 📌﹕ Botões\n\n"
-                "꒰ 🖐️ ꒱ - Manchete: Leva em consideração 40% de seus buffs de recepção normal e 60% de saques. Sendo a técnica ideal para saques padrões e viagens.\n"
-                "꒰ 🙌 ꒱ - Por cima: A recepção por cima é a técnica mais usada contra saques flutuantes, ela leva em consideração apenas o seu atributo de recepção de saque.\n\n"
+                "꒰ 🖐️ ꒱ - Manchete: Técnica adequada para recepções diretas e saques padrões.\n"
+                "꒰ 🙌 ꒱ - Por cima: Técnica adequada para saques flutuantes e recepções mais altas.\n\n"
                 "•◦✦───•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•───✦◦•\n\n"
                 "⭑₊˚ 🎲﹕ Aviso de Tempo\n\n"
                 f"꒰ 💬 ꒱ - Observação: O tempo está passando. Você tem {tempo} segundos para escolher a técnica de sua recepção."
