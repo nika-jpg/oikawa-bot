@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 import random, asyncio, estado
-from database import obter_jogador
+from database import obter_jogador, adicionar_exp
 from utils import COR_TIMEOUT, COR_CB, gerenciar_timer
 
 IMAGENS_REC = {
@@ -130,8 +130,13 @@ class BotoesTecnica(discord.ui.View):
             match["timer_cb_receber"] = None
 
         jogador = obter_jogador(interaction.user.id)
-        maestria_rec = jogador.get("maestria_rec", 5)
-        maestria_rec_saque = jogador.get("maestria_rec_saque", 5)
+        
+        # Puxando o nivel do dicionário e extraindo o valor int
+        dados_rec = jogador.get("maestria_rec", {"nivel": 0, "exp": 0})
+        dados_rec_saque = jogador.get("maestria_rec_saque", {"nivel": 0, "exp": 0})
+        
+        maestria_rec = dados_rec["nivel"]
+        maestria_rec_saque = dados_rec_saque["nivel"]
 
         if tecnica == "manchete":
             buff = int((maestria_rec * 0.4) + (maestria_rec_saque * 0.6))
@@ -170,6 +175,7 @@ class BotoesTecnica(discord.ui.View):
             match["saque_atual"] = None
             match["chance_ball_receber"] = False
             match["buffs_cb"] = {"levantador": 0, "cortador": 0}
+            url_img = IMAGENS_REC[tecnica].get("ace", IMAGENS_REC[tecnica]["ace"])
         else:
             vantagem = valor_final - self.valor_saque
 
@@ -205,8 +211,13 @@ class BotoesTecnica(discord.ui.View):
                 f"**꒰ 🍀 ꒱ -** __``Valor final:``__ *{valor_final}*\n"
                 f"**꒰ 💬 ꒱ -** __``Obs:``__ *O levantador tem ``{tempo_levantamento}s`` para levantar (d!l). Vantagem de {vantagem}.*"
             )
+            
+            # Adiciona EXP na recepção de saque
+            adicionar_exp(interaction.user.id, "maestria_rec_saque", 50)
+            url_img = IMAGENS_REC[tecnica].get(qualidade_rec, IMAGENS_REC[tecnica]["normal"])
 
         embed = discord.Embed(title=titulo, description=desc, color=cor)
+        embed.set_image(url=url_img)
         await interaction.response.edit_message(embed=embed, view=None)
 
 class Recepcao(commands.Cog):
