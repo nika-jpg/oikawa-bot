@@ -6,23 +6,22 @@ from utils import COR_TIMEOUT, COR_CB, gerenciar_timer
 
 IMAGENS_REC = {
     "manchete": {
-        "perfeita": "https://i.postimg.cc/4y7WRSMR/hiantarec-ezgif-com-video-to-gif-converter.gif",
-        "boa": "https://i.postimg.cc/0rgg0C7V/YTSave-to-You-Tube-Media-c-Ms-MYz9gmy8-All-Kageyama-Serves-001-2160ponline-video-cutter-com-ezgif-co.gif",
-        "normal": "https://i.postimg.cc/d1V9FV3n/YTSave-to-You-Tube-Media-LY0Cn-WB9m-Ro-Karasuno-Vs-Tsubakihara-full-haikyuu-1st-match-moment-001-720.gif",
-        "ruim": "https://i.postimg.cc/bY1jq78f/YTSave-to-You-Tube-Media-c-Ms-MYz9gmy8-All-Kageyama-Serves-001-2160ponline-video-cutter-com2-ezgif-c.gif",
-        "ace": "https://i.postimg.cc/tRn4WvjB/YTSave-to-You-Tube-Media-c-Ms-MYz9gmy8-All-Kageyama-Serves-001-2160ponline-video-cutter-com1-ezgif-c.gif"
+        "perfeita": "https://i.postimg.cc/4y7WRSMR/hiantarec.gif",
+        "boa": "https://i.postimg.cc/0rgg0C7V/kageyama_serve.gif",
+        "normal": "https://i.postimg.cc/d1V9FV3n/karasuno_match.gif",
+        "ruim": "https://i.postimg.cc/bY1jq78f/kageyama_serve_2.gif",
+        "ace": "https://i.postimg.cc/tRn4WvjB/kageyama_serve_3.gif"
     },
     "por_cima": {
-        "perfeita": "https://i.postimg.cc/mDzZ1QSn/FTi70gd9TUEl-L3r-DZWRonline-video-cutter-com-ezgif-com-video-to-gif-converter-(1).gif",
-        "boa": "https://i.postimg.cc/mDzZ1QSn/FTi70gd9TUEl-L3r-DZWRonline-video-cutter-com-ezgif-com-video-to-gif-converter-(1).gif",
-        "normal": "https://i.postimg.cc/xjJ5bm1Z/YTSave-to-You-Tube-Media-ur-Ad-QKYj-Xl-E-Nekoma-vs-Fukurodani-Nekoma-vs-Nohebi-Haikyuu-Viaje-a-la-ci.gif",
-        "ruim": "https://i.postimg.cc/yY3NHQdb/YTSave-to-You-Tube-Media-LY0Cn-WB9m-Ro-Karasuno-Vs-Tsubakihara-full-haikyuu-1st-match-moment-001-720.gif",
-        "ace": "https://i.postimg.cc/Pfpy8D5v/ezgif-com-video-to-gif-converter-(4).gif"
+        "perfeita": "https://i.postimg.cc/mDzZ1QSn/nekoma_vs.gif",
+        "boa": "https://i.postimg.cc/mDzZ1QSn/nekoma_vs.gif",
+        "normal": "https://i.postimg.cc/xjJ5bm1Z/nekoma_fukurodani.gif",
+        "ruim": "https://i.postimg.cc/yY3NHQdb/karasuno_match.gif",
+        "ace": "https://i.postimg.cc/Pfpy8D5v/ace.gif"
     }
 }
-
-GIF_PASSAR_CB = "https://i.postimg.cc/dQb8F8NY/ezgif-com-video-to-gif-converter-(18).gif"
-GIF_TIMEOUT_REC = "https://i.postimg.cc/fyDsGFsN/YTSave-to-You-Tube-Media-F7Dor-a-Xsg-Haikyu-S4Ep6-HD-clip-Nishinoya-your-in-the-way-001-720p1-ezgif.gif"
+GIF_PASSAR_CB = "https://i.postimg.cc/dQb8F8NY/cb_pass.gif"
+GIF_TIMEOUT_REC = "https://i.postimg.cc/fyDsGFsN/nishinoya.gif"
 GIF_REC_IMG = "https://i.postimg.cc/mhDc7CGb/rec.jpg"
 
 async def timer_levantamento(channel, match, token):
@@ -120,7 +119,7 @@ class BotoesTecnica(discord.ui.View):
         self.encerrar()
         await self.executar_recepcao(interaction, "por_cima")
 
-    async def executar_recepcao(self, interaction, tecnica):
+        async def executar_recepcao(self, interaction, tecnica):
         match = estado.get_match(self.channel_id)
         if match.get("timer_saque"):
             match["timer_saque"].cancel()
@@ -131,30 +130,34 @@ class BotoesTecnica(discord.ui.View):
 
         jogador = obter_jogador(interaction.user.id)
         
-        # Puxando o nivel do dicionário e extraindo o valor int
         dados_rec = jogador.get("maestria_rec", {"nivel": 0, "exp": 0})
         dados_rec_saque = jogador.get("maestria_rec_saque", {"nivel": 0, "exp": 0})
         
         maestria_rec = dados_rec["nivel"]
         maestria_rec_saque = dados_rec_saque["nivel"]
 
+        # O dado base agora escala de 10 a 40 dependendo do nível
+        dado_base = 10 + (maestria_rec_saque * 3)
+        
         if tecnica == "manchete":
-            buff = int((maestria_rec * 0.4) + (maestria_rec_saque * 0.6))
             titulo = "⭑₊˚꒰ 🖐️ ꒱﹕ Você recepcionou por manchete!"
-            texto_tecnica = "usando a mescla das duas técnicas (40% rec + 60% saque)"
+            texto_tecnica = "usando a mescla das duas técnicas"
+            # A manchete usa a média das duas maestrias (arredondada para baixo)
+            nivel_efetivo = int((maestria_rec + maestria_rec_saque) / 2)
+            dado_base = 10 + (nivel_efetivo * 3)
         else:
-            buff = int(maestria_rec_saque)
             titulo = "⭑₊˚꒰ 🙌 ꒱﹕ Você recepcionou por cima!"
             texto_tecnica = "usando seu conhecimento puro em recepção de saque"
 
-        dado_puro = random.randint(1, 10)
-        valor_final = dado_puro + buff
+        # O dado puro agora rola 1d(dado_base), sem buffs
+        dado_puro = random.randint(1, dado_base)
+        valor_final = dado_puro # O valor final é apenas o dado
 
-        if dado_puro <= 3:
+        if dado_puro <= (dado_base * 0.3):
             qualidade_rec = "ruim"; tempo_levantamento = 5; cor = discord.Color.dark_red()
-        elif dado_puro <= 5:
+        elif dado_puro <= (dado_base * 0.5):
             qualidade_rec = "normal"; tempo_levantamento = 10; cor = discord.Color.light_grey()
-        elif dado_puro <= 7:
+        elif dado_puro <= (dado_base * 0.7):
             qualidade_rec = "boa"; tempo_levantamento = 10; cor = discord.Color.green()
         else:
             qualidade_rec = "perfeita"; tempo_levantamento = 20; cor = discord.Color.gold()
@@ -166,8 +169,7 @@ class BotoesTecnica(discord.ui.View):
                 "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
                 "**__⭑₊˚ 🎲﹕ Dados__**\n\n"
                 f"**꒰ 🎰 ꒱ -** __``Puro:``__ *{dado_puro}*\n"
-                f"**꒰ 🌟 ꒱ -** __``Buffs:``__ *{buff}*\n"
-                f"**꒰ 🎲 ꒱ -** __``Dado tentado:``__ *1d10+{buff}*\n"
+                f"**꒰ 🎲 ꒱ -** __``Dado tentado:``__ *1d{dado_base}*\n"
                 f"**꒰ 🍀 ꒱ -** __``Valor final:``__ *{valor_final}*\n"
                 f"**꒰ 💬 ꒱ -** __``Obs:``__ *O saque venceu a recepção.*"
             )
@@ -206,13 +208,11 @@ class BotoesTecnica(discord.ui.View):
                 "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
                 "**__⭑₊˚ 🎲﹕ Dados__**\n\n"
                 f"**꒰ 🎰 ꒱ -** __``Puro:``__ *{dado_puro}*\n"
-                f"**꒰ 🌟 ꒱ -** __``Buffs:``__ *{buff}*\n"
-                f"**꒰ 🎲 ꒱ -** __``Dado tentado:``__ *1d10+{buff}*\n"
+                f"**꒰ 🎲 ꒱ -** __``Dado tentado:``__ *1d{dado_base}*\n"
                 f"**꒰ 🍀 ꒱ -** __``Valor final:``__ *{valor_final}*\n"
                 f"**꒰ 💬 ꒱ -** __``Obs:``__ *O levantador tem ``{tempo_levantamento}s`` para levantar (d!l). Vantagem de {vantagem}.*"
             )
             
-            # Adiciona EXP na recepção de saque
             adicionar_exp(interaction.user.id, "maestria_rec_saque", 50)
             url_img = IMAGENS_REC[tecnica].get(qualidade_rec, IMAGENS_REC[tecnica]["normal"])
 

@@ -7,12 +7,12 @@ from utils import COR_TIMEOUT, gerenciar_timer
 GIF_TIMEOUT_LEV = "https://i.postimg.cc/PJ2gB5K1/htyejpa-ZQke-U-ezgif-com-video-to-gif-converter.gif"
 
 IMAGENS_PAINEIS = {
-    "tecnica": "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExcHFkNTl4NHYxZjJubzlvOW5nYmI1OHF4OHczaW1wbWxnejRwOHF2bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/KY2bvpCeeidj7rU9FT/giphy.gif",
-    "arco": "https://i.postimg.cc/BQ5qqbDZ/ezgif-com-video-to-gif-converter-(7).gif",
-    "forca": "https://i.postimg.cc/g2QGYT4d/ezgif-com-video-to-gif-converter-(8).gif",
-    "zona": "https://i.postimg.cc/wvJrhWh1/ezgif-com-video-to-gif-converter-(9).gif",
-    "profundidade": "https://i.postimg.cc/G3W0TRrm/ezgif-com-video-to-gif-converter-(6).gif",
-    "ritmo": "https://i.postimg.cc/4dVJmQng/ezgif-com-video-to-gif-converter-(10).gif"
+    "tecnica": "https://i.giphy.com/media/KY2bvpCeeidj7rU9FT/giphy.gif",
+    "arco": "https://i.postimg.cc/BQ5qqbDZ/arco.gif",
+    "forca": "https://i.postimg.cc/g2QGYT4d/forca.gif",
+    "zona": "https://i.postimg.cc/wvJrhWh1/zona.gif",
+    "profundidade": "https://i.postimg.cc/G3W0TRrm/profundidade.gif",
+    "ritmo": "https://i.postimg.cc/4dVJmQng/ritmo.gif"
 }
 
 def _embed_timeout_lev():
