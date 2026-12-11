@@ -30,7 +30,7 @@ class Admin(commands.Cog):
         atualizar_jogador(ctx.author.id, FUNDAMENTOS_VALIDOS[fundamento], nivel, exp=0)
         
         if fundamento == "saque":
-            dado_base = 10 + (nivel // 2)
+            dado_base = 5 + nivel
         else:
             dado_base = 10 + (nivel * 3)
         
