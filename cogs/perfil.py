@@ -9,6 +9,12 @@ def criar_barra(exp_atual, exp_max, cor_emoji):
     vazios = 10 - preenchidos
     return f"{cor_emoji * preenchidos}" + "⬛" * vazios
 
+def exp_max_nivel(nivel):
+    return 1000 + (nivel * 1000)
+
+def exp_total_acumulado(nivel):
+    return sum(exp_max_nivel(n) for n in range(nivel))
+
 def obter_texto_botoes():
     return (
         "⭑₊˚ 🖱️  ﹕ **Botões**\n"
@@ -18,6 +24,7 @@ def obter_texto_botoes():
         "꒰🎒 ꒱ - **Inventário:** Onde fica seus rolls e dinheiro."
     )
 
+
 class MenuPerfil(discord.ui.View):
     def __init__(self, user_id):
         super().__init__(timeout=None)
@@ -26,15 +33,15 @@ class MenuPerfil(discord.ui.View):
 
     def obter_embed(self, pagina, user):
         jogador = obter_jogador(self.user_id)
-        
+
         if pagina == "home":
             embed = discord.Embed(
-                title=f"⭑₊˚꒰✍️꒱﹕Perfil de {user.display_name} ୨୧",
+                title=f"**__⭑₊˚꒰✍️꒱﹕ Perfil de {user.display_name} ୨୧.__**",
                 description=(
-                    f"⭑₊˚𖦹﹕ㅤAqui estão todas as informações de {user.mention} . Abaixo vocês poderão apertar os botões para visualizar cada informação sobre RP ou dentro do bot.\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                    f"> *_⭑₊˚𖦹﹕ㅤAqui estão todas as informações de {user.mention} . Abaixo vocês poderão apertar os botões para visualizar cada informação sobre RP ou dentro do bot._*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                     f"{obter_texto_botoes()}\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``"
                 ),
                 color=discord.Color.blue()
             )
@@ -42,100 +49,94 @@ class MenuPerfil(discord.ui.View):
 
         elif pagina == "ficha":
             embed = discord.Embed(
-                title=f"⭑₊˚꒰📃 ꒱﹕Ficha de {user.display_name} ୨୧",
+                title=f"**__⭑₊˚꒰📃 ꒱﹕ Ficha de {user.display_name} ୨୧.__**",
                 description=(
-                    f"⭑₊˚𖦹﹕ㅤInformações do personagem de {user.mention} \n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                    "⭑₊˚ 📰   ﹕ **Informações**\n\n"
-                    "**꒰ 🖋️ ꒱ -** __``Nome:``__ *Nika.*\n"
-                    "**꒰ ✍️ ꒱ -** __``Gênero:``__ *Masculino.*\n"
-                    "**꒰ 🎂 ꒱ -** __``Idade:``__ *16 anos.*\n"
-                    "**꒰ 💖 ꒱ -** __``Preferência:``__ *Feminino.*\n"
-                    "**꒰ 📏 ꒱ -** __``Altura:``__ *1.98 metros.*\n"
-                    "**꒰ 🏫 ꒱ -** __``Escola:``__ *Date Tech.*\n"
-                    "**꒰ 📍 ꒱ -** __``Posição:``__ *Central.*\n"
-                    "**꒰ 🌟 ꒱ -** __``Estilo:``__ *Muralha de ferro.*\n"
-                    "**꒰ ✋ ꒱ -** __``Mão:``__ *Esquerda.*\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                    f"> *_⭑₊˚𖦹﹕ㅤInformações do personagem de {user.mention}_*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
+                    "**__⭑₊˚ 📰﹕ Informações__**\n\n"
+                    "**_꒰ 🖋️ ꒱ - Nome:_** *_Nika._*\n"
+                    "**_꒰ ✍️ ꒱ - Gênero:_** *_Masculino._*\n"
+                    "**_꒰ 🎂 ꒱ - Idade:_** *_16 anos._*\n"
+                    "**_꒰ 💖 ꒱ - Preferência:_** *_Feminino._*\n"
+                    "**_꒰ 📏 ꒱ - Altura:_** *_1.98 metros._*\n"
+                    "**_꒰ 🏫 ꒱ - Escola:_** *_Date Tech._*\n"
+                    "**_꒰ 📍 ꒱ - Posição:_** *_Central._*\n"
+                    "**_꒰ 🌟 ꒱ - Estilo:_** *_Muralha de ferro._*\n"
+                    "**_꒰ ✋ ꒱ - Mão:_** *_Esquerda._*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                     f"{obter_texto_botoes()}\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``"
                 ),
                 color=discord.Color.blue()
             )
 
         elif pagina == "stats":
+            atrs = jogador.get("atributos", {})
             embed = discord.Embed(
-                title=f"⭑₊˚꒰📃 ꒱﹕Atributos de {user.display_name} ୨୧",
+                title=f"**__⭑₊˚꒰📃 ꒱﹕ Atributos de {user.display_name} ୨୧.__**",
                 description=(
-                    f"⭑₊˚𖦹﹕ㅤAqui estão todos os atributos do personagem de {user.mention} \n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                    "⭑₊˚ 📊 ﹕ **Atributos**\n\n"
-                    "**꒰ 💪 ꒱ -** __``Força:``__ *0/100*\n"
-                    "**꒰ 🏃‍♀️ ꒱ -** __``Velocidade:``__ *0/100*\n"
-                    "**꒰ 🧠 ꒱ -** __``Técnica:``__ *0/100*\n"
-                    "**꒰ 🎯 ꒱ -** __``Precisão:``__ *0/100*\n"
-                    "**꒰ 🚀 ꒱ -** __``Impulsão:``__ *0/100*\n"
-                    "**꒰ 💨 ꒱ -** __``Fôlego:``__ *0/100*\n"
-                    "**꒰ 👁️ ꒱ -** __``Leitura:``__ *0/100*\n\n"
-                    f"> **꒰ ⭐ ꒱ -** __``Pontos p/ Distribuir:``__ *0*\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                    f"> *_⭑₊˚𖦹﹕ㅤAqui estão todos os atributos do personagem de {user.mention}_*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
+                    "**__⭑₊˚ 📊﹕ Atributos__**\n\n"
+                    f"**_꒰ 💪 ꒱ - Força:_** *_{atrs.get('forca', 0)}/100_*\n"
+                    f"**_꒰ 🏃‍♀️ ꒱ - Velocidade:_** *_{atrs.get('velocidade', 0)}/100_*\n"
+                    f"**_꒰ 🧠 ꒱ - Técnica:_** *_{atrs.get('tecnica', 0)}/100_*\n"
+                    f"**_꒰ 🎯 ꒱ - Precisão:_** *_{atrs.get('precisao', 0)}/100_*\n"
+                    f"**_꒰ 🚀 ꒱ - Impulsão:_** *_{atrs.get('impulsao', 0)}/100_*\n"
+                    f"**_꒰ 💨 ꒱ - Fôlego:_** *_{atrs.get('folego', 0)}/100_*\n"
+                    f"**_꒰ 👁️ ꒱ - Leitura:_** *_{atrs.get('leitura', 0)}/100_*\n\n"
+                    f"> **_꒰ ⭐ ꒱ - Pontos p/ Distribuir:_** *_{jogador.get('pontos_distribuir', 0)}_*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                     f"{obter_texto_botoes()}\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``"
                 ),
                 color=discord.Color.blue()
             )
             embed.set_image(url="https://i.postimg.cc/DySRLhHF/16498692a6598b014d5829178d68c0c6-(1).jpg")
 
         elif pagina == "exp":
-            exp_total_geral = 0
-            
             def pegar_dado(chave):
                 d = jogador.get(chave, {"nivel": 0, "exp": 0})
                 return d["nivel"], d["exp"]
-                
+
             n_corte, e_corte = pegar_dado("maestria_corte")
             n_saque, e_saque = pegar_dado("maestria_saque")
             n_bloq, e_bloq = pegar_dado("maestria_bloqueio")
             n_rec, e_rec = pegar_dado("maestria_rec")
             n_recs, e_recs = pegar_dado("maestria_rec_saque")
             n_lev, e_lev = pegar_dado("maestria_levantamento")
-            
-            # Soma o EXP base dos níveis anteriores
-            for n in range(n_corte): exp_total_geral += (n+1)*1000
-            for n in range(n_saque): exp_total_geral += (n+1)*1000
-            for n in range(n_bloq): exp_total_geral += (n+1)*1000
-            for n in range(n_rec): exp_total_geral += (n+1)*1000
-            for n in range(n_recs): exp_total_geral += (n+1)*1000
-            for n in range(n_lev): exp_total_geral += (n+1)*1000
-            
-            exp_total_geral += e_corte + e_saque + e_bloq + e_rec + e_recs + e_lev
-            
-            # Max EXP para o nível atual
-            def exp_max_nivel(nivel):
-                return 1000 + (nivel * 1000)
-                
+
+            exp_total_geral = (
+                exp_total_acumulado(n_corte) + e_corte +
+                exp_total_acumulado(n_saque) + e_saque +
+                exp_total_acumulado(n_bloq) + e_bloq +
+                exp_total_acumulado(n_rec) + e_rec +
+                exp_total_acumulado(n_recs) + e_recs +
+                exp_total_acumulado(n_lev) + e_lev
+            )
+
             embed = discord.Embed(
-                title=f"୨୧꒰📃 ꒱﹕Maestrias de {user.display_name} ୨୧",
+                title=f"**__୨୧꒰📃 ꒱﹕ Maestrias de {user.display_name} ୨୧.__**",
                 description=(
-                    f"⭑₊˚𖦹﹕ㅤAqui estão todas as maestrias dos fundamentos do personagem de {user.mention} \n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                    "⭑₊˚ 📊 ﹕ **Maestrias**\n\n"
-                    f"> **꒰ ✂️ ꒱ -** __``Corte:``__ *Nível {n_corte}*\n"
-                    f"> ⭑₊˚ ୨୧ *{e_corte}/{exp_max_nivel(n_corte)}* {criar_barra(e_corte, exp_max_nivel(n_corte), '🟥')}\n\n"
-                    f"> **꒰ 🏹 ꒱ -** __``Saque:``__ *Nível {n_saque}*\n"
-                    f"> ⭑₊˚ ୨୧ *{e_saque}/{exp_max_nivel(n_saque)}* {criar_barra(e_saque, exp_max_nivel(n_saque), '🟫')}\n\n"
-                    f"> **꒰ 🛡️ ꒱ -** __``Bloqueio:``__ *Nível {n_bloq}*\n"
-                    f"> ⭑₊˚ ୨୧ *{e_bloq}/{exp_max_nivel(n_bloq)}* {criar_barra(e_bloq, exp_max_nivel(n_bloq), '🟦')}\n\n"
-                    f"> **꒰ 👊 ꒱ -** __``Recepção:``__ *Nível {n_rec}*\n"
-                    f"> ⭑₊˚ ୨୧ *{e_rec}/{exp_max_nivel(n_rec)}* {criar_barra(e_rec, exp_max_nivel(n_rec), '🟨')}\n\n"
-                    f"> **꒰ 🧤 ꒱ -** __``Rec. Saque:``__ *Nível {n_recs}*\n"
-                    f"> ⭑₊˚ ୨୧ *{e_recs}/{exp_max_nivel(n_recs)}* {criar_barra(e_recs, exp_max_nivel(n_recs), '🟪')}\n\n"
-                    f"> **꒰ 👐 ꒱ -** __``Levantamento:``__ *Nível {n_lev}*\n"
-                    f"> ⭑₊˚ ୨୧ *{e_lev}/{exp_max_nivel(n_lev)}* {criar_barra(e_lev, exp_max_nivel(n_lev), '🟩')}\n\n"
-                    f"> **꒰ 📊 ꒱ -** __``EXP Total:``__ *{exp_total_geral}*\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                    f"> *_⭑₊˚𖦹﹕ㅤAqui estão todas as maestrias dos fundamentos do personagem de {user.mention}_*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
+                    "**__⭑₊˚ 📊﹕ Maestrias__**\n\n"
+                    f"> **_꒰ ✂️ ꒱ - Corte:_** *Nível {n_corte}*\n"
+                    f"> _⭑₊˚ ୨୧ {e_corte}/{exp_max_nivel(n_corte)}_ {criar_barra(e_corte, exp_max_nivel(n_corte), '🟥')}\n\n"
+                    f"> **_꒰ 🏹 ꒱ - Saque:_** *Nível {n_saque}*\n"
+                    f"> _⭑₊˚ ୨୧ {e_saque}/{exp_max_nivel(n_saque)}_ {criar_barra(e_saque, exp_max_nivel(n_saque), '🟫')}\n\n"
+                    f"> **_꒰ 🛡️ ꒱ - Bloqueio:_** *Nível {n_bloq}*\n"
+                    f"> _⭑₊˚ ୨୧ {e_bloq}/{exp_max_nivel(n_bloq)}_ {criar_barra(e_bloq, exp_max_nivel(n_bloq), '🟦')}\n\n"
+                    f"> **_꒰ 👊 ꒱ - Recepção:_** *Nível {n_rec}*\n"
+                    f"> _⭑₊˚ ୨୧ {e_rec}/{exp_max_nivel(n_rec)}_ {criar_barra(e_rec, exp_max_nivel(n_rec), '🟨')}\n\n"
+                    f"> **_꒰ 🧤 ꒱ - Rec. Saque:_** *Nível {n_recs}*\n"
+                    f"> _⭑₊˚ ୨୧ {e_recs}/{exp_max_nivel(n_recs)}_ {criar_barra(e_recs, exp_max_nivel(n_recs), '🟪')}\n\n"
+                    f"> **_꒰ 👐 ꒱ - Levantamento:_** *Nível {n_lev}*\n"
+                    f"> _⭑₊˚ ୨୧ {e_lev}/{exp_max_nivel(n_lev)}_ {criar_barra(e_lev, exp_max_nivel(n_lev), '🟩')}\n\n"
+                    f"> **_꒰ 📊 ꒱ - EXP Total:_** *{exp_total_geral}*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                     f"{obter_texto_botoes()}\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``"
                 ),
                 color=discord.Color.blue()
             )
@@ -143,31 +144,31 @@ class MenuPerfil(discord.ui.View):
 
         elif pagina == "distribuir":
             embed = discord.Embed(
-                title=f"⭑₊˚꒰✍️꒱﹕Distribuir Pontos - {user.display_name} ୨୧",
+                title=f"**__⭑₊˚꒰✍️꒱﹕ Distribuir Pontos - {user.display_name} ୨୧.__**",
                 description=(
-                    f"⭑₊˚𖦹﹕ㅤSelecione o atributo que deseja aumentar no menu abaixo.\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                    "⭑₊˚ 📊 ﹕ **Regras**\n\n"
+                    f"> *_⭑₊˚𖦹﹕ㅤSelecione o atributo que deseja aumentar no menu abaixo._*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
+                    "**__⭑₊˚ 📊﹕ Regras__**\n\n"
                     "*Você pode distribuir até 100 pontos por atributo, e no máximo 300 pontos no total.*\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                     f"{obter_texto_botoes()}\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``"
                 ),
                 color=discord.Color.blue()
             )
 
         elif pagina == "inventario":
             embed = discord.Embed(
-                title=f"⭑₊˚꒰🎒꒱﹕Inventário de {user.display_name} ୨୧",
+                title=f"**__⭑₊˚꒰🎒꒱﹕ Inventário de {user.display_name} ୨୧.__**",
                 description=(
-                    f"⭑₊˚𖦹﹕ㅤAqui ficam seus rolls e dinheiro, {user.mention}.\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                    "⭑₊˚ 🎒 ﹕ **Inventário**\n\n"
-                    "**꒰ 🪙 ꒱ -** __``Dinheiro:``__ *Em breve.*\n"
-                    "**꒰ 🎲 ꒱ -** __``Rolls:``__ *Em breve.*\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
+                    f"> *_⭑₊˚𖦹﹕ㅤAqui ficam seus rolls e dinheiro, {user.mention}._*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
+                    "**__⭑₊˚ 🎒﹕ Inventário__**\n\n"
+                    f"**_꒰ 🪙 ꒱ - Dinheiro:_** *_{jogador.get('dinheiro', 0)}_*\n"
+                    f"**_꒰ 🎲 ꒱ - Rolls:_** *_{jogador.get('rolls', 0)}_*\n\n"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``\n\n"
                     f"{obter_texto_botoes()}\n\n"
-                    "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•"
+                    "``•◦✦───•◦❪❝˚✧｡˚ 🏐 ˚｡✧˚❞❫◦•───✦◦•``"
                 ),
                 color=discord.Color.blue()
             )
@@ -239,6 +240,7 @@ class Perfil(commands.Cog):
         view = MenuPerfil(ctx.author.id)
         view.atualizar_botoes("home")
         await ctx.send(embed=view.obter_embed("home", ctx.author), view=view)
+
 
 async def setup(bot):
     await bot.add_cog(Perfil(bot))

@@ -15,6 +15,7 @@ IMAGENS_PAINEIS = {
     "ritmo": "https://i.postimg.cc/4dVJmQng/ritmo.gif"
 }
 
+
 def _embed_timeout_lev():
     return discord.Embed(
         title="⭑₊˚꒰ 🙌 ꒱﹕ Você pensou demais!",
@@ -26,6 +27,7 @@ def _embed_timeout_lev():
         color=COR_TIMEOUT
     ).set_image(url=GIF_TIMEOUT_LEV)
 
+
 def _marcar_ponto_adversario(match):
     match["rally"] = False
     match["chance_ball"] = False
@@ -33,19 +35,22 @@ def _marcar_ponto_adversario(match):
     match["saque_atual"] = None
     match["buffs_cb"] = {"levantador": 0, "cortador": 0}
 
+
 def _cancelar_timer_levantamento(match):
     if match.get("timer_levantamento"):
         match["timer_levantamento"].cancel()
         match["timer_levantamento"] = None
     match["levantamento_token"] = None
 
-def calcular_qualidade(dado_puro, maestria, tecnica, tempo, buff_extra=0):
-    dado_base = 10 + (maestria * 3)
+
+def calcular_qualidade(dado_puro, maestria, tecnica, tempo, buff_extra=0, dado_base=None):
+    if dado_base is None:
+        dado_base = 10 + (maestria * 3)
     valor_final = dado_puro + buff_extra
-    
+
     if tecnica == "manchete" and tempo in ["first", "high", "minus"]: return "isolamento", valor_final
     if tecnica == "toque" and tempo in ["high", "minus"]: return "isolamento", valor_final
-    
+
     req = {
         "third": {"r": 10, "n": 17, "b": 25, "p": 35},
         "second": {"r": 15, "n": 23, "b": 33, "p": 45},
@@ -53,13 +58,13 @@ def calcular_qualidade(dado_puro, maestria, tecnica, tempo, buff_extra=0):
         "high": {"r": 25, "n": 35, "b": 55, "p": 65},
         "minus": {"r": 30, "n": 45, "b": 60, "p": 70}
     }[tempo]
-    
+
     if valor_final < req["r"]: qual = "isolamento"
     elif valor_final < req["n"]: qual = "ruim"
     elif valor_final < req["b"]: qual = "normal"
     elif valor_final < req["p"]: qual = "boa"
     else: qual = "perfeita"
-    
+
     if tecnica == "salto":
         if tempo in ["third", "second"]:
             valor_final = int(valor_final * 0.85)
@@ -68,10 +73,11 @@ def calcular_qualidade(dado_puro, maestria, tecnica, tempo, buff_extra=0):
             elif qual == "normal": qual = "ruim"
         elif tempo == "high" and qual in ["boa", "perfeita"]: qual = "normal"
         elif tempo == "minus" and qual in ["normal", "boa", "perfeita"]: qual = "ruim"
-        
+
     return qual, valor_final
 
-# --- PAINEL SIMPLES ---
+
+# -------------------- PAINEL SIMPLES --------------------
 
 class PainelSimplesTecnica(discord.ui.View):
     def __init__(self, channel_id, autor_id):
@@ -81,7 +87,10 @@ class PainelSimplesTecnica(discord.ui.View):
 
     async def iniciar(self, msg):
         self.mensagem_original = msg
-        self.task_timer = asyncio.create_task(gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0, lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id))))
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0,
+                            lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id)))
+        )
 
     def encerrar(self):
         self._encerrada = True
@@ -103,13 +112,15 @@ class PainelSimplesTecnica(discord.ui.View):
 
     async def ir(self, interaction, tecnica):
         embed = discord.Embed(
-            title="⭑₊˚꒰ 🙌 ꒱﹕ Você se prepara para levantar!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola está em seus braços, mas você não quer arriscar uma jogada complexa. Escolha o tempo do seu levantamento simples. Você tem 10 segundos.\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "**꒰ ⚡ ꒱ -** __``First:``__ *Um levantamento rápido, que exige reflexos do atacante, mas não chega a ser um Minus.*\n"
-                "**꒰ ⚖️ ꒱ -** __``Second:``__ *O equilíbrio perfeito. A bola sobe e desce em uma parábola segura.*\n"
-                "**꒰ 🐢 ꒱ -** __``Third:``__ *A bola vai lá em cima. É lento e previsível, mas seguro.*"
+            title=titulo_painel("🙌", "Você se prepara para levantar"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, a bola está em seus braços, mas você não quer arriscar uma jogada complexa. Escolha o tempo do seu levantamento simples. Você tem ``10 segundos``.",
+                [("Tempos do Levantamento", [
+                    ("⚡", "First", "Um levantamento rápido, que exige reflexos do atacante, mas não chega a ser um Minus."),
+                    ("⚖️", "Second", "O equilíbrio perfeito. A bola sobe e desce em uma parábola segura."),
+                    ("🐢", "Third", "A bola vai lá em cima. É lento e previsível, mas seguro."),
+                ])],
+                rodape="O tempo está passando. Se você não escolher em ``10 segundos``, o ponto vai para o time adversário."
             ),
             color=discord.Color.blue()
         )
@@ -126,7 +137,10 @@ class PainelSimplesTempo(discord.ui.View):
 
     async def iniciar(self, msg):
         self.mensagem_original = msg
-        self.task_timer = asyncio.create_task(gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0, lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id))))
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0,
+                            lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id)))
+        )
 
     def encerrar(self):
         self._encerrada = True
@@ -149,23 +163,23 @@ class PainelSimplesTempo(discord.ui.View):
     async def executar(self, interaction, tempo):
         match = estado.get_match(self.channel_id)
         jog = obter_jogador(interaction.user.id)
-        
+
         dados_lev = jog.get("maestria_levantamento", {"nivel": 0, "exp": 0})
         maestria = dados_lev["nivel"]
-        
+
         dado_base = 10 + (maestria * 3)
         dado_puro = random.randint(1, dado_base)
-        
-        qual, val_final = calcular_qualidade(dado_puro, maestria, self.tecnica, tempo)
+
+        qual, val_final = calcular_qualidade(dado_puro, maestria, self.tecnica, tempo, dado_base=dado_base)
         if qual in ["boa", "perfeita"]:
-            qual = "normal" 
-            
+            qual = "normal"
+
         cor = discord.Color.dark_red() if qual in ["isolamento", "ruim"] else discord.Color.light_grey() if qual == "normal" else discord.Color.green()
         janela = {"first": 10, "second": 15, "third": 20}[tempo]
-        
+
         mapa_tempos = {"first": "Primeiro tempo", "second": "Segundo tempo", "third": "Terceiro tempo"}
         nome_tempo = mapa_tempos[tempo]
-        
+
         if qual == "isolamento":
             desc = f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você tentou um {nome_tempo} simples, mas o controle falhou. A bola foi para fora! O ponto é do adversário."
             match["rally"] = False
@@ -182,11 +196,14 @@ class PainelSimplesTempo(discord.ui.View):
                 "buff_bloqueio": 0,
                 "combo": tempo.capitalize()
             }
-            
             adicionar_exp(interaction.user.id, "maestria_levantamento", 50)
-            
+
+        nota_valor = ""
+        if qual == "normal":
+            nota_valor = " *(qualidade travada em normal por ser levantamento simples)*"
+
         embed = discord.Embed(
-            title=f"⭑₊˚꒰ 🙌 ꒱﹕ Você levantou por {self.tecnica.capitalize()} no {nome_tempo}!",
+            title=titulo_painel("🙌", f"Você levantou por {self.tecnica.capitalize()} no {nome_tempo}"),
             description=(
                 f"{desc}\n\n"
                 "•◦✦───•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•───✦◦•\n\n"
@@ -194,14 +211,14 @@ class PainelSimplesTempo(discord.ui.View):
                 f"**꒰ 🎰 ꒱ -** __``Puro:``__ *{dado_puro}*\n"
                 f"**꒰ 🎲 ꒱ -** __``Dado tentado:``__ *1d{dado_base}*\n"
                 f"**꒰ 🌟 ꒱ -** __``Buffs:``__ *{maestria * 2}*\n"
-                f"**꒰ 🍀 ꒱ -** __``Valor final:``__ *{val_final}*"
+                f"**꒰ 🍀 ꒱ -** __``Valor final:``__ *{val_final}*{nota_valor}"
             ),
             color=cor
         )
         await interaction.response.edit_message(embed=embed, view=None)
 
 
-# --- PAINEL COMPLEXO ---
+# -------------------- PAINEL COMPLEXO --------------------
 
 class PainelTecnica(discord.ui.View):
     def __init__(self, channel_id, autor_id):
@@ -211,7 +228,10 @@ class PainelTecnica(discord.ui.View):
 
     async def iniciar(self, msg):
         self.mensagem_original = msg
-        self.task_timer = asyncio.create_task(gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0, lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id))))
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0,
+                            lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id)))
+        )
 
     def encerrar(self):
         self._encerrada = True
@@ -233,14 +253,16 @@ class PainelTecnica(discord.ui.View):
 
     async def ir(self, interaction, tecnica):
         embed = discord.Embed(
-            title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola está na sua mão e o bloqueio se prepara. Para onde você vai direcionar o seu arco? Você tem ``10 segundos``.\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "**꒰ 📉 ꒱ -** __``Rasa:``__ *Um arco quase reto, com ganho vertical quase nulo. Ideal para fugir do bloqueio com rapidez.*\n"
-                "**꒰ 〰️ ꒱ -** __``Baixa:``__ *Uma subida curta e direta, mantendo a essência da bola rápida.*\n"
-                "**꒰ ⤴️ ꒱ -** __``Média:``__ *O meio-termo perfeito. A bola viaja equilibrada, dando controle ao atacante.*\n"
-                "**꒰ 🌤️ ꒱ -** __``Alta:``__ *Manda a bola pro céu! Dá tempo do bloqueio tomar um café antes de pular.*"
+            title=titulo_painel("🙌", "Você prepara um levantamento"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, a bola está na sua mão e o bloqueio se prepara. Para onde você vai direcionar o seu arco? Você tem ``10 segundos``.",
+                [("Arco do Levantamento", [
+                    ("📉", "Rasa", "Um arco quase reto, com ganho vertical quase nulo. Ideal para fugir do bloqueio com rapidez."),
+                    ("〰️", "Baixa", "Uma subida curta e direta, mantendo a essência da bola rápida."),
+                    ("⤴️", "Média", "O meio-termo perfeito. A bola viaja equilibrada, dando controle ao atacante."),
+                    ("🌤️", "Alta", "Manda a bola pro céu! Dá tempo do bloqueio tomar um café antes de pular."),
+                ])],
+                rodape="O tempo está passando. Se você não escolher em ``10 segundos``, o ponto vai para o time adversário."
             ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["arco"])
@@ -257,7 +279,10 @@ class PainelArco(discord.ui.View):
 
     async def iniciar(self, msg):
         self.mensagem_original = msg
-        self.task_timer = asyncio.create_task(gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0, lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id))))
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0,
+                            lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id)))
+        )
 
     def encerrar(self):
         self._encerrada = True
@@ -283,14 +308,16 @@ class PainelArco(discord.ui.View):
 
     async def ir(self, interaction, arco):
         embed = discord.Embed(
-            title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a trajetória já foi definida. Mas com qual força você vai soltar esse toque? ``10 segundos``.\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "**꒰ 🍃 ꒱ -** __``Suave:``__ *Um toque com carinho. A bola sai macia, exigindo mais controle de quem vai atacar.*\n"
-                "**꒰ 🛡️ ꒱ -** __``Firme:``__ *Força exata. A bola não fica maluca e chega redondinha no atacante.*\n"
-                "**꒰ 💨 ꒱ -** __``Rápida:``__ *Aceleração forte. Você pressiona a saída para ferrar com o bloqueio.*\n"
-                "**꒰ 💥 ꒱ -** __``Explosiva:``__ *Você mete um louco e chuta o balde. Toda a força na bola — cuidado para não errar.*"
+            title=titulo_painel("🙌", "Você prepara um levantamento"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, a trajetória já foi definida. Mas com qual força você vai soltar esse toque? ``10 segundos``.",
+                [("Força do Levantamento", [
+                    ("🍃", "Suave", "Um toque com carinho. A bola sai macia, exigindo mais controle de quem vai atacar."),
+                    ("🛡️", "Firme", "Força exata. A bola não fica maluca e chega redondinha no atacante."),
+                    ("💨", "Rápida", "Aceleração forte. Você pressiona a saída para ferrar com o bloqueio."),
+                    ("💥", "Explosiva", "Você mete um louco e chuta o balde. Toda a força na bola — cuidado para não errar."),
+                ])],
+                rodape="O tempo está passando. Se você não escolher em ``10 segundos``, o ponto vai para o time adversário."
             ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["forca"])
@@ -307,7 +334,10 @@ class PainelForca(discord.ui.View):
 
     async def iniciar(self, msg):
         self.mensagem_original = msg
-        self.task_timer = asyncio.create_task(gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0, lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id))))
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0,
+                            lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id)))
+        )
 
     def encerrar(self):
         self._encerrada = True
@@ -333,14 +363,16 @@ class PainelForca(discord.ui.View):
 
     async def ir(self, interaction, forca):
         embed = discord.Embed(
-            title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você solta a bola, mas para onde ela vai? Escolha a zona da quadra! ``10 segundos``.\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "**꒰ ⬅️ ꒱ -** __``Entrada:``__ *A bola vai lá pra ponta esquerda. Esperando o atacante de entrada destruir.*\n"
-                "**꒰ ⬆️ ꒱ -** __``Meio:``__ *Bola no fogo cruzado. O atacante de meio vai ter que ser rápido.*\n"
-                "**꒰ 🌀 ꒱ -** __``Fundo:``__ *Uma bola de fundo para confundir o bloqueio e a defesa.*\n"
-                "**꒰ ➡️ ꒱ -** __``Saída:``__ *A bola vai lá na ponta direita, onde a força bruta resolve tudo.*"
+            title=titulo_painel("🙌", "Você prepara um levantamento"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, você solta a bola, mas para onde ela vai? Escolha a zona da quadra! ``10 segundos``.",
+                [("Zona do Levantamento", [
+                    ("⬅️", "Entrada", "A bola vai lá pra ponta esquerda. Esperando o atacante de entrada destruir."),
+                    ("⬆️", "Meio", "Bola no fogo cruzado. O atacante de meio vai ter que ser rápido."),
+                    ("🌀", "Fundo", "Uma bola de fundo para confundir o bloqueio e a defesa."),
+                    ("➡️", "Saída", "A bola vai lá na ponta direita, onde a força bruta resolve tudo."),
+                ])],
+                rodape="O tempo está passando. Se você não escolher em ``10 segundos``, o ponto vai para o time adversário."
             ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["zona"])
@@ -357,7 +389,10 @@ class PainelZona(discord.ui.View):
 
     async def iniciar(self, msg):
         self.mensagem_original = msg
-        self.task_timer = asyncio.create_task(gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0, lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id))))
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0,
+                            lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id)))
+        )
 
     def encerrar(self):
         self._encerrada = True
@@ -383,12 +418,14 @@ class PainelZona(discord.ui.View):
 
     async def ir(self, interaction, zona):
         embed = discord.Embed(
-            title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, a bola está indo na direção certa. O quão perto ou longe da rede ela vai parar? ``10 segundos``.\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "**꒰ 🧲 ꒱ -** __``Colada:``__ *Bem colada na rede. É arriscado, mas se o atacante acertar, o kill block é certo. O bloqueio ganha +1.*\n"
-                "**꒰ 🛡️ ꒱ -** __``Afastada:``__ *Um pouco mais afastada. Dá espaço para o atacante respirar e ver o bloqueio.*"
+            title=titulo_painel("🙌", "Você prepara um levantamento"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, a bola está indo na direção certa. O quão perto ou longe da rede ela vai parar? ``10 segundos``.",
+                [("Profundidade", [
+                    ("🧲", "Colada", "Bem colada na rede. É arriscado, mas se o atacante acertar, o kill block é certo. O bloqueio ganha +1."),
+                    ("🛡️", "Afastada", "Um pouco mais afastada. Dá espaço para o atacante respirar e ver o bloqueio."),
+                ])],
+                rodape="O tempo está passando. Se você não escolher em ``10 segundos``, o ponto vai para o time adversário."
             ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["profundidade"])
@@ -405,7 +442,10 @@ class PainelProfundidade(discord.ui.View):
 
     async def iniciar(self, msg):
         self.mensagem_original = msg
-        self.task_timer = asyncio.create_task(gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0, lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id))))
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0,
+                            lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id)))
+        )
 
     def encerrar(self):
         self._encerrada = True
@@ -423,13 +463,15 @@ class PainelProfundidade(discord.ui.View):
 
     async def ir(self, interaction, prof):
         embed = discord.Embed(
-            title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, o levantamento está quase no ponto. Qual ritmo você vai ditar para o seu atacante? ``10 segundos``.\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "**꒰ ⚡ ꒱ -** __``Apressada:``__ *Você acelera o ritmo. O atacante tem que voar na bola. Levantamentos rápidos não aceitam isso.*\n"
-                "**꒰ ⚖️ ꒱ -** __``Neutra:``__ *O ritmo padrão. O tempo exato definido pela jogada.*\n"
-                "**꒰ 🐢 ꒱ -** __``Atrasada:``__ *Você segura a bola no ar. O atacante tem mais tempo, mas o bloqueio também.*"
+            title=titulo_painel("🙌", "Você prepara um levantamento"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, o levantamento está quase no ponto. Qual ritmo você vai ditar para o seu atacante? ``10 segundos``.",
+                [("Ritmo do Levantamento", [
+                    ("⚡", "Apressada", "Você acelera o ritmo. O atacante tem que voar na bola. Levantamentos rápidos não aceitam isso."),
+                    ("⚖️", "Neutra", "O ritmo padrão. O tempo exato definido pela jogada."),
+                    ("🐢", "Atrasada", "Você segura a bola no ar. O atacante tem mais tempo, mas o bloqueio também."),
+                ])],
+                rodape="O tempo está passando. Se você não escolher em ``10 segundos``, o ponto vai para o time adversário."
             ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["ritmo"])
@@ -446,7 +488,10 @@ class PainelRitmo(discord.ui.View):
 
     async def iniciar(self, msg):
         self.mensagem_original = msg
-        self.task_timer = asyncio.create_task(gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0, lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id))))
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0,
+                            lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id)))
+        )
 
     def encerrar(self):
         self._encerrada = True
@@ -469,14 +514,14 @@ class PainelRitmo(discord.ui.View):
     async def final(self, interaction, ritmo):
         match = estado.get_match(self.channel_id)
         jog = obter_jogador(interaction.user.id)
-        
+
         dados_lev = jog.get("maestria_levantamento", {"nivel": 0, "exp": 0})
         maestria = dados_lev["nivel"]
-        
+
         dado_base = 10 + (maestria * 3)
         dado_puro = random.randint(1, dado_base)
         buff_cb = match.get("buffs_cb", {}).get("levantador", 0)
-        
+
         combos = {
             "rasa_explosiva": "minus", "rasa_rapida": "minus", "baixa_explosiva": "minus",
             "baixa_rapida": "first", "rasa_firme": "first", "media_explosiva": "first",
@@ -485,9 +530,9 @@ class PainelRitmo(discord.ui.View):
             "alta_rapida": "high", "alta_explosiva": "high", "alta_suave": "high"
         }
         tempo = combos.get(f"{self.forca}_{ritmo}", "second")
-        
-        qual, val_final = calcular_qualidade(dado_puro, maestria, self.tecnica, tempo, buff_cb)
-        
+
+        qual, val_final = calcular_qualidade(dado_puro, maestria, self.tecnica, tempo, buff_cb, dado_base=dado_base)
+
         mapa_tempos = {"minus": "Minus", "first": "Primeiro tempo", "second": "Segundo tempo", "third": "Terceiro tempo", "high": "High"}
         nome_tempo = mapa_tempos.get(tempo, "Segundo tempo")
 
@@ -501,7 +546,6 @@ class PainelRitmo(discord.ui.View):
             match["rally"] = False
             cor = discord.Color.dark_red()
         else:
-            texto_qualidade = ""
             if qual == "ruim":
                 texto_qualidade = "O levantamento saiu **ruim**. A jogada foi lida pelo bloqueio e o atacante vai ter que se virar."
                 cor = discord.Color.dark_red()
@@ -530,7 +574,7 @@ class PainelRitmo(discord.ui.View):
             janela_ideal = {"minus": 2, "first": 10, "second": 15, "third": 20, "high": 5}[tempo]
             if ritmo == "apressada": janela_ideal = max(2, janela_ideal - 3)
             elif ritmo == "atrasada": janela_ideal += 3
-            
+
             desc = (
                 f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você montou um **{nome_tempo}**. "
                 f"{texto_qualidade}{texto_prof}{texto_ritmo} O atacante tem a janela de ``{janela_ideal} segundos`` para usar o ``d!c``."
@@ -544,11 +588,10 @@ class PainelRitmo(discord.ui.View):
                 "buff_bloqueio": 1 if self.prof == "colada" else 0,
                 "combo": nome_tempo
             }
-            
             adicionar_exp(interaction.user.id, "maestria_levantamento", 50)
 
         embed = discord.Embed(
-            title=f"⭑₊˚꒰ 🙌 ꒱﹕ Você levantou por {self.tecnica.capitalize()} no {nome_tempo}!",
+            title=titulo_painel("🙌", f"Você levantou por {self.tecnica.capitalize()} no {nome_tempo}"),
             description=(
                 f"{desc}\n\n"
                 "•◦✦───•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•───✦◦•\n\n"
@@ -571,7 +614,10 @@ class BotoesLevantamento(discord.ui.View):
 
     async def iniciar(self, msg):
         self.mensagem_original = msg
-        self.task_timer = asyncio.create_task(gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0, lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id))))
+        self.task_timer = asyncio.create_task(
+            gerenciar_timer(self, msg, _embed_timeout_lev(), 10.0,
+                            lambda: _marcar_ponto_adversario(estado.get_match(self.channel_id)))
+        )
 
     def encerrar(self):
         self._encerrada = True
@@ -583,8 +629,16 @@ class BotoesLevantamento(discord.ui.View):
         if self._encerrada: return
         self.encerrar()
         embed = discord.Embed(
-            title="⭑₊˚꒰ 🙌 ꒱﹕ Você se prepara para levantar!",
-            description=f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, escolha a técnica para o levantamento simples.\n\n**꒰ 👊 ꒱ -** __``Manchete``__\n**꒰ 🙌 ꒱ -** __``Toque``__\n**꒰ 🤾‍♂️ ꒱ -** __``Com salto``__",
+            title=titulo_painel("🙌", "Você se prepara para levantar"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, escolha a técnica para o levantamento simples.",
+                [("Técnica do Levantamento", [
+                    ("👊", "Manchete", "Técnica direta e segura para bolas mais baixas."),
+                    ("🙌", "Toque", "Técnica clássica de levantamento, controlada."),
+                    ("🤾‍♂️", "Com salto", "Você pula para levantar mais alto, exigindo mais precisão."),
+                ])],
+                rodape="O tempo está passando. Se você não escolher em ``10 segundos``, o ponto vai para o time adversário."
+            ),
             color=discord.Color.blue()
         )
         v = PainelSimplesTecnica(self.channel_id, self.autor_id)
@@ -596,8 +650,16 @@ class BotoesLevantamento(discord.ui.View):
         if self._encerrada: return
         self.encerrar()
         embed = discord.Embed(
-            title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, qual técnica? (10s)\n\n**꒰ 👊 ꒱ -** __``Manchete``__\n**꒰ 🙌 ꒱ -** __``Toque``__\n**꒰ 🤾‍♂️ ꒱ -** __``Com salto``__",
+            title=titulo_painel("🙌", "Você prepara um levantamento"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, qual técnica?",
+                [("Técnica do Levantamento", [
+                    ("👊", "Manchete", "Técnica direta e segura para bolas mais baixas."),
+                    ("🙌", "Toque", "Técnica clássica de levantamento, controlada."),
+                    ("🤾‍♂️", "Com salto", "Você pula para levantar mais alto, exigindo mais precisão."),
+                ])],
+                rodape="O tempo está passando. Se você não escolher em ``10 segundos``, o ponto vai para o time adversário."
+            ),
             color=discord.Color.blue()
         ).set_image(url=IMAGENS_PAINEIS["tecnica"])
         v = PainelTecnica(self.channel_id, self.autor_id)
@@ -619,24 +681,23 @@ class Levantamento(commands.Cog):
         _cancelar_timer_levantamento(match)
         match["chance_ball"] = False
 
-        descricao = descricao_painel(
-            f"{ctx.author.mention}, a bola vem em sua direção. Você pode tentar uma jogada segura ou arriscar tudo em um levantamento complexo. O que vai ser?",
-            [("Tipos de Levantamento", [
-                "**_꒰ 🥴 ꒱ - Simples:_** *_Sem painéis, qualidade travada no normal e sem bônus de timing. O básico que funciona_*",
-                "**_꒰ 🤓 ꒱ - Complexo:_** *_Libera os painéis para buscar qualidades altas e timing. Para quem quer dominar a quadra_*"
-            ])],
-            rodape="**_꒰ 💬 ꒱ - Atenção:_** *_O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, o ponto vai para o time adversário_*"
-        )
-
         embed = discord.Embed(
             title=titulo_painel("🙌", "Você prepara um levantamento"),
-            description=descricao,
+            description=descricao_painel(
+                f"{ctx.author.mention}, a bola vem em sua direção. Você pode tentar uma jogada segura ou arriscar tudo em um levantamento complexo. O que vai ser?",
+                [("Tipos de Levantamento", [
+                    ("🥴", "Simples", "Sem painéis, qualidade travada no normal e sem bônus de timing. O básico que funciona."),
+                    ("🤓", "Complexo", "Libera os painéis para buscar qualidades altas e timing. Para quem quer dominar a quadra."),
+                ])],
+                rodape="O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, o ponto vai para o time adversário."
+            ),
             color=discord.Color.blue()
         )
 
         view = BotoesLevantamento(ctx.channel.id, ctx.author.id)
         message = await ctx.send(embed=embed, view=view)
         await view.iniciar(message)
+
 
 async def setup(bot):
     await bot.add_cog(Levantamento(bot))

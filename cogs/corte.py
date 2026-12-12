@@ -7,6 +7,7 @@ from utils import COR_TIMEOUT, gerenciar_timer, titulo_painel, descricao_painel
 IMAGEM_CORTE = "https://i.postimg.cc/G3W0TRrm/corte.gif"
 GIF_TIMEOUT_CORTE = "https://i.postimg.cc/xTsQZtFJ/YTSave-to-You-Tube-Media-l-Fmwu-Jr-WR-E-Forgot-to-Spike-HAIKYU-TO-THE-TOP-001-720p1-ezgif-com-video.gif"
 
+
 def _embed_timeout_corte():
     return discord.Embed(
         title="⭑₊˚꒰ ✂️  ꒱﹕ Você pensou demais!",
@@ -17,6 +18,11 @@ def _embed_timeout_corte():
         ),
         color=COR_TIMEOUT
     ).set_image(url=GIF_TIMEOUT_CORTE)
+
+
+def calcular_margem_timing(janela_ideal):
+    return max(1.0, janela_ideal * 0.2)
+
 
 class BotoesForcaCorte(discord.ui.View):
     def __init__(self, dados_lev, maestria_corte, ch_id, buff_cb):
@@ -76,7 +82,7 @@ class BotoesForcaCorte(discord.ui.View):
             )
             await interaction.response.edit_message(embed=embed, view=None)
             match = estado.get_match(self.channel_id)
-            match["corte_ativo"][interaction.user.id] = False
+            match["corte_ativo"].pop(interaction.user.id, None)
             match["buffs_cb"] = {"levantador": 0, "cortador": 0}
 
     async def executar_corte(self, interaction, nome_forca, buff_forca):
@@ -85,7 +91,7 @@ class BotoesForcaCorte(discord.ui.View):
         buff_total = self.maestria_corte + buff_forca + self.buff_cb
         valor_final = dado_puro + buff_total
         bonus_perfeito = 0
-        
+
         if valor_final >= 15:
             bonus_perfeito = random.randint(0, 4)
             valor_final += bonus_perfeito
@@ -127,12 +133,11 @@ class BotoesForcaCorte(discord.ui.View):
             color=cor
         )
         await interaction.response.edit_message(embed=embed, view=None)
-        
+
         match["buffs_cb"]["cortador"] = 0
-        match["corte_ativo"][interaction.user.id] = True
-        
-        # Adiciona EXP por cortar
+        match["corte_ativo"][interaction.user.id] = {"timestamp": time.time(), "qualidade": qualidade}
         adicionar_exp(interaction.user.id, "maestria_corte", 50)
+
 
 class Corte(commands.Cog):
     def __init__(self, bot):
@@ -149,7 +154,7 @@ class Corte(commands.Cog):
         tempo_passado = time.time() - dados_lev["timestamp"]
         janela_ideal = dados_lev["janela_ideal"]
 
-        margem_erro = 1.0
+        margem_erro = calcular_margem_timing(janela_ideal)
         if tempo_passado < (janela_ideal - margem_erro):
             await ctx.reply(f"❌ **Muito rápido!** Você cortou em {tempo_passado:.1f}s. O bloqueio te pegou de surpresa.")
             del match["timing_corte"][ctx.author.id]
@@ -162,27 +167,22 @@ class Corte(commands.Cog):
         del match["timing_corte"][ctx.author.id]
 
         jogador = obter_jogador(ctx.author.id)
-        
-        # CORREÇÃO AQUI: Puxando o nivel do dicionário
         dados_corte = jogador.get("maestria_corte", {"nivel": 0, "exp": 0})
         maestria_corte = dados_corte["nivel"]
-        
         buff_cb = match.get("buffs_cb", {}).get("cortador", 0)
-
-        descricao = descricao_painel(
-            f"{ctx.author.mention}, com quanta força você vai acertar essa bola? Você tem ``10 segundos`` para decidir.",
-            [("Força do Corte", [
-                "**_꒰ 🕊️ ꒱ - Baixa:_** *_Debuff -3_*",
-                "**_꒰ 🟡 ꒱ - Média:_** *_Equilíbrio_*",
-                "**_꒰ 💥 ꒱ - Alta:_** *_Buff +2_*",
-                "**_꒰ 💣 ꒱ - Máxima:_** *_Buff +4 com 50% de chance de acerto_*"
-            ])],
-            rodape="**_꒰ 💬 ꒱ - Atenção:_** *_O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, o ponto vai para o time adversário_*"
-        )
 
         embed = discord.Embed(
             title=titulo_painel("✂️", "Você prepara um corte"),
-            description=descricao,
+            description=descricao_painel(
+                f"{ctx.author.mention}, com quanta força você vai acertar essa bola? Você tem ``10 segundos`` para decidir.",
+                [("Força do Corte", [
+                    ("🕊️", "Baixa", "Debuff -3."),
+                    ("🟡", "Média", "Equilíbrio."),
+                    ("💥", "Alta", "Buff +2."),
+                    ("💣", "Máxima", "Buff +4 com 50% de chance de acerto."),
+                ])],
+                rodape="O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, o ponto vai para o time adversário."
+            ),
             color=discord.Color.blue()
         )
         embed.set_image(url=IMAGEM_CORTE)
@@ -190,6 +190,7 @@ class Corte(commands.Cog):
         view = BotoesForcaCorte(dados_lev, maestria_corte, ctx.channel.id, buff_cb)
         message = await ctx.send(embed=embed, view=view)
         await view.iniciar(message)
+
 
 async def setup(bot):
     await bot.add_cog(Corte(bot))

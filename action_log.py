@@ -17,8 +17,12 @@ def registrar_acao(acao, dados):
         **dados,
     }
 
-    diretorio = os.path.dirname(os.path.abspath(ARQUIVO_LOG))
-    os.makedirs(diretorio, exist_ok=True)
+    try:
+        diretorio = os.path.dirname(os.path.abspath(ARQUIVO_LOG))
+        os.makedirs(diretorio, exist_ok=True)
 
-    with open(ARQUIVO_LOG, "a", encoding="utf-8") as arquivo:
-        arquivo.write(json.dumps(registro, ensure_ascii=False) + "\n")
+        with open(ARQUIVO_LOG, "a", encoding="utf-8") as arquivo:
+            arquivo.write(json.dumps(registro, ensure_ascii=False) + "\n")
+    except Exception:
+        # Nunca deixa o log derrubar uma ação de jogo
+        pass

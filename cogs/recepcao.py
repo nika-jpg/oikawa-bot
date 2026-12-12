@@ -25,6 +25,7 @@ GIF_PASSAR_CB = "https://i.postimg.cc/dQb8F8NY/cb_pass.gif"
 GIF_TIMEOUT_REC = "https://i.postimg.cc/fyDsGFsN/nishinoya.gif"
 GIF_REC_IMG = "https://i.postimg.cc/mhDc7CGb/rec.jpg"
 
+
 async def timer_levantamento(channel, match, token):
     tempo = match.get("janela_levantamento", 10)
     await asyncio.sleep(tempo + 1.5)
@@ -33,7 +34,7 @@ async def timer_levantamento(channel, match, token):
     match["rally"] = False
     match["chance_ball"] = True
     match["cb_token"] = f"cb-{asyncio.get_event_loop().time()}"
-    
+
     embed_cb = discord.Embed(
         title="⭑₊˚꒰ 🏐 ꒱﹕ Você recebeu a bola mas ninguém quis levantar!",
         description=(
@@ -45,6 +46,7 @@ async def timer_levantamento(channel, match, token):
     )
     await channel.send(embed=embed_cb)
     match["timer_cb"] = asyncio.create_task(timer_cb(channel, match, match["cb_token"]))
+
 
 async def timer_cb(channel, match, token):
     await asyncio.sleep(10 + 1.5)
@@ -62,6 +64,7 @@ async def timer_cb(channel, match, token):
     )
     await channel.send(embed=embed)
 
+
 async def timer_cb_receber(channel, match, token):
     await asyncio.sleep(20 + 1.5)
     if match.get("cb_receber_token") != token or not match["chance_ball_receber"]:
@@ -78,6 +81,7 @@ async def timer_cb_receber(channel, match, token):
         color=COR_TIMEOUT
     ).set_image(url=GIF_TIMEOUT_REC)
     await channel.send(embed=embed)
+
 
 class BotoesTecnica(discord.ui.View):
     def __init__(self, valor_saque, tempo, channel_id, is_cb=False):
@@ -231,6 +235,7 @@ class BotoesTecnica(discord.ui.View):
         embed.set_image(url=url_img)
         await interaction.response.edit_message(embed=embed, view=None)
 
+
 class Recepcao(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -242,15 +247,19 @@ class Recepcao(commands.Cog):
         if match["chance_ball_receber"]:
             valor_saque = random.randint(1, 10)
             tempo = 20
-            titulo = titulo_painel("🏐", "Você recebeu uma chance ball")
-            desc = descricao_painel(
-                f"{ctx.author.mention}, você observa a bola vindo lentamente para a sua quadra. Você tem tempo de sobra para escolher como recepcionar a bola em até ``20 segundos``.",
-                [("Técnicas de Recepção", [
-                    "**_꒰ 🖐️ ꒱ - Manchete:_** *_Técnica direta que favorece o cortador após a recepção_*",
-                    "**_꒰ 🙌 ꒱ - Por cima:_** *_Técnica alta que ajuda o levantador a preparar a próxima jogada_*"
-                ])],
-                rodape="**_꒰ 💬 ꒱ - Atenção:_** *_O tempo está passando. Você tem ``20 segundos`` para escolher a técnica de recepção_*"
+            embed = discord.Embed(
+                title=titulo_painel("🏐", "Você recebeu uma chance ball"),
+                description=descricao_painel(
+                    f"{ctx.author.mention}, você observa a bola vindo lentamente para a sua quadra. Você tem tempo de sobra para escolher como recepcionar a bola em até ``20 segundos``.",
+                    [("Técnicas de Recepção", [
+                        ("🖐️", "Manchete", "Técnica direta que favorece o cortador após a recepção."),
+                        ("🙌", "Por cima", "Técnica alta que ajuda o levantador a preparar a próxima jogada."),
+                    ])],
+                    rodape="O tempo está passando. Você tem ``20 segundos`` para escolher a técnica de recepção."
+                ),
+                color=COR_CB
             )
+            embed.set_image(url=GIF_REC_IMG)
             view = BotoesTecnica(valor_saque, tempo, ctx.channel.id, is_cb=True)
             token = f"cbr-{asyncio.get_event_loop().time()}"
             match["cb_receber_token"] = token
@@ -265,19 +274,21 @@ class Recepcao(commands.Cog):
             valor_saque = saque["valor"]
             qualidade_saque = saque["qualidade"]
             tempo = {"ruim": 5, "normal": 10, "boa": 10}.get(qualidade_saque, 20)
-            titulo = titulo_painel("🏐", "Recepção de Saque")
-            desc = descricao_painel(
-                f"{ctx.author.mention}, a bola vem em sua direção. Escolha a técnica da sua recepção. O dado é definido pela sua maestria de Recepção de Saque, independentemente da técnica escolhida.",
-                [("Técnicas de Recepção", [
-                    "**_꒰ 🖐️ ꒱ - Manchete:_** *_Técnica adequada para recepções diretas e saques padrões_*",
-                    "**_꒰ 🙌 ꒱ - Por cima:_** *_Técnica adequada para saques flutuantes e recepções mais altas_*"
-                ])],
-                rodape=f"**_꒰ 💬 ꒱ - Atenção:_** *_O tempo está passando. Você tem ``{tempo} segundos`` para escolher a técnica de recepção_*"
+            embed = discord.Embed(
+                title=titulo_painel("🏐", "Recepção de Saque"),
+                description=descricao_painel(
+                    f"{ctx.author.mention}, a bola vem em sua direção. Escolha a técnica da sua recepção. O dado é definido pela sua maestria de Recepção de Saque, independentemente da técnica escolhida.",
+                    [("Técnicas de Recepção", [
+                        ("🖐️", "Manchete", "Técnica adequada para recepções diretas e saques padrões."),
+                        ("🙌", "Por cima", "Técnica adequada para saques flutuantes e recepções mais altas."),
+                    ])],
+                    rodape=f"O tempo está passando. Você tem ``{tempo} segundos`` para escolher a técnica de recepção."
+                ),
+                color=discord.Color.from_rgb(255, 219, 88)
             )
+            embed.set_image(url=GIF_REC_IMG)
             view = BotoesTecnica(valor_saque, tempo, ctx.channel.id, is_cb=False)
 
-        embed = discord.Embed(title=titulo, description=desc, color=COR_CB if match["chance_ball_receber"] else discord.Color.from_rgb(255, 219, 88))
-        embed.set_image(url=GIF_REC_IMG)
         message = await ctx.send(embed=embed, view=view)
         await view.iniciar(message)
 
@@ -311,6 +322,7 @@ class Recepcao(commands.Cog):
         if match.get("timer_cb_receber"):
             match["timer_cb_receber"].cancel()
         match["timer_cb_receber"] = asyncio.create_task(timer_cb_receber(ctx.channel, match, token))
+
 
 async def setup(bot):
     await bot.add_cog(Recepcao(bot))

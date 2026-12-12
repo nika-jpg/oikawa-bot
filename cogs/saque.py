@@ -13,6 +13,14 @@ IMAGENS_QUADRA = {
 GIF_TIMEOUT_SAQUE = "https://i.postimg.cc/VkdwPnx6/d-KEd1ga-Dzd0Ud9-ezgif-com-video-to-gif-converter.gif"
 GIF_ACE = "https://i.postimg.cc/c4V0MYSk/ezgif-com-video-to-gif-converter-(5).gif"
 
+POSICOES_POR_MODALIDADE = {
+    "2v2": [1, 2],
+    "3v3": [1, 2, 3],
+    "4v4": [1, 2, 3, 4],
+    "6v6": [1, 2, 3, 4, 5, 6],
+}
+
+
 def obter_imagem_resultado(modalidade, posicao):
     if posicao == 1:
         return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png" if modalidade in ["2v2", "3v3", "6v6"] else "https://i.postimg.cc/636g043f/Screenshot-2026-11-28-at-18-19-25.png"
@@ -28,10 +36,9 @@ def obter_imagem_resultado(modalidade, posicao):
         return "https://i.postimg.cc/zB0ZZSM6/Screenshot-2026-11-28-at-18-18-16.png"
     return "https://i.postimg.cc/Xq6qczD9/a.gif"
 
+
 def calcular_saque(nivel, mira_tipo, maestria_saque=0):
-    # FÓRMULA CORRETA DO SAQUE: Começa em 5 e sobe 1 por nível.
-    base = 5 + nivel 
-    
+    base = 5 + nivel
     buffs = maestria_saque
     dado_puro = random.randint(1, base)
     valor_final = dado_puro + buffs
@@ -57,10 +64,21 @@ def calcular_saque(nivel, mira_tipo, maestria_saque=0):
         qualidade, cor = "perfeita", discord.Color.gold()
     return dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira
 
-def gerar_texto_posicoes(modalidade):
-    descricoes = {1: "Fundo direito, quem estiver no saque.", 2: "Frente direita, área de ataque.", 3: "Frente central, o meio da rede onde a defesa esta montada.", 4: "Frente esquerda, onde pode tanto haver defesa ou ataque.", 5: "Fundo esquerdo, onde a recepção normalmente se posiciona.", 6: "Fundo central, onde pode haver qualquer coisa."}
-    posicoes = {"2v2": [1, 2], "3v3": [1, 2, 3], "4v4": [1, 2, 3, 4], "6v6": [1, 2, 3, 4, 5, 6]}[modalidade]
-    return "".join(f"꒰{pos}️⃣ ꒱ - Posição {pos}: {descricoes[pos]}\n" for pos in posicoes)
+
+def gerar_opcoes_posicoes(modalidade):
+    descricoes = {
+        1: "Fundo direito, quem estiver no saque.",
+        2: "Frente direita, área de ataque.",
+        3: "Frente central, o meio da rede onde a defesa esta montada.",
+        4: "Frente esquerda, onde pode tanto haver defesa ou ataque.",
+        5: "Fundo esquerdo, onde a recepção normalmente se posiciona.",
+        6: "Fundo central, onde pode haver qualquer coisa."
+    }
+    return [
+        (f"{pos}️⃣", f"Posição {pos}", descricoes[pos])
+        for pos in POSICOES_POR_MODALIDADE[modalidade]
+    ]
+
 
 def _embed_timeout_saque():
     return discord.Embed(
@@ -73,9 +91,10 @@ def _embed_timeout_saque():
         color=COR_TIMEOUT
     ).set_image(url=GIF_TIMEOUT_SAQUE)
 
+
 async def timer_ace(channel, match, token):
     await asyncio.sleep(20 + 1.5)
-    if match.get("saque_token") != token or match["rally"] or match.get("saque_atual") is None:
+    if match.get("saque_token") != token or match.get("rally") or match.get("saque_atual") is None:
         return
     match["saque_atual"] = None
     embed = discord.Embed(
@@ -89,6 +108,116 @@ async def timer_ace(channel, match, token):
     ).set_image(url=GIF_ACE)
     await channel.send(embed=embed)
 
+
+async def executar_saque_core(interaction, modalidade, mira_tipo, nivel, maestria_saque, posicao):
+    match = estado.get_match(interaction.channel.id)
+    dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira = calcular_saque(
+        nivel, mira_tipo, maestria_saque
+    )
+    texto_mira = "sem mirar em um alvo específico" if mira_tipo == "sem" else f"mirando na Posição {posicao}"
+
+    if qualidade == "fora":
+        embed_isolado = discord.Embed(
+            title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!",
+            description=(
+                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi isolada. A bola foi para FORA! Você forçou demais a mira e acabou errando a quadra inteira.\n\n"
+                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+                "⭑₊˚ 🎲﹕ Dados\n\n"
+                f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
+                f"꒰ 🌟 ꒱ - Buffs: {buffs}\n"
+                f"꒰ 🎲 ꒱ - Dado tentado: 1d{base}+{buffs}\n"
+                f"꒰ 🍀 ꒱ - Valor final: {valor_final}\n"
+                f"꒰ 💬 ꒱ - Observação: Ponto direto do adversario"
+            ),
+            color=cor
+        )
+        embed_isolado.set_image(url="https://i.postimg.cc/tJxbJ2Dx/HYCTZ4v7r-Z3d-P-enhanced.gif")
+        await interaction.response.edit_message(embed=embed_isolado, view=None)
+        match["saque_atual"] = None
+        match["saque_token"] = None
+        if match.get("timer_saque"):
+            match["timer_saque"].cancel()
+            match["timer_saque"] = None
+        return
+
+    texto_reacao = {
+        "ruim": "pelo visto você ta precisando treinar mais! Nesse caso, o líbero e o ponta podem tentar pegar mesmo que a bola não tenha caído neles!",
+        "normal": "não foi perfeito, mas deu pra colocar a bola em jogo. O líbero pode tentar pegar se a bola não cair nele.",
+        "boa": "Um saque forte! A recepção vai ter que se esforçar para não deixar cair.",
+        "perfeita": "UM SAQUE PERFEITO! A bola desce como um foguete, a recepção vai penar pra pegar isso!"
+    }.get(qualidade, "")
+
+    embed = discord.Embed(
+        title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {nivel}!",
+        description=(
+            f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi {qualidade}. {texto_reacao}\n\n"
+            "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+            "⭑₊˚ 🎲﹕ Dados\n\n"
+            f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
+            f"꒰ 🌟 ꒱ - Buffs: {buffs}\n"
+            f"꒰ 🎲 ꒱ - Dado tentado: 1d{base}+{buffs}\n"
+            f"꒰ 🍀 ꒱ - Valor final: {valor_final}\n"
+            f"꒰ 💬 ꒱ - Observação: A recepção tem 20 segundos para reagir ao saque e recebe-lo"
+        ),
+        color=cor
+    )
+    embed.set_image(url="https://i.postimg.cc/Xq6qczD9/a.gif")
+    await interaction.response.edit_message(embed=embed, view=None)
+
+    posicoes_validas = POSICOES_POR_MODALIDADE[modalidade]
+
+    if mira_tipo == "sem":
+        pos_final = random.choice(posicoes_validas)
+        texto_posicao = f"O saque foi para a posição {pos_final}!"
+    elif mira_tipo == "parcial" and not acertou_mira:
+        try:
+            idx = posicoes_validas.index(posicao)
+        except ValueError:
+            idx = 0
+        if len(posicoes_validas) == 1:
+            pos_final = posicoes_validas[0]
+        elif idx == 0:
+            pos_final = posicoes_validas[1]
+        elif idx == len(posicoes_validas) - 1:
+            pos_final = posicoes_validas[idx - 1]
+        else:
+            pos_final = random.choice([posicoes_validas[idx - 1], posicoes_validas[idx + 1]])
+        qualidade = "ruim"
+        cor = discord.Color.dark_red()
+        texto_posicao = f"O saque foi para a posição {pos_final}!"
+    else:
+        pos_final = posicao
+        texto_posicao = f"O saque foi para a posição {pos_final}!"
+
+    imagem_resultado = obter_imagem_resultado(modalidade, pos_final)
+    embed_aviso = discord.Embed(
+        title=f"⭑₊˚꒰🏹꒱﹕ {texto_posicao}",
+        description=(
+            f"⭑₊˚𖦹﹕ㅤReajam ao saque o quanto antes, ou, até ``20 segundos``! O comando da recepção de saque é ``d!r-s``, sendo um saque da qualidade {qualidade}, "
+            + ("líbero e pontas podem se posicionar para receber o saque mesmo que o saque nao tenha caído na posição deles!" if qualidade == "ruim" else ("apenas o líbero pode tentar pegar o saque se não cair nele!" if qualidade == "normal" else "somente quem estiver na posição do saque pode receber!")) +
+            "\n\n"
+            "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
+            "⭑₊˚ 🎲﹕ Dados\n\n"
+            "꒰ 💬 ꒱ - Observação: Alguém reaja em até ``20 segundos``!"
+        ),
+        color=cor
+    )
+    embed_aviso.set_image(url=imagem_resultado)
+    await interaction.channel.send(embed=embed_aviso)
+
+    match["rally"] = False
+    match["chance_ball"] = False
+    match["chance_ball_receber"] = False
+    match["saque_atual"] = {"valor": valor_final, "qualidade": qualidade, "posicao": pos_final, "modalidade": modalidade, "autor": interaction.user.id}
+    token = f"{interaction.user.id}-{asyncio.get_event_loop().time()}"
+    match["saque_token"] = token
+    if match.get("timer_saque"):
+        match["timer_saque"].cancel()
+    match["timer_saque"] = asyncio.create_task(timer_ace(interaction.channel, match, token))
+
+
+# ---------------------- VIEWS ----------------------
+
 class BotoesPosicao(discord.ui.View):
     def __init__(self, modalidade, mira_tipo, nivel, maestria_saque):
         super().__init__(timeout=None)
@@ -100,9 +229,8 @@ class BotoesPosicao(discord.ui.View):
         self.task_timer = None
         self.mensagem_original = None
 
-        posicoes = {"2v2": [1, 2], "3v3": [1, 2, 3], "4v4": [1, 2, 3, 4], "6v6": [1, 2, 3, 4, 5, 6]}[modalidade]
         emojis = {1: "1️⃣", 2: "2️⃣", 3: "3️⃣", 4: "4️⃣", 5: "5️⃣", 6: "6️⃣"}
-        for pos in posicoes:
+        for pos in POSICOES_POR_MODALIDADE[modalidade]:
             botao = discord.ui.Button(emoji=emojis[pos], style=discord.ButtonStyle.secondary, custom_id=f"pos_{pos}")
             botao.callback = self.criar_callback(pos)
             self.add_item(botao)
@@ -123,98 +251,11 @@ class BotoesPosicao(discord.ui.View):
         async def callback(interaction: discord.Interaction):
             if self._encerrada: return
             self.encerrar()
-            await self.executar_saque(interaction, posicao)
+            await executar_saque_core(
+                interaction, self.modalidade, self.mira_tipo, self.nivel, self.maestria_saque, posicao
+            )
         return callback
 
-    async def executar_saque(self, interaction, posicao):
-        match = estado.get_match(interaction.channel.id)
-        dado_puro, buffs, base, valor_final, qualidade, cor, acertou_mira = calcular_saque(self.nivel, self.mira_tipo, self.maestria_saque)
-        texto_mira = "sem mirar em um alvo específico" if self.mira_tipo == "sem" else f"mirando na Posição {posicao}"
-
-        if qualidade == "fora":
-            embed_isolado = discord.Embed(
-                title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {self.nivel}!",
-                description=(
-                    f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi isolada. A bola foi para FORA! Você forçou demais a mira e acabou errando a quadra inteira.\n\n"
-                    "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                    "⭑₊˚ 🎲﹕ Dados\n\n"
-                    f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
-                    f"꒰ 🌟 ꒱ - Buffs: {buffs}\n"
-                    f"꒰ 🎲 ꒱ - Dado tentado: 1d{base}+{buffs}\n"
-                    f"꒰ 🍀 ꒱ - Valor final: {valor_final}\n"
-                    f"꒰ 💬 ꒱ - Observação: Ponto direto do adversario"
-                ),
-                color=cor
-            )
-            embed_isolado.set_image(url="https://i.postimg.cc/tJxbJ2Dx/HYCTZ4v7r-Z3d-P-enhanced.gif")
-            await interaction.response.edit_message(embed=embed_isolado, view=None)
-            match["saque_atual"] = None
-            match["saque_token"] = None
-            if match.get("timer_saque"):
-                match["timer_saque"].cancel()
-                match["timer_saque"] = None
-            return
-
-        texto_reacao = {
-            "ruim": "pelo visto você ta precisando treinar mais! Nesse caso, o líbero e o ponta podem tentar pegar mesmo que a bola não tenha caído neles!",
-            "normal": "não foi perfeito, mas deu pra colocar a bola em jogo. O líbero pode tentar pegar se a bola não cair nele.",
-            "boa": "Um saque forte! A recepção vai ter que se esforçar para não deixar cair.",
-            "perfeita": "UM SAQUE PERFEITO! A bola desce como um foguete, a recepção vai penar pra pegar isso!"
-        }.get(qualidade, "")
-
-        embed = discord.Embed(
-            title=f"⭑₊˚꒰🎯꒱﹕ Você executou um saque de nível {self.nivel}!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, você {texto_mira}. A sua tentativa de saque foi {qualidade}. {texto_reacao}\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ Dados\n\n"
-                f"꒰ 🎰 ꒱ - Puro: {dado_puro}\n"
-                f"꒰ 🌟 ꒱ - Buffs: {buffs}\n"
-                f"꒰ 🎲 ꒱ - Dado tentado: 1d{base}+{buffs}\n"
-                f"꒰ 🍀 ꒱ - Valor final: {valor_final}\n"
-                f"꒰ 💬 ꒱ - Observação: A recepção tem 20 segundos para reagir ao saque e recebe-lo"
-            ),
-            color=cor
-        )
-        embed.set_image(url="https://i.postimg.cc/Xq6qczD9/a.gif")
-        await interaction.response.edit_message(embed=embed, view=None)
-
-        if self.mira_tipo == "sem":
-            pos_final = random.choice({"2v2": [1, 2], "3v3": [1, 2, 3], "4v4": [1, 2, 3, 4], "6v6": [1, 2, 3, 4, 5, 6]}[self.modalidade])
-            texto_posicao = f"O saque foi para a posição {pos_final}!"
-        elif self.mira_tipo == "parcial" and not acertou_mira:
-            pos_final = posicao + 1 if posicao < 6 else posicao - 1
-            qualidade = "ruim"; cor = discord.Color.dark_red()
-            texto_posicao = f"O saque foi para a posição {pos_final}!"
-        else:
-            texto_posicao = f"O saque foi para a posição {posicao}!"
-            pos_final = posicao
-
-        imagem_resultado = obter_imagem_resultado(self.modalidade, pos_final)
-        embed_aviso = discord.Embed(
-            title=f"⭑₊˚꒰🏹꒱﹕ {texto_posicao}",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤReajam ao saque o quanto antes, ou, até ``20 segundos``! O comando da recepção de saque é ``d!r-s``, sendo um saque da qualidade {qualidade}, "
-                + ("líbero e pontas podem se posicionar para receber o saque mesmo que o saque nao tenha caído na posição deles!" if qualidade == "ruim" else ("apenas o líbero pode tentar pegar o saque se não cair nele!" if qualidade == "normal" else "somente quem estiver na posição do saque pode receber!")) +
-                "\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ Dados\n\n"
-                "꒰ 💬 ꒱ - Observação: Alguém reaja em até ``20 segundos``!"
-            ),
-            color=cor
-        )
-        embed_aviso.set_image(url=imagem_resultado)
-        await interaction.channel.send(embed=embed_aviso)
-
-        match["rally"] = False
-        match["chance_ball"] = False
-        match["chance_ball_receber"] = False
-        match["saque_atual"] = {"valor": valor_final, "qualidade": qualidade, "posicao": pos_final, "modalidade": self.modalidade, "autor": interaction.user.id}
-        token = f"{interaction.user.id}-{asyncio.get_event_loop().time()}"
-        match["saque_token"] = token
-        if match.get("timer_saque"):
-            match["timer_saque"].cancel()
-        match["timer_saque"] = asyncio.create_task(timer_ace(interaction.channel, match, token))
 
 class BotoesMira(discord.ui.View):
     def __init__(self, modalidade, nivel, maestria_saque):
@@ -242,8 +283,7 @@ class BotoesMira(discord.ui.View):
     async def botao_sem_mira(self, interaction: discord.Interaction, button: discord.ui.Button):
         if self._encerrada: return
         self.encerrar()
-        view_pos = BotoesPosicao(self.modalidade, "sem", self.nivel, self.maestria_saque)
-        await view_pos.executar_saque(interaction, None)
+        await executar_saque_core(interaction, self.modalidade, "sem", self.nivel, self.maestria_saque, None)
 
     @discord.ui.button(label="Mira Parcial", emoji="🟡", style=discord.ButtonStyle.primary)
     async def botao_mira_parcial(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -258,17 +298,12 @@ class BotoesMira(discord.ui.View):
         await self.mostrar_posicoes(interaction, "certeira")
 
     async def mostrar_posicoes(self, interaction, mira_tipo):
-        texto_posicoes = gerar_texto_posicoes(self.modalidade)
         embed_posicao = discord.Embed(
-            title="⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir! Como este é um saque básico, a base do rolamento começa em 5 e sobe +1 a cada nível. Quanto mais você tenta mirar, maior a chance de enviar a bola para fora.\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 📌﹕ Mira do Saque\n\n"
-                f"{texto_posicoes}\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ Aviso de Tempo\n\n"
-                "꒰💬꒱ - Observação: O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada e o ponto vai direto para o time adversário."
+            title=titulo_painel("🏹", "Você iniciou a preparação para um saque"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir! Como este é um saque básico, a base do rolamento começa em 5 e sobe +1 a cada nível. Quanto mais você tenta mirar, maior a chance de enviar a bola para fora.",
+                [("Mira do Saque", gerar_opcoes_posicoes(self.modalidade))],
+                rodape="O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada e o ponto vai direto para o time adversário."
             ),
             color=discord.Color.blue()
         )
@@ -276,6 +311,7 @@ class BotoesMira(discord.ui.View):
         view_pos = BotoesPosicao(self.modalidade, mira_tipo, self.nivel, self.maestria_saque)
         await interaction.response.edit_message(embed=embed_posicao, view=view_pos)
         await view_pos.iniciar(interaction.message)
+
 
 class BotoesModalidade(discord.ui.View):
     def __init__(self, nivel, maestria_saque):
@@ -324,17 +360,15 @@ class BotoesModalidade(discord.ui.View):
 
     async def ir_para_mira(self, interaction, modalidade):
         embed_mira = discord.Embed(
-            title="⭑₊˚꒰🏹꒱﹕ Você iniciou a preparação para um saque!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir! Como este é um saque básico, a base do rolamento começa em 5 e sobe +1 a cada nível. Quanto mais você tenta mirar, maior a chance de enviar a bola para fora.\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 📌﹕ Mira do Saque\n\n"
-                "꒰ ❌ ꒱ - Sem mira: A bola é enviada sem direção definida. Qualquer jogador do time adversário tem a mesma probabilidade de receber.\n"
-                "꒰ 🟡 ꒱ - Mira uma região: Você foca em um setor específico da quadra. A bola tem grande chance de cair na área escolhida e nos arredores.\n"
-                "꒰ 🎯 ꒱ - Mira certeira: Você aponta para um jogador específico. A bola vai na direção dele.\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ Aviso de Tempo\n\n"
-                "꒰💬꒱ - Observação: O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada e o ponto vai direto para o time adversário."
+            title=titulo_painel("🏹", "Você iniciou a preparação para um saque"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, defina o alvo do seu saque clicando em uma das opções abaixo. Você tem 15 segundos para decidir! Como este é um saque básico, a base do rolamento começa em 5 e sobe +1 a cada nível. Quanto mais você tenta mirar, maior a chance de enviar a bola para fora.",
+                [("Mira do Saque", [
+                    ("❌", "Sem mira", "A bola é enviada sem direção definida. Qualquer jogador do time adversário tem a mesma probabilidade de receber."),
+                    ("🟡", "Mira uma região", "Você foca em um setor específico da quadra. A bola tem grande chance de cair na área escolhida e nos arredores."),
+                    ("🎯", "Mira certeira", "Você aponta para um jogador específico. A bola vai na direção dele."),
+                ])],
+                rodape="O tempo está passando. Se você não escolher a mira em até 15 segundos, a jogada é cancelada e o ponto vai direto para o time adversário."
             ),
             color=discord.Color.blue()
         )
@@ -342,6 +376,7 @@ class BotoesModalidade(discord.ui.View):
         view_mira = BotoesMira(modalidade, self.nivel, self.maestria_saque)
         await interaction.response.edit_message(embed=embed_mira, view=view_mira)
         await view_mira.iniciar(interaction.message)
+
 
 class BotoesSaque(discord.ui.View):
     def __init__(self, nivel, maestria_saque):
@@ -373,12 +408,12 @@ class BotoesSaque(discord.ui.View):
             description=descricao_painel(
                 f"{interaction.user.mention}, escolha a modalidade do seu saque. Este é o formato do saque simples: seu dado base começa em ``1d5`` e sobe ``+1`` a cada nível.",
                 [("Modalidades de Saque", [
-                    "**_꒰ 2️⃣ ꒱ - 2v2:_** *_Saque com 2 jogadores em cada lado da quadra_*",
-                    "**_꒰ 3️⃣ ꒱ - 3v3:_** *_Saque com 3 jogadores em cada lado da quadra_*",
-                    "**_꒰ 4️⃣ ꒱ - 4v4:_** *_Saque com 4 jogadores em cada lado da quadra_*",
-                    "**_꒰ 6️⃣ ꒱ - 6v6:_** *_Saque com 6 jogadores em cada lado da quadra_*"
+                    ("2️⃣", "2v2", "Saque com 2 jogadores em cada lado da quadra."),
+                    ("3️⃣", "3v3", "Saque com 3 jogadores em cada lado da quadra."),
+                    ("4️⃣", "4v4", "Saque com 4 jogadores em cada lado da quadra."),
+                    ("6️⃣", "6v6", "Saque com 6 jogadores em cada lado da quadra."),
                 ])],
-                rodape="**_꒰ 💬 ꒱ - Atenção:_** *_O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, o ponto vai para o time adversário_*"
+                rodape="O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, o ponto vai para o time adversário."
             ),
             color=discord.Color.blue()
         )
@@ -390,6 +425,7 @@ class BotoesSaque(discord.ui.View):
     @discord.ui.button(label="Complexo", emoji="🤓", style=discord.ButtonStyle.danger)
     async def botao_complexo(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.send_message("Saque Complexo (Em breve)", ephemeral=True)
+
 
 class Saque(commands.Cog):
     def __init__(self, bot):
@@ -403,29 +439,27 @@ class Saque(commands.Cog):
             return
 
         jogador = obter_jogador(ctx.author.id)
-        
         dados_saque = jogador.get("maestria_saque", {"nivel": 0, "exp": 0})
         nivel = dados_saque["nivel"]
-        maestria_saque = nivel 
-        
-        descricao = descricao_painel(
-            f"{ctx.author.mention}, a quadra prende a respiração. A bola está na sua mão e o saque define o ritmo do rally. A escolha é sua: jogar no seguro ou arriscar o saque matador. Lembre-se, as técnicas complexas exigem domínio prévio. Você tem ``10 segundos`` para decidir.",
-            [("Tipos de Saque", [
-                "**_꒰ 🥴 ꒱ - Simples:_** *_O arroz com feijão. Sem efeitos, sem curvas, só a bola cruzando a rede. Se você tiver proficiência alta, ainda dá para mirar em um canto específico da quadra, fazendo pressão no time adversário e tentando dessincronizar o ataque adversário_*",
-                "**_꒰ 🤓 ꒱ - Complexo:_** *_O saque que quebra padrões. Flutuante, viagem, jornada ou híbrido — todos caem aqui. Para escolher esta opção, você precisa ter a técnica aprendida e 8 níveis de Maestria no fundamento_*"
-            ])],
-            rodape="**_꒰ 💬 ꒱ - Atenção:_** *_O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, a bola cai — e o ponto vai direto pro time adversário_*"
-        )
+        maestria_saque = nivel
 
         embed = discord.Embed(
             title=titulo_painel("🏹", "Você se prepara para sacar"),
-            description=descricao,
+            description=descricao_painel(
+                f"{ctx.author.mention}, a quadra prende a respiração. A bola está na sua mão e o saque define o ritmo do rally. A escolha é sua: jogar no seguro ou arriscar o saque matador. Lembre-se, as técnicas complexas exigem domínio prévio. Você tem ``10 segundos`` para decidir.",
+                [("Tipos de Saque", [
+                    ("🥴", "Simples", "O arroz com feijão. Sem efeitos, sem curvas, só a bola cruzando a rede. Se você tiver proficiência alta, ainda dá para mirar em um canto específico da quadra, fazendo pressão no time adversário e tentando dessincronizar o ataque adversário."),
+                    ("🤓", "Complexo", "O saque que quebra padrões. Flutuante, viagem, jornada ou híbrido — todos caem aqui. Para escolher esta opção, você precisa ter a técnica aprendida e 8 níveis de Maestria no fundamento."),
+                ])],
+                rodape="O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, a bola cai e o ponto vai direto pro time adversário."
+            ),
             color=discord.Color.blue()
         )
         embed.set_image(url="https://i.postimg.cc/2j49Z6yX/hajime.gif")
         view = BotoesSaque(nivel, maestria_saque)
         message = await ctx.send(embed=embed, view=view)
         await view.iniciar(message)
+
 
 async def setup(bot):
     await bot.add_cog(Saque(bot))
