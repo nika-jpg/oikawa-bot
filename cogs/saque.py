@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 import random, asyncio, estado
 from database import obter_jogador
-from utils import COR_TIMEOUT, gerenciar_timer
+from utils import COR_TIMEOUT, gerenciar_timer, titulo_painel, descricao_painel
 
 IMAGENS_QUADRA = {
     "2v2": "https://i.postimg.cc/HWrdDFYV/Screenshot-2026-11-28-at-18-22-17.png",
@@ -369,18 +369,16 @@ class BotoesSaque(discord.ui.View):
         if self._encerrada: return
         self.encerrar()
         embed_modalidade = discord.Embed(
-            title="⭑₊˚꒰🏹꒱﹕ Você decide o formato que vai sacar",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{interaction.user.mention}, escolha a modalidade do seu saque. Este é o formato do saque simples — seu dado base é 5 e sobe +1 a cada nível.\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 📌﹕ Modalidades de Saque\n\n"
-                "꒰ 2️⃣ ꒱ - 2v2: Saque na modalidade onde tem 2 pessoas em cada lado da quadra.\n"
-                "꒰ 3️⃣ ꒱ - 3v3: Saque na modalidade onde tem 3 pessoas em cada lado da quadra.\n"
-                "꒰ 4️⃣ ꒱ - 4v4: Saque na modalidade onde tem 4 pessoas em cada lado da quadra.\n"
-                "꒰ 6️⃣ ꒱ - 6v6: Saque na modalidade onde tem 6 pessoas em cada lado da quadra.\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ Tempo de Reação\n\n"
-                "꒰ 💬 ꒱ - Atenção: O cronômetro está rodando. Se a escolha não for feita em 10 segundos, a bola cai — e o ponto é do adversário."
+            title=titulo_painel("🏹", "Você decide o formato que vai sacar"),
+            description=descricao_painel(
+                f"{interaction.user.mention}, escolha a modalidade do seu saque. Este é o formato do saque simples: seu dado base começa em ``1d5`` e sobe ``+1`` a cada nível.",
+                [("Modalidades de Saque", [
+                    "**_꒰ 2️⃣ ꒱ - 2v2:_** *_Saque com 2 jogadores em cada lado da quadra_*",
+                    "**_꒰ 3️⃣ ꒱ - 3v3:_** *_Saque com 3 jogadores em cada lado da quadra_*",
+                    "**_꒰ 4️⃣ ꒱ - 4v4:_** *_Saque com 4 jogadores em cada lado da quadra_*",
+                    "**_꒰ 6️⃣ ꒱ - 6v6:_** *_Saque com 6 jogadores em cada lado da quadra_*"
+                ])],
+                rodape="**_꒰ 💬 ꒱ - Atenção:_** *_O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, o ponto vai para o time adversário_*"
             ),
             color=discord.Color.blue()
         )
@@ -410,21 +408,21 @@ class Saque(commands.Cog):
         nivel = dados_saque["nivel"]
         maestria_saque = nivel 
         
+        descricao = descricao_painel(
+            f"{ctx.author.mention}, a quadra prende a respiração. A bola está na sua mão e o saque define o ritmo do rally. A escolha é sua: jogar no seguro ou arriscar o saque matador. Lembre-se, as técnicas complexas exigem domínio prévio. Você tem ``10 segundos`` para decidir.",
+            [("Tipos de Saque", [
+                "**_꒰ 🥴 ꒱ - Simples:_** *_O arroz com feijão. Sem efeitos, sem curvas, só a bola cruzando a rede. Se você tiver proficiência alta, ainda dá para mirar em um canto específico da quadra, fazendo pressão no time adversário e tentando dessincronizar o ataque adversário_*",
+                "**_꒰ 🤓 ꒱ - Complexo:_** *_O saque que quebra padrões. Flutuante, viagem, jornada ou híbrido — todos caem aqui. Para escolher esta opção, você precisa ter a técnica aprendida e 8 níveis de Maestria no fundamento_*"
+            ])],
+            rodape="**_꒰ 💬 ꒱ - Atenção:_** *_O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, a bola cai — e o ponto vai direto pro time adversário_*"
+        )
+
         embed = discord.Embed(
-            title="⭑₊˚꒰🏹꒱﹕ Você se prepara para sacar.",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, a quadra prende a respiração. A bola está na sua mão e o saque define o ritmo do rally. A escolha é sua: jogar no seguro ou arriscar o saque matador. Lembre-se, as técnicas complexas exigem domínio prévio. Você tem 10 segundos para decidir.\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 📌﹕ Tipos de Saque\n\n"
-                "꒰ 🥴 ꒱ - Simples: O arroz com feijão. Sem efeitos, sem curvas, só a bola cruzando a rede. Se você tiver proficiência alta, ainda dá para mirar em um canto especifico da quadra, fazendo pressão no time adversário e tentando dessincronizar o ataque adversário.\n"
-                "꒰ 🤓 ꒱ - Complexo: O saque que quebra padrões. Flutuante, viagem, jornada ou híbrido — todos caem aqui. Para escolher esta opção, você precisa ter a técnica aprendida e 8 níveis de Maestria no fundamento.\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ Tempo de Reação\n\n"
-                "꒰ 💬 ꒱ - Atenção: O cronômetro está rodando. Se a escolha não for feita em 10 segundos, a bola cai e o ponto vai direto pro time adversário."
-            ),
+            title=titulo_painel("🏹", "Você se prepara para sacar"),
+            description=descricao,
             color=discord.Color.blue()
         )
-        embed.set_image(url="https://i.postimg.cc/2j49Z6yX/hajime-(1).gif")
+        embed.set_image(url="https://i.postimg.cc/2j49Z6yX/hajime.gif")
         view = BotoesSaque(nivel, maestria_saque)
         message = await ctx.send(embed=embed, view=view)
         await view.iniciar(message)

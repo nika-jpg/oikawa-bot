@@ -1,10 +1,10 @@
 import discord
 from discord.ext import commands
-import time, random, asyncio, estado
+import random, time, asyncio, estado
 from database import obter_jogador, adicionar_exp
-from utils import COR_TIMEOUT, gerenciar_timer
+from utils import COR_TIMEOUT, gerenciar_timer, titulo_painel, descricao_painel
 
-IMAGEM_CORTE = "https://i.postimg.cc/G3W0TRrm/ezgif-com-video-to-gif-converter-(6).gif"
+IMAGEM_CORTE = "https://i.postimg.cc/G3W0TRrm/corte.gif"
 GIF_TIMEOUT_CORTE = "https://i.postimg.cc/xTsQZtFJ/YTSave-to-You-Tube-Media-l-Fmwu-Jr-WR-E-Forgot-to-Spike-HAIKYU-TO-THE-TOP-001-720p1-ezgif-com-video.gif"
 
 def _embed_timeout_corte():
@@ -169,15 +169,20 @@ class Corte(commands.Cog):
         
         buff_cb = match.get("buffs_cb", {}).get("cortador", 0)
 
+        descricao = descricao_painel(
+            f"{ctx.author.mention}, com quanta força você vai acertar essa bola? Você tem ``10 segundos`` para decidir.",
+            [("Força do Corte", [
+                "**_꒰ 🕊️ ꒱ - Baixa:_** *_Debuff -3_*",
+                "**_꒰ 🟡 ꒱ - Média:_** *_Equilíbrio_*",
+                "**_꒰ 💥 ꒱ - Alta:_** *_Buff +2_*",
+                "**_꒰ 💣 ꒱ - Máxima:_** *_Buff +4 com 50% de chance de acerto_*"
+            ])],
+            rodape="**_꒰ 💬 ꒱ - Atenção:_** *_O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, o ponto vai para o time adversário_*"
+        )
+
         embed = discord.Embed(
-            title="⭑₊˚꒰✂️ ꒱﹕ Você prepara um corte!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, com quanta força você vai acertar essa bola? (10s)\n\n"
-                "**꒰ 🕊️ ꒱ -** __``Baixa:``__ *Debuff -3.*\n"
-                "**꒰ 🟡 ꒱ -** __``Média:``__ *Equilíbrio.*\n"
-                "**꒰ 💥 ꒱ -** __``Alta:``__ *Buff +2.*\n"
-                "**꒰ 💣 ꒱ -** __``Máxima:``__ *Buff +4 (50% de acerto).*"
-            ),
+            title=titulo_painel("✂️", "Você prepara um corte"),
+            description=descricao,
             color=discord.Color.blue()
         )
         embed.set_image(url=IMAGEM_CORTE)

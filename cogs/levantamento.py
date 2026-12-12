@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 import random, time, asyncio, estado
 from database import obter_jogador, adicionar_exp
-from utils import COR_TIMEOUT, gerenciar_timer
+from utils import COR_TIMEOUT, gerenciar_timer, titulo_painel, descricao_painel
 
 GIF_TIMEOUT_LEV = "https://i.postimg.cc/PJ2gB5K1/htyejpa-ZQke-U-ezgif-com-video-to-gif-converter.gif"
 
@@ -619,16 +619,21 @@ class Levantamento(commands.Cog):
         _cancelar_timer_levantamento(match)
         match["chance_ball"] = False
 
+        descricao = descricao_painel(
+            f"{ctx.author.mention}, a bola vem em sua direção. Você pode tentar uma jogada segura ou arriscar tudo em um levantamento complexo. O que vai ser?",
+            [("Tipos de Levantamento", [
+                "**_꒰ 🥴 ꒱ - Simples:_** *_Sem painéis, qualidade travada no normal e sem bônus de timing. O básico que funciona_*",
+                "**_꒰ 🤓 ꒱ - Complexo:_** *_Libera os painéis para buscar qualidades altas e timing. Para quem quer dominar a quadra_*"
+            ])],
+            rodape="**_꒰ 💬 ꒱ - Atenção:_** *_O cronômetro está rodando. Se a escolha não for feita em ``10 segundos``, o ponto vai para o time adversário_*"
+        )
+
         embed = discord.Embed(
-            title="⭑₊˚꒰ 🙌 ꒱﹕ Você prepara um levantamento!",
-            description=(
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, a bola vem em sua direção. Você pode tentar uma jogada segura ou arriscar tudo em um levantamento complexo. O que vai ser?\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐   ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "**꒰ 🥴 ꒱ -** __``Simples:``__ *Sem painéis, qualidade travada no normal, sem bônus de timing. O básico que funciona.*\n"
-                "**꒰ 🤓 ꒱ -** __``Complexo:``__ *Libera os painéis para buscar qualidades altas e timing. Para quem quer dominar a quadra.*"
-            ),
+            title=titulo_painel("🙌", "Você prepara um levantamento"),
+            description=descricao,
             color=discord.Color.blue()
         )
+
         view = BotoesLevantamento(ctx.channel.id, ctx.author.id)
         message = await ctx.send(embed=embed, view=view)
         await view.iniciar(message)

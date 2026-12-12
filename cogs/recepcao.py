@@ -2,7 +2,7 @@ import discord
 from discord.ext import commands
 import random, asyncio, estado
 from database import obter_jogador, adicionar_exp
-from utils import COR_TIMEOUT, COR_CB, gerenciar_timer
+from utils import COR_TIMEOUT, COR_CB, gerenciar_timer, titulo_painel, descricao_painel
 from action_log import registrar_acao
 
 IMAGENS_REC = {
@@ -242,17 +242,14 @@ class Recepcao(commands.Cog):
         if match["chance_ball_receber"]:
             valor_saque = random.randint(1, 10)
             tempo = 20
-            titulo = "⭑₊˚꒰ 🏐 ꒱﹕ Você recebeu uma chance ball!"
-            desc = (
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, Você observa a bola vindo lentamente para a sua quadra, "
-                f"você tem tempo de sobra, escolha em até ``20 segundos`` como ira recepcionar a bola!\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 📌﹕ **Botões**\n\n"
-                "꒰ 🖐️ ꒱ - **Manchete:** A manchete é uma técnica que garante uma precisão e controle menor ao redirecionar a bola para o levantador, beneficiando o cortador no lugar.\n"
-                "꒰ 🙌 ꒱ - **Por cima:** A recepção por cima nessa situação ira ajudar muito o seu levantador, dando mais tempo para ele pensar no que irá fazer.\n\n"
-                "•◦✦────•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•────✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ **Aviso de Tempo**\n\n"
-                "꒰ 💬 ꒱ - **Observação:** O tempo está passando. Você tem ``20 segundos`` para escolher a técnica de sua recepção."
+            titulo = titulo_painel("🏐", "Você recebeu uma chance ball")
+            desc = descricao_painel(
+                f"{ctx.author.mention}, você observa a bola vindo lentamente para a sua quadra. Você tem tempo de sobra para escolher como recepcionar a bola em até ``20 segundos``.",
+                [("Técnicas de Recepção", [
+                    "**_꒰ 🖐️ ꒱ - Manchete:_** *_Técnica direta que favorece o cortador após a recepção_*",
+                    "**_꒰ 🙌 ꒱ - Por cima:_** *_Técnica alta que ajuda o levantador a preparar a próxima jogada_*"
+                ])],
+                rodape="**_꒰ 💬 ꒱ - Atenção:_** *_O tempo está passando. Você tem ``20 segundos`` para escolher a técnica de recepção_*"
             )
             view = BotoesTecnica(valor_saque, tempo, ctx.channel.id, is_cb=True)
             token = f"cbr-{asyncio.get_event_loop().time()}"
@@ -268,17 +265,14 @@ class Recepcao(commands.Cog):
             valor_saque = saque["valor"]
             qualidade_saque = saque["qualidade"]
             tempo = {"ruim": 5, "normal": 10, "boa": 10}.get(qualidade_saque, 20)
-            titulo = "⭑₊˚꒰ 🏐 ꒱﹕ Recepção de Saque!"
-            desc = (
-                f"⭑₊˚𖦹﹕ㅤ{ctx.author.mention}, a bola vem em sua direção, escolhe o tipo de técnica que você utilizará na sua recepção! "
-                "O dado é definido pela sua maestria de Recepção de Saque, independentemente da técnica escolhida!\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 📌﹕ Botões\n\n"
-                "꒰ 🖐️ ꒱ - Manchete: Técnica adequada para recepções diretas e saques padrões.\n"
-                "꒰ 🙌 ꒱ - Por cima: Técnica adequada para saques flutuantes e recepções mais altas.\n\n"
-                "•◦✦───•◦❪❝˚✧｡˚  🏐  ˚｡✧˚❞❫◦•───✦◦•\n\n"
-                "⭑₊˚ 🎲﹕ Aviso de Tempo\n\n"
-                f"꒰ 💬 ꒱ - Observação: O tempo está passando. Você tem {tempo} segundos para escolher a técnica de sua recepção."
+            titulo = titulo_painel("🏐", "Recepção de Saque")
+            desc = descricao_painel(
+                f"{ctx.author.mention}, a bola vem em sua direção. Escolha a técnica da sua recepção. O dado é definido pela sua maestria de Recepção de Saque, independentemente da técnica escolhida.",
+                [("Técnicas de Recepção", [
+                    "**_꒰ 🖐️ ꒱ - Manchete:_** *_Técnica adequada para recepções diretas e saques padrões_*",
+                    "**_꒰ 🙌 ꒱ - Por cima:_** *_Técnica adequada para saques flutuantes e recepções mais altas_*"
+                ])],
+                rodape=f"**_꒰ 💬 ꒱ - Atenção:_** *_O tempo está passando. Você tem ``{tempo} segundos`` para escolher a técnica de recepção_*"
             )
             view = BotoesTecnica(valor_saque, tempo, ctx.channel.id, is_cb=False)
 
